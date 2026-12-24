@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T15:53:12.133Z",
+  "generatedAt": "2026-12-24T15:54:59.126Z",
   "count": 120,
   "deals": [
     {
@@ -20,7 +20,7 @@
       "originalAmount": 155000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -68,7 +68,7 @@
       "originalAmount": 125000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -116,7 +116,7 @@
       "originalAmount": 119000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -164,7 +164,7 @@
       "originalAmount": 160000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -212,7 +212,7 @@
       "originalAmount": 93000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -260,7 +260,7 @@
       "originalAmount": 114900,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -308,7 +308,7 @@
       "originalAmount": 125000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -356,7 +356,7 @@
       "originalAmount": 7000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -391,7 +391,7 @@
       "originalAmount": 1900,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -426,7 +426,7 @@
       "originalAmount": 7000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -461,7 +461,7 @@
       "originalAmount": 6500,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -496,7 +496,7 @@
       "originalAmount": 1999,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -531,7 +531,7 @@
       "originalAmount": 2800,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -566,7 +566,7 @@
       "originalAmount": 3000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -601,7 +601,7 @@
       "originalAmount": 3500,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -636,7 +636,7 @@
       "originalAmount": 5000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -671,7 +671,7 @@
       "originalAmount": 7000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -706,7 +706,7 @@
       "originalAmount": 3500,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -741,7 +741,7 @@
       "originalAmount": 3000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -776,7 +776,7 @@
       "originalAmount": 2000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -811,7 +811,7 @@
       "originalAmount": 5400,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -846,7 +846,7 @@
       "originalAmount": 1800,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -881,7 +881,7 @@
       "originalAmount": 3500,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -916,7 +916,7 @@
       "originalAmount": 6490,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -951,7 +951,7 @@
       "originalAmount": 1700,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -986,7 +986,7 @@
       "originalAmount": 4999,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -1021,7 +1021,7 @@
       "originalAmount": 1900,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -1056,7 +1056,7 @@
       "originalAmount": 2700,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -1091,7 +1091,7 @@
       "originalAmount": 3500,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -1126,7 +1126,7 @@
       "originalAmount": 2500,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -1161,7 +1161,7 @@
       "originalAmount": 1500,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -1196,7 +1196,7 @@
       "originalAmount": 4000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -1231,7 +1231,7 @@
       "originalAmount": 1500,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -1266,7 +1266,7 @@
       "originalAmount": 4300,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -1301,7 +1301,7 @@
       "originalAmount": 6700,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -1336,7 +1336,7 @@
       "originalAmount": 2300,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -1371,7 +1371,7 @@
       "originalAmount": 8000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -1406,7 +1406,7 @@
       "originalAmount": 113000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -1454,7 +1454,7 @@
       "originalAmount": 92000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -1502,7 +1502,7 @@
       "originalAmount": 73000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -1550,7 +1550,7 @@
       "originalAmount": 6999,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -1585,7 +1585,7 @@
       "originalAmount": 7000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -1620,7 +1620,7 @@
       "originalAmount": 69000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -1668,7 +1668,7 @@
       "originalAmount": 70000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -1716,7 +1716,7 @@
       "originalAmount": 141000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -1764,7 +1764,7 @@
       "originalAmount": 8900,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -1799,7 +1799,7 @@
       "originalAmount": 48000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -1847,7 +1847,7 @@
       "originalAmount": 90999,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -1895,7 +1895,7 @@
       "originalAmount": 90000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -1943,7 +1943,7 @@
       "originalAmount": 9500,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -1978,7 +1978,7 @@
       "originalAmount": 9500,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -2013,7 +2013,7 @@
       "originalAmount": 77999,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -2061,7 +2061,7 @@
       "originalAmount": 95000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -2109,7 +2109,7 @@
       "originalAmount": 150000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -2157,7 +2157,7 @@
       "originalAmount": 159000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -2205,7 +2205,7 @@
       "originalAmount": 132000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -2253,7 +2253,7 @@
       "originalAmount": 9900,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -2288,7 +2288,7 @@
       "originalAmount": 160000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -2336,7 +2336,7 @@
       "originalAmount": 10000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -2371,7 +2371,7 @@
       "originalAmount": 10000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -2406,7 +2406,7 @@
       "originalAmount": 10000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -2441,7 +2441,7 @@
       "originalAmount": 10300,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -2476,7 +2476,7 @@
       "originalAmount": 82000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -2507,111 +2507,6 @@
       }
     },
     {
-      "id": "bazos:227802859",
-      "externalId": "227802859",
-      "source": "bazos",
-      "watchlistId": "pc-flip-gaming",
-      "watchlistName": "Levné PC & Herní sestavy",
-      "mode": "pc_flip",
-      "title": "Nový AMD Ryzen 5 5500GT s herní grafikou (lepší než 5600G)",
-      "description": "Nabízím nový výkonný herní dvanácti vláknový procesor AMD Ryzen 5 5500GT s turbo frekvencí 4.4 GHz, odemčeným násobičem (umožňuje přetaktování a undervolting) a s integrovanou výkonnou herní grafickou kartou Radeon RX Vega 7 do patice AM4. Jedná o se o nejnovější a nejvýkonnější architekturu ZEN 3 určenou pro socket AM4 a DDR4 paměť. Je o něco technologicky novější a o cca 5% výkonnější než Ryzen 5 5600G a cca o 20% výkonnější než předchůdce Ryzen 5 4600G. Umožní hraní i nových her bez nutnosti dokupovat grafickou kartu. Jedná se o nový procesor vyndaný z nové PC sestavy, kde byl nahrazen jiným procesorem. Procesor je v krabičce od jiného Ryzenu, včetně originálního chladiče a ještě k němu zdarma přidám kvalitní teplovodivou pastu. Na plnou funkčnost poskytnu záruku.\n\r\n\n\r\nJe ideální volbou pro levné herní PC (stačí k němu levná základní deska a nějaká RAM a můžete ihned hrát bez nutnosti dokupovat drahou herní grafickou kartu).\n\r\n\n\r\nPokud inzerát vidíte, tak je platný a procesor je k dispozici.\n\r\n\n\r\nOsobní odběr s možností důkladného vyzkoušení. Možné je také zaslání přes Zasilkovnu, Balíkovnu, PPL nebo do Alzaboxu. Při zaslání platba poštovného předem. Nejlevněji vychází zaslání přes PPL na výdejní místo při platbě předem 76 korun, při zaslání na dobírku 95 korun.",
-      "url": "https://pc.bazos.cz/inzerat/227802859/herni-pc-intel-i3-ddr4-16gb-ssd-radeon-rx-win-11-zaruka.php",
-      "location": "Prostějov, 796 01",
-      "imageUrl": "https://www.bazos.cz/img/1t/859/227802859.jpg?t=1798105885",
-      "postedDateText": "24.12.2026",
-      "priceText": "2 900 Kč",
-      "currency": "CZK",
-      "originalAmount": 2900,
-      "shippingCzk": 0,
-      "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:44:08.326Z",
-      "notifiedAt": null,
-      "evaluation": {
-        "filteredOut": false,
-        "filterReason": null,
-        "mode": "pc_flip",
-        "buyPriceCzk": 2900,
-        "ageYears": 5,
-        "releaseYear": 2021,
-        "cpuReleaseYear": 2021,
-        "gpuReleaseYear": 2021,
-        "ageLabel": "cca 5 let (2021)",
-        "looksLikeCompletePc": true,
-        "explicitPartsCount": 2,
-        "wholePcEstimateCzk": 4150,
-        "wholeFeesCzk": 200,
-        "profitWholeCzk": 1050,
-        "partsBreakdown": [
-          {
-            "key": "cpu",
-            "label": "Procesor (CPU)",
-            "detectedName": "AMD Ryzen 5 5600G",
-            "releaseYear": 2021,
-            "estimatedCzk": 1950,
-            "inferred": false
-          },
-          {
-            "key": "gpu",
-            "label": "Grafická karta (GPU)",
-            "detectedName": "Integrovaná grafika (iGPU)",
-            "releaseYear": 2021,
-            "estimatedCzk": 0,
-            "inferred": false
-          },
-          {
-            "key": "ram",
-            "label": "Operační paměť (RAM)",
-            "detectedName": "Neuvedená RAM (odhad 16GB)",
-            "releaseYear": null,
-            "estimatedCzk": 500,
-            "inferred": true
-          },
-          {
-            "key": "storage",
-            "label": "Úložiště (SSD / HDD)",
-            "detectedName": "Neuvedený disk (odhad 500GB SSD)",
-            "releaseYear": null,
-            "estimatedCzk": 450,
-            "inferred": true
-          },
-          {
-            "key": "motherboard",
-            "label": "Základní deska",
-            "detectedName": "a n",
-            "releaseYear": null,
-            "estimatedCzk": 1100,
-            "inferred": false
-          },
-          {
-            "key": "psu",
-            "label": "Zdroj (PSU)",
-            "detectedName": "Zdroj (běžný 500W odhad)",
-            "releaseYear": null,
-            "estimatedCzk": 380,
-            "inferred": true
-          },
-          {
-            "key": "case",
-            "label": "PC skříň",
-            "detectedName": "PC skříň (standardní odhad)",
-            "releaseYear": null,
-            "estimatedCzk": 350,
-            "inferred": true
-          }
-        ],
-        "partsSumCzk": 4730,
-        "partsFeesCzk": 355,
-        "profitPartsCzk": 1475,
-        "netProfitCzk": 1475,
-        "roiPct": 51,
-        "recommendation": "Rozprodat na díly",
-        "score": 71,
-        "summaryReason": "Výhodnější rozprodat na díly: součet dílů 4 730 Kč vs. v celku 4 150 Kč, čistý zisk cca +1 475 Kč.",
-        "aiNote": null,
-        "analysisProvider": "catalog-offline"
-      }
-    },
-    {
       "id": "bazos:227513062",
       "externalId": "227513062",
       "source": "bazos",
@@ -2629,7 +2524,7 @@
       "originalAmount": 10500,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -2664,7 +2559,7 @@
       "originalAmount": 9500,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -2699,7 +2594,7 @@
       "originalAmount": 90000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -2747,7 +2642,7 @@
       "originalAmount": 100000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -2795,7 +2690,7 @@
       "originalAmount": 10990,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -2830,7 +2725,7 @@
       "originalAmount": 11000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -2865,7 +2760,7 @@
       "originalAmount": 9999,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -2900,7 +2795,7 @@
       "originalAmount": 82000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -2948,7 +2843,7 @@
       "originalAmount": 11200,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -2983,7 +2878,7 @@
       "originalAmount": 124000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -3031,7 +2926,7 @@
       "originalAmount": 98000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -3079,7 +2974,7 @@
       "originalAmount": 46000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -3127,7 +3022,7 @@
       "originalAmount": 85000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -3175,7 +3070,7 @@
       "originalAmount": 115000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -3223,7 +3118,7 @@
       "originalAmount": null,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -3258,7 +3153,7 @@
       "originalAmount": null,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -3293,7 +3188,7 @@
       "originalAmount": null,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -3328,7 +3223,7 @@
       "originalAmount": null,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -3363,7 +3258,7 @@
       "originalAmount": null,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -3398,7 +3293,7 @@
       "originalAmount": 109000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -3446,7 +3341,7 @@
       "originalAmount": 11900,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -3481,7 +3376,7 @@
       "originalAmount": 12000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -3516,7 +3411,7 @@
       "originalAmount": 12000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -3551,7 +3446,7 @@
       "originalAmount": 12000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -3586,7 +3481,7 @@
       "originalAmount": 3990,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -3690,7 +3585,7 @@
       "originalAmount": 12500,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -3725,7 +3620,7 @@
       "originalAmount": 159900,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -3773,7 +3668,7 @@
       "originalAmount": 77000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -3821,7 +3716,7 @@
       "originalAmount": 115000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -3869,7 +3764,7 @@
       "originalAmount": 105000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -3917,7 +3812,7 @@
       "originalAmount": 12800,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -3952,7 +3847,7 @@
       "originalAmount": 12900,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -3987,7 +3882,7 @@
       "originalAmount": null,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -4022,7 +3917,7 @@
       "originalAmount": null,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -4057,7 +3952,7 @@
       "originalAmount": null,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -4092,7 +3987,7 @@
       "originalAmount": null,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -4127,7 +4022,7 @@
       "originalAmount": 13000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -4162,7 +4057,7 @@
       "originalAmount": 13000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -4197,7 +4092,7 @@
       "originalAmount": 114999,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -4245,7 +4140,7 @@
       "originalAmount": 82000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -4293,7 +4188,7 @@
       "originalAmount": 13500,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -4328,7 +4223,7 @@
       "originalAmount": 44900,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -4376,7 +4271,7 @@
       "originalAmount": 80000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -4424,7 +4319,7 @@
       "originalAmount": 13650,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -4459,7 +4354,7 @@
       "originalAmount": 95000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -4507,7 +4402,7 @@
       "originalAmount": 43500,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -4555,7 +4450,7 @@
       "originalAmount": 160000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:53:12.133Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -4603,7 +4498,7 @@
       "originalAmount": 74000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:53:12.133Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -4651,7 +4546,7 @@
       "originalAmount": 14000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -4686,7 +4581,7 @@
       "originalAmount": 13999,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -4721,7 +4616,7 @@
       "originalAmount": 13999,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -4756,7 +4651,7 @@
       "originalAmount": 14000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -4791,7 +4686,7 @@
       "originalAmount": 5990,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -4895,7 +4790,7 @@
       "originalAmount": 35000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -4943,7 +4838,7 @@
       "originalAmount": 75000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -4991,7 +4886,7 @@
       "originalAmount": 53000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T15:53:12.133Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -5018,6 +4913,54 @@
         "recommendation": "Předražené",
         "score": 30,
         "summaryReason": "KTM SX-F 250 (2009) – odhad hodnoty 38 000 Kč, rozdíl -15 000 Kč. Vzhled: Vzhled neuveden (ověřit foto).",
+        "analysisProvider": "catalog-offline"
+      }
+    },
+    {
+      "id": "bazos:228019879",
+      "externalId": "228019879",
+      "source": "bazos",
+      "watchlistId": "moto-cross-ktm",
+      "watchlistName": "Cross Motorky (KTM / Enduro)",
+      "mode": "moto_cross",
+      "title": "Ktm sx 125",
+      "description": "Prodám ktm sx 125, rok 2004\n\nNa motorce bylo děláno GO motoru před 38 mth, před 18 mth byla měněna ložiska v motoru.\n\nMotorka funguje bez problémů, startuje hned za studena i za tepla. Zadní pneu má cca 98 % a přední 85 %. Brzdy fungují, jak mají, a ...",
+      "url": "https://motorky.bazos.cz/inzerat/228019879/ktm-sx-125.php",
+      "location": "Ústí nad Orlicí, 561 22",
+      "imageUrl": "https://www.bazos.cz/img/1t/879/228019879.jpg?t=1797846645",
+      "postedDateText": "21.12.2026",
+      "priceText": "55 000 Kč",
+      "currency": "CZK",
+      "originalAmount": 55000,
+      "shippingCzk": 0,
+      "firstSeenAt": "2026-12-24T15:54:59.126Z",
+      "lastSeenAt": "2026-12-24T15:54:59.126Z",
+      "notifiedAt": null,
+      "evaluation": {
+        "mode": "moto_cross",
+        "filteredOut": false,
+        "filterReason": null,
+        "buyPriceCzk": 55000,
+        "brand": "KTM",
+        "model": "KTM SX 125",
+        "modelLine": "SX",
+        "bikeType": "mx",
+        "displacementCc": 125,
+        "year": 2004,
+        "mth": null,
+        "rebuiltMthAgo": 38,
+        "isPreferredBrand": true,
+        "isNonRunning": false,
+        "estimatedRepairCostCzk": 0,
+        "visualTier": "unspecified",
+        "visualCondition": "Vzhled neuveden (ověřit foto)",
+        "mechanicalCondition": "Pojízdná (neuvedeny závady)",
+        "marketAvgCzk": 38000,
+        "savingsCzk": -17000,
+        "discountPct": -45,
+        "recommendation": "Předražené",
+        "score": 30,
+        "summaryReason": "KTM SX 125 (2004) – odhad hodnoty 38 000 Kč, rozdíl -17 000 Kč. Vzhled: Vzhled neuveden (ověřit foto).",
         "analysisProvider": "catalog-offline"
       }
     }
