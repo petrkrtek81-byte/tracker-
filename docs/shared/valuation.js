@@ -11,7 +11,15 @@ import {
   MOTO_CATALOG
 } from './catalog.js';
 import { DEFAULT_RATES, extractPriceFromDescription, formatCzk, parsePriceFromText } from './currency.js';
-import { filterListingByMode, normalizeText } from './filters.js';
+import { filterListingByMode, normalizeText, stripTagSpam } from './filters.js';
+import {
+  classifyGeneralSubject,
+  computeQuickSalePrice,
+  lookupMarketCompsForGeneral,
+  lookupMarketCompsForMoto,
+  lookupMarketCompsForPc,
+  stripComparisonFluff
+} from './marketComps.js';
 
 const DEFAULT_PC_CONFIG = {
   wholeFeeRate: 0.03,
@@ -262,13 +270,14 @@ function extractCase(text) {
  * Vytáhne všechny klíčové komponenty PC a odhadne stáří počítače.
  */
 export function extractPcComponents(text, options = {}) {
-  const raw = String(text || '');
+  const raw = stripComparisonFluff(String(text || ''));
   const currentYear = getCurrentYear(options);
 
   let cpu = null;
   for (const entry of CPU_CATALOG) {
     if (entry.regex.test(raw)) {
       cpu = {
+        id: entry.id,
         detectedName: entry.name,
         brand: entry.brand,
         releaseYear: entry.releaseYear,
@@ -288,6 +297,7 @@ export function extractPcComponents(text, options = {}) {
     const m = raw.match(entry.regex);
     if (m) {
       gpu = {
+        id: entry.id,
         detectedName: entry.name,
         brand: entry.brand,
         releaseYear: entry.releaseYear,
@@ -302,6 +312,7 @@ export function extractPcComponents(text, options = {}) {
 
   if (!gpu && /\b(?:integrovan[aá]\s*grafika|igpu|uhd\s*graphics|vega\s*[78]|bez\s*grafick[eé]\s*karty)\b/i.test(raw)) {
     gpu = {
+      id: 'igpu',
       detectedName: 'Integrovaná grafika (iGPU)',
       brand: 'iGPU',
       releaseYear: cpu?.releaseYear || null,
@@ -309,6 +320,15 @@ export function extractPcComponents(text, options = {}) {
       inferred: false,
       sourceText: 'iGPU'
     };
+  }
+
+  // Pokud máme živý tržní index samostatných GPU z Bazoše/Sbazaru (min. 4 inzeráty), zpřesni bazarovou cenu GPU
+  const liveGpuStats = gpu?.id && options.compIndex
+    ? lookupMarketCompsForGeneral({ type: 'gpu', gpuId: gpu.id, label: gpu.detectedName }, null, options.compPool || [], options.compIndex)
+    : null;
+  if (gpu && liveGpuStats && liveGpuStats.compsCount >= 4) {
+    gpu.estimatedCzk = Math.round(((gpu.estimatedCzk * 0.35) + (liveGpuStats.medianCzk * 0.65)) / 50) * 50;
+    gpu.liveCompsCount = liveGpuStats.compsCount;
   }
 
   const textWithoutGpu = gpuMatchedSpan ? raw.replace(gpuMatchedSpan, ' ') : raw;
@@ -478,7 +498,22 @@ export function evaluatePcFlip(listing, options = {}) {
     wholeMultiplier = 0.88;
   }
 
-  const wholePcEstimateCzk = Math.round((partsSumCzk * wholeMultiplier) / 50) * 50;
+  let wholePcEstimateCzk = Math.round((partsSumCzk * wholeMultiplier) / 50) * 50;
+
+  // Živé srovnání s ostatními podobnými PC v ČR (pokud máme dostatek srovnatelných PC sestav se stejnou GPU)
+  const marketComps = (options.compPool || options.compIndex)
+    ? lookupMarketCompsForPc(extracted, listing.id, options.compPool || [], options.compIndex || null)
+    : null;
+  if (marketComps && marketComps.compsCount >= 4 && wholePcEstimateCzk > 0) {
+    // Konzervativní kombinace ceny dle dílů a reálného mediánu podobných PC (zamezí úletům nahoru)
+    const conservativeCompCap = Math.min(marketComps.medianCzk, Math.round(partsSumCzk * 1.15));
+    wholePcEstimateCzk = Math.round(((wholePcEstimateCzk * 0.65) + (conservativeCompCap * 0.35)) / 50) * 50;
+  }
+
+  // Konzervativní 100% jistá prodejní cena (-20 % oproti běžným inzerátům na trhu)
+  const quickSaleWholeCzk = computeQuickSalePrice(wholePcEstimateCzk, 50) || 0;
+  const quickSalePartsCzk = computeQuickSalePrice(partsSumCzk, 50) || 0;
+  const quickSalePriceCzk = Math.max(quickSaleWholeCzk, quickSalePartsCzk);
 
   const wholeFeesCzk = partsSumCzk > 0
     ? Math.max(pcConfig.wholeMinFeeCzk, Math.round(wholePcEstimateCzk * pcConfig.wholeFeeRate))
@@ -492,13 +527,16 @@ export function evaluatePcFlip(listing, options = {}) {
   let profitWholeCzk = null;
   let profitPartsCzk = null;
   let netProfitCzk = null;
+  let quickSaleProfitWholeCzk = null;
+  let quickSaleProfitPartsCzk = null;
+  let quickSaleProfitCzk = null;
   let roiPct = null;
   let recommendation = 'Nevýhodné';
   let score = 20;
 
   if (partsSumCzk === 0 || (!extracted.cpu && !extracted.gpu)) {
     recommendation = 'Nedostatek dat';
-    score = 25;
+    score = 5;
   } else if (buyPriceCzk === null || buyPriceCzk <= 0) {
     recommendation = 'Ověřit cenu';
     score = 52;
@@ -506,6 +544,9 @@ export function evaluatePcFlip(listing, options = {}) {
     profitWholeCzk = wholePcEstimateCzk - buyPriceCzk - wholeFeesCzk;
     profitPartsCzk = partsSumCzk - buyPriceCzk - partsFeesCzk;
     netProfitCzk = Math.max(profitWholeCzk, profitPartsCzk);
+    quickSaleProfitWholeCzk = quickSaleWholeCzk - buyPriceCzk - wholeFeesCzk;
+    quickSaleProfitPartsCzk = quickSalePartsCzk - buyPriceCzk - partsFeesCzk;
+    quickSaleProfitCzk = Math.max(quickSaleProfitWholeCzk, quickSaleProfitPartsCzk);
     roiPct = Math.round((netProfitCzk / buyPriceCzk) * 100);
 
     if (netProfitCzk < pcConfig.minProfitCzk || roiPct < pcConfig.minRoiPct) {
@@ -516,23 +557,23 @@ export function evaluatePcFlip(listing, options = {}) {
       recommendation = 'Rozprodat na díly';
     }
 
-    const profitScore = clamp((netProfitCzk / 6000) * 45, -20, 48);
-    const roiScore = clamp(roiPct * 0.85, 0, 34);
-    const clarityBonus = clamp(explicitCount * 3, 0, 18);
+    const profitScore = clamp((netProfitCzk / 6000) * 40, -25, 42);
+    const quickSaleBonus = quickSaleProfitCzk > 0 ? clamp((quickSaleProfitCzk / 3000) * 14, 2, 16) : -10;
+    const roiScore = clamp(roiPct * 0.80, 0, 32);
+    const clarityBonus = clamp(explicitCount * 3, 0, 15);
     const agePenalty = age >= 8 ? -8 : 0;
-    score = Math.round(clamp(20 + profitScore + roiScore + clarityBonus + agePenalty, 5, 99));
+    score = Math.round(clamp(20 + profitScore + quickSaleBonus + roiScore + clarityBonus + agePenalty, 14, 99));
   }
 
   let summaryReason = '';
   if (recommendation === 'Prodat v celku') {
-    summaryReason = `Výhodnější prodat v celku: odhad ${formatCzk(wholePcEstimateCzk)}, čistý zisk cca +${formatCzk(profitWholeCzk)} (ROI ${roiPct}%).`;
+    summaryReason = `V celku na trhu ~${formatCzk(wholePcEstimateCzk)}, jistý rychlý prodej (-20 %): ${formatCzk(quickSaleWholeCzk)}. Zisk (trh / -20%): +${formatCzk(profitWholeCzk)} / ${quickSaleProfitWholeCzk >= 0 ? `+${formatCzk(quickSaleProfitWholeCzk)}` : formatCzk(quickSaleProfitWholeCzk)}.`;
   } else if (recommendation === 'Rozprodat na díly') {
-    summaryReason = `Výhodnější rozprodat na díly: součet dílů ${formatCzk(partsSumCzk)} vs. v celku ${formatCzk(wholePcEstimateCzk)}, čistý zisk cca +${formatCzk(profitPartsCzk)}.`;
+    summaryReason = `Na díly ~${formatCzk(partsSumCzk)} (v celku ${formatCzk(wholePcEstimateCzk)}), 100% prodej (-20 %): ${formatCzk(quickSalePartsCzk)}. Zisk (trh / -20%): +${formatCzk(profitPartsCzk)} / ${quickSaleProfitPartsCzk >= 0 ? `+${formatCzk(quickSaleProfitPartsCzk)}` : formatCzk(quickSaleProfitPartsCzk)}.`;
   } else if (recommendation === 'Nevýhodné') {
-    summaryReason = `Nízký nebo záporný zisk (${netProfitCzk >= 0 ? '+' : ''}${formatCzk(netProfitCzk)} při ceně ${formatCzk(buyPriceCzk)}).`;
+    summaryReason = `Nevýhodné při ceně ${formatCzk(buyPriceCzk)}: 100% prodej (-20 %) cca ${formatCzk(quickSalePriceCzk)} (marže na trhu ${netProfitCzk >= 0 ? '+' : ''}${formatCzk(netProfitCzk)}).`;
   } else if (recommendation === 'Ověřit cenu') {
-    const targetBuy = Math.round(Math.max(wholePcEstimateCzk, partsSumCzk) * 0.72 / 100) * 100;
-    summaryReason = `Cena není uvedena. Pro dobrý flip cílit na nákup do ${formatCzk(targetBuy)}.`;
+    summaryReason = `Cena neuvedena. Pro 100% jistý flip (-20 % sleva) cílit na nákup pod ${formatCzk(quickSalePriceCzk)}.`;
   } else {
     summaryReason = 'V textu chybí konkrétní označení CPU a GPU pro spolehlivé nacenění.';
   }
@@ -555,6 +596,13 @@ export function evaluatePcFlip(listing, options = {}) {
     partsFeesCzk,
     profitPartsCzk,
     netProfitCzk,
+    quickSaleWholeCzk,
+    quickSalePartsCzk,
+    quickSalePriceCzk,
+    quickSaleProfitWholeCzk,
+    quickSaleProfitPartsCzk,
+    quickSaleProfitCzk,
+    marketComps,
     roiPct,
     recommendation,
     score,
@@ -563,11 +611,14 @@ export function evaluatePcFlip(listing, options = {}) {
 }
 
 /**
- * Extrakce údajů o cross / enduro motorce.
+ * Extrakce údajů o cross / enduro motorce (nejprve titulek bez tag-spamu, pak čistý popis).
  */
 export function extractMotoSpecs(text) {
-  const raw = String(text || '');
-  const norm = normalizeText(raw);
+  const rawClean = stripTagSpam(String(text || ''));
+  const lines = rawClean.split(/\r?\n/);
+  const titleClean = lines[0] || '';
+  const titleNorm = normalizeText(titleClean);
+  const fullNorm = normalizeText(rawClean);
 
   let detectedBrand = null;
   let detectedModel = null;
@@ -576,35 +627,45 @@ export function extractMotoSpecs(text) {
   let baseTable = null;
   let isPreferredBrand = false;
 
-  for (const brandEntry of MOTO_CATALOG) {
-    const brandRx = new RegExp(`\\b${brandEntry.brand.toLowerCase()}\\b`, 'i');
-    const hasBrandWord = brandRx.test(norm);
+  const tryMatchCatalog = (sourceRaw, sourceNorm) => {
+    for (const brandEntry of MOTO_CATALOG) {
+      const brandRx = new RegExp(`\\b${brandEntry.brand.toLowerCase()}\\b`, 'i');
+      const hasBrandWord = brandRx.test(sourceNorm);
 
-    for (const model of brandEntry.models) {
-      if (model.regex.test(raw) && (hasBrandWord || brandEntry.brand === 'KTM' || /^(?:crf|yz|kx|rm|tc|fc|te|fe|ec|mc)/i.test(model.code))) {
-        detectedBrand = brandEntry.brand;
-        modelLine = model.code;
-        bikeType = model.type;
-        baseTable = model.base2024;
-        isPreferredBrand = brandEntry.priority;
+      for (const model of brandEntry.models) {
+        if (model.regex.test(sourceRaw) && (hasBrandWord || brandEntry.brand === 'KTM' || /^(?:crf|yz|kx|rm|tc|fc|te|fe|ec|mc)/i.test(model.code))) {
+          return { brandEntry, model };
+        }
+      }
+    }
+    return null;
+  };
+
+  const hit = tryMatchCatalog(titleClean, titleNorm) || tryMatchCatalog(rawClean, fullNorm);
+  if (hit) {
+    detectedBrand = hit.brandEntry.brand;
+    modelLine = hit.model.code;
+    bikeType = hit.model.type;
+    baseTable = hit.model.base2024;
+    isPreferredBrand = hit.brandEntry.priority;
+  }
+
+  // Kubatura (ccm) – rozpozná "SXF 250", "KTM 150 EXC", "KTM 525" i "300 ccm"
+  let displacementCc = null;
+  const ccPatterns = [
+    /\b(?:sx|sx-f|sxf|exc|exc-f|excf|xc-w|tc|fc|te|fe|ec|mc|crf|cr|yz|yzf|wr|kx|kxf|rm|rmz|rr)\s*[\-]?\s*(50|65|85|125|150|200|250|300|350|390|400|430|450|480|500|501|520|525|530)\s*[frx]?\b/i,
+    /\b(?:ktm|husqvarna|gas\s*gas|beta|yamaha|honda|kawasaki|suzuki)\s+(50|65|85|125|150|200|250|300|350|390|400|430|450|480|500|501|520|525|530)\b/i,
+    /\b(50|65|85|125|150|200|250|300|350|390|400|430|450|480|500|501|520|525|530)\s*(?:ccm|cc|cm3|kubik)/i
+  ];
+  for (const src of [titleClean, rawClean]) {
+    for (const rx of ccPatterns) {
+      const m = src.match(rx);
+      if (m) {
+        displacementCc = Number.parseInt(m[1], 10);
         break;
       }
     }
-    if (detectedBrand) break;
-  }
-
-  // Kubatura (ccm)
-  let displacementCc = null;
-  const ccPatterns = [
-    /\b(?:sx|sx-f|sxf|exc|exc-f|excf|xc-w|tc|fc|te|fe|ec|mc|crf|cr|yz|yzf|wr|kx|kxf|rm|rmz|rr)\s*[\-]?\s*(50|65|85|125|150|200|250|300|350|390|400|430|450|480|500|501)\s*[frx]?\b/i,
-    /\b(50|65|85|125|150|200|250|300|350|390|400|430|450|480|500|501)\s*(?:ccm|cc|cm3|kubik)/i
-  ];
-  for (const rx of ccPatterns) {
-    const m = raw.match(rx);
-    if (m) {
-      displacementCc = Number.parseInt(m[1], 10);
-      break;
-    }
+    if (displacementCc) break;
   }
 
   if (detectedBrand && modelLine) {
@@ -616,8 +677,9 @@ export function extractMotoSpecs(text) {
   // Ročník (1970–2027)
   let year = null;
   const yearMatch =
-    raw.match(/(?:ro[čc]n[ií]k|r\.?\s*v\.?|rok|model|mod\.?)\s*[:\-]?\s*(19[7-9]\d|20[0-2]\d)\b/i) ||
-    raw.match(/\b(19[7-9]\d|20[0-2]\d)\b/);
+    rawClean.match(/(?:ro[čc]n[ií]k|r\.?\s*v\.?|rok|model|mod\.?)\s*[:\-]?\s*(19[7-9]\d|20[0-2]\d)\b/i) ||
+    titleClean.match(/\b(19[7-9]\d|20[0-2]\d)\b/) ||
+    rawClean.match(/\b(19[7-9]\d|20[0-2]\d)\b/);
   if (yearMatch) {
     const parsedYear = Number.parseInt(yearMatch[1], 10);
     if (parsedYear >= 1970 && parsedYear <= 2027) {
@@ -628,15 +690,15 @@ export function extractMotoSpecs(text) {
   // Motohodiny (odlišit celkový nájezd od "před 15 mth po GO")
   let mth = null;
   let rebuiltMthAgo = null;
-  const rebuiltMatch = raw.match(/(?:p[rř]ed|po\s*go\s*p[rř]ed|najeto\s*po\s*go)\s*(\d{1,3})\s*(?:mth|mh|h)\b/i);
+  const rebuiltMatch = rawClean.match(/(?:p[rř]ed|po\s*go\s*p[rř]ed|najeto\s*po\s*go)\s*(\d{1,3})\s*(?:mth|mh|h)\b/i);
   if (rebuiltMatch) {
     rebuiltMthAgo = Number.parseInt(rebuiltMatch[1], 10);
   }
 
   const mthRegex = /(?:celkem|n[aá]jezd|najeto|m[aá])?\s*(\d{1,4})\s*(?:mth|mh|motohodin(?:y)?)\b/gi;
   let mm;
-  while ((mm = mthRegex.exec(raw)) !== null) {
-    const prefix = raw.slice(Math.max(0, mm.index - 18), mm.index);
+  while ((mm = mthRegex.exec(rawClean)) !== null) {
+    const prefix = rawClean.slice(Math.max(0, mm.index - 18), mm.index);
     if (/(?:p[rř]ed|po\s*go|výměna|olej)/i.test(prefix)) continue;
     const val = Number.parseInt(mm[1], 10);
     if (val > 0 && val <= 1500) {
@@ -647,7 +709,7 @@ export function extractMotoSpecs(text) {
 
   // Mechanický a vzhledový stav motorky
   const nonRunningRx = /\b(?:nepoj[ií]zdn[áaéýy]|potkan[áaéýy]|zad[rř]en[áaéýy]|zape[cč]en[áaéýy]|vr[sš]ek\s+na\s+v[yý]m[eě]nu|motor\s+ko\b|motor\s+na\s+opravu|klepe\s+v\s+motoru|klepe\b|bez\s+komprese|praskl[yý]\s+(?:blok|karter)|rozebran[áaéýy]|v\s+krabic[ií]ch|nutn[áa]\s+oprava|na\s+opravu|havarovan[áaéýy]|bouran[áaéýy]|nestartuje|nejede|z[aá]vada\s+motoru)\b/;
-  const isNonRunning = nonRunningRx.test(norm);
+  const isNonRunning = nonRunningRx.test(fullNorm);
 
   const wornVisualRx = /\b(?:hor[sš][ií]\s+plasty|popraskan[ée]\s+plasty|praskl[ée]\s+plasty|zlomen[ée]\s+plasty|bez\s+plast[uů]|orezl[áaéýy]|rezav[áaéýy]|prom[aá][cč]kl[ée]\s+koleno|ohl[áaéýy]\s+[rř][ií]d[ií]tka|zanedban[áaéýy]|ol[aá]man[áaéýy])\b/;
   const normalVisualRx = /\b(?:b[eě][zž]n[ée]\s+op[o]t[rř]eben[ií]|zn[aá]mky\s+pou[zž][ií]v[aá]n[ií]|[sš]kr[aá]bance|do[sš]krkan[ée]|od[eě]rk[ya]|od[rř]en[áaéýy]|kosmetick[ée]\s+vady|kosmetika|hobby\s+jet[áa])\b/;
@@ -655,13 +717,13 @@ export function extractMotoSpecs(text) {
 
   let visualTier = 'unspecified';
   let visualCondition = 'Vzhled neuveden (ověřit foto)';
-  if (wornVisualRx.test(norm)) {
+  if (wornVisualRx.test(fullNorm)) {
     visualTier = 'worn';
     visualCondition = 'Horší vzhled / kosmetické vady';
-  } else if (normalVisualRx.test(norm)) {
+  } else if (normalVisualRx.test(fullNorm)) {
     visualTier = 'normal';
     visualCondition = 'Běžné opotřebení / kosmetika';
-  } else if (excellentVisualRx.test(norm)) {
+  } else if (excellentVisualRx.test(fullNorm)) {
     visualTier = 'excellent';
     visualCondition = 'Výborný / zachovalý vzhled';
   }
@@ -669,7 +731,7 @@ export function extractMotoSpecs(text) {
   let mechanicalCondition = 'Pojízdná (neuvedeny závady)';
   if (isNonRunning) {
     mechanicalCondition = 'Nepojízdná / nutná oprava motoru';
-  } else if (/\b(?:po\s+go|po\s+gener[aá]lce|v[yý]m[eě]na\s+p[ií]stu|nov[yý]\s+p[ií]st|p[rř]ipraven[áa]\s+na\s+(?:j[ií]zdu|sez[oó]nu)|bez\s+investic)\b/.test(norm)) {
+  } else if (/\b(?:po\s+go|po\s+gener[aá]lce|v[yý]m[eě]na\s+p[ií]stu|nov[yý]\s+p[ií]st|p[rř]ipraven[áa]\s+na\s+(?:j[ií]zdu|sez[oó]nu)|bez\s+investic)\b/.test(fullNorm)) {
     mechanicalCondition = 'Po servisu / připravená k jízdě';
   }
 
@@ -716,8 +778,8 @@ export function evaluateMotoCross(listing, options = {}) {
     buyPriceCzk = extractPriceFromDescription(fullText, listing.currency || 'CZK', rates)?.amountCzk ?? null;
   }
 
-  // Výpočet referenční tržní ceny v ČR
-  let base2024 = 155000;
+  // Výpočet referenční tržní ceny v ČR (realistický ceník + živé tržní srovnání ostatních stejných motorek)
+  let base2024 = 128000;
   if (specs.baseTable) {
     if (specs.displacementCc && specs.baseTable[specs.displacementCc]) {
       base2024 = specs.baseTable[specs.displacementCc];
@@ -726,27 +788,41 @@ export function evaluateMotoCross(listing, options = {}) {
       base2024 = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
     }
   } else if (specs.displacementCc) {
-    base2024 = specs.displacementCc >= 300 ? 175000 : specs.displacementCc >= 200 ? 158000 : 135000;
+    base2024 = specs.displacementCc >= 300 ? 152000 : specs.displacementCc >= 200 ? 132000 : 112000;
   }
 
-  const refYear = specs.year || 2019;
+  // Staré karburátorové generace (520/525/530) nebo inzerát bez roku výroby oceňuj konzervativněji
+  const inferredLegacyYear = (specs.displacementCc === 520 || specs.displacementCc === 525) ? 2006 : specs.displacementCc === 530 ? 2009 : 2015;
+  const refYear = specs.year || inferredLegacyYear;
   const yearDiff = 2024 - refYear;
-  let marketAvgCzk;
+  let catalogAvgCzk;
   if (yearDiff <= 0) {
-    marketAvgCzk = Math.round(base2024 * Math.pow(1.07, Math.abs(yearDiff)));
+    catalogAvgCzk = Math.round(base2024 * Math.pow(1.045, Math.abs(yearDiff)));
   } else {
-    marketAvgCzk = Math.round(base2024 * Math.pow(0.905, Math.min(yearDiff, 20)));
+    catalogAvgCzk = Math.round(base2024 * Math.pow(0.918, Math.min(yearDiff, 20)));
   }
-  const minFloor = refYear < 2000 ? 22000 : 38000;
-  marketAvgCzk = Math.max(minFloor, Math.round(marketAvgCzk / 1000) * 1000);
+  const minFloor = refYear < 2000 ? 22000 : 35000;
+  catalogAvgCzk = Math.max(minFloor, Math.round(catalogAvgCzk / 1000) * 1000);
+
+  // Kontrola ostatních stejných motorek na trhu (Bazoš + Sbazar)
+  const marketComps = (options.compPool || options.compIndex)
+    ? lookupMarketCompsForMoto(specs, listing.id, options.compPool || [], options.compIndex || null)
+    : null;
+
+  let marketAvgCzk = catalogAvgCzk;
+  if (marketComps && marketComps.compsCount >= 3) {
+    marketAvgCzk = Math.round(((catalogAvgCzk * 0.25) + (marketComps.medianCzk * 0.75)) / 500) * 500;
+  } else if (marketComps && marketComps.compsCount >= 1) {
+    marketAvgCzk = Math.round(((catalogAvgCzk * 0.65) + (marketComps.medianCzk * 0.35)) / 500) * 500;
+  }
 
   if (specs.mth !== null) {
-    if (specs.mth <= 60) marketAvgCzk = Math.round(marketAvgCzk * 1.06);
+    if (specs.mth <= 60) marketAvgCzk = Math.round(marketAvgCzk * 1.04);
     else if (specs.mth >= 180) marketAvgCzk = Math.round(marketAvgCzk * 0.90);
     else if (specs.mth >= 130) marketAvgCzk = Math.round(marketAvgCzk * 0.95);
   }
 
-  // Úprava odhadované tržní hodnoty podle vzhledu a mechanického stavu
+  // Úprava podle vzhledu a mechanického stavu
   if (specs.visualTier === 'excellent') {
     marketAvgCzk = Math.round(marketAvgCzk * 1.04);
   } else if (specs.visualTier === 'normal') {
@@ -761,13 +837,18 @@ export function evaluateMotoCross(listing, options = {}) {
     marketAvgCzk = Math.max(15000, marketAvgCzk - estimatedRepairCostCzk);
   }
 
+  marketAvgCzk = Math.max(15000, Math.round(marketAvgCzk / 500) * 500);
+  const quickSalePriceCzk = computeQuickSalePrice(marketAvgCzk, 500);
+
   let savingsCzk = null;
+  let quickSaleSavingsCzk = null;
   let discountPct = null;
   let recommendation = 'Ověřit cenu';
   let score = 50;
 
   if (buyPriceCzk !== null && buyPriceCzk > 0) {
     savingsCzk = marketAvgCzk - buyPriceCzk;
+    quickSaleSavingsCzk = quickSalePriceCzk - buyPriceCzk;
     discountPct = Math.round((savingsCzk / Math.max(1, marketAvgCzk)) * 100);
 
     if (specs.isNonRunning) {
@@ -777,16 +858,17 @@ export function evaluateMotoCross(listing, options = {}) {
       recommendation = 'Starší ročník / veterán';
       score = Math.round(clamp(45 + discountPct * 0.4, 15, 65));
     } else {
-      if (discountPct >= 14) recommendation = 'Výhodná koupě';
-      else if (discountPct >= 4) recommendation = 'Dobrá cena';
-      else if (discountPct >= -10) recommendation = 'Běžná cena';
+      if (discountPct >= 20) recommendation = 'Výhodná koupě';
+      else if (discountPct >= 10) recommendation = 'Dobrá cena';
+      else if (discountPct >= -8) recommendation = 'Běžná cena';
       else recommendation = 'Předražené';
 
-      const ktmBonus = specs.brand === 'KTM' ? 10 : specs.isPreferredBrand ? 5 : 0;
-      const mthBonus = specs.mth !== null && specs.mth <= 95 ? 6 : 0;
-      const visualBonus = specs.visualTier === 'excellent' ? 5 : specs.visualTier === 'worn' ? -10 : specs.visualTier === 'normal' ? -2 : 0;
-      const priceScore = clamp(discountPct * 1.8, -30, 40);
-      score = Math.round(clamp(50 + priceScore + ktmBonus + mthBonus + visualBonus, 10, 99));
+      const ktmBonus = specs.brand === 'KTM' ? 6 : specs.isPreferredBrand ? 3 : 0;
+      const mthBonus = specs.mth !== null && specs.mth <= 95 ? 4 : 0;
+      const unknownYearPenalty = specs.year ? 0 : -10;
+      const visualBonus = specs.visualTier === 'excellent' ? 4 : specs.visualTier === 'worn' ? -10 : specs.visualTier === 'normal' ? -2 : 0;
+      const priceScore = clamp(discountPct * 1.45, -32, 42);
+      score = Math.round(clamp(48 + priceScore + ktmBonus + mthBonus + visualBonus + unknownYearPenalty, 10, 99));
     }
   }
 
@@ -794,9 +876,13 @@ export function evaluateMotoCross(listing, options = {}) {
     ? ` ⚠️ ${specs.mechanicalCondition} (odhad opravy ~${formatCzk(estimatedRepairCostCzk)}).`
     : ` Vzhled: ${specs.visualCondition}.`;
 
+  const compsNote = marketComps?.compsCount
+    ? ` (z ${marketComps.compsCount} stejných inzerátů)`
+    : '';
+
   const summaryReason = buyPriceCzk
-    ? `${specs.model || 'Cross/Enduro'} (${specs.year || 'neznámý r.v.'}${specs.mth ? `, ${specs.mth} mth` : ''}) – odhad hodnoty ${formatCzk(marketAvgCzk)}, rozdíl ${savingsCzk >= 0 ? `+${formatCzk(savingsCzk)}` : formatCzk(savingsCzk)}.${stateNote}`
-    : `${specs.model || 'Cross/Enduro'} – cena neuvedena, odhadovaná hodnota cca ${formatCzk(marketAvgCzk)}.${stateNote}`;
+    ? `${specs.model || 'Cross/Enduro'} (${specs.year || 'neznámý r.v.'}${specs.mth ? `, ${specs.mth} mth` : ''}) – trh ~${formatCzk(marketAvgCzk)}${compsNote}, 100% prodej (-20 %): ${formatCzk(quickSalePriceCzk)}.${stateNote}`
+    : `${specs.model || 'Cross/Enduro'} – cena neuvedena, trh ~${formatCzk(marketAvgCzk)}${compsNote}, 100% prodej (-20 %): ${formatCzk(quickSalePriceCzk)}.${stateNote}`;
 
   return {
     mode: 'moto_cross',
@@ -818,6 +904,10 @@ export function evaluateMotoCross(listing, options = {}) {
     visualCondition: specs.visualCondition,
     mechanicalCondition: specs.mechanicalCondition,
     marketAvgCzk,
+    marketMedianCzk: marketAvgCzk,
+    quickSalePriceCzk,
+    quickSaleSavingsCzk,
+    marketComps,
     savingsCzk,
     discountPct,
     recommendation,
@@ -859,35 +949,84 @@ export function evaluateGeneralDeal(listing, watchlist = {}, options = {}) {
     return tokens.length > 0 && tokens.every((t) => norm.includes(t));
   }) || null;
 
-  const targetPrice = watchlist.targetPriceCzk || (watchlist.maxPriceCzk ? Math.round(watchlist.maxPriceCzk * 0.75) : null);
+  const subject = classifyGeneralSubject(listing);
+  const marketComps = (options.compPool || options.compIndex)
+    ? lookupMarketCompsForGeneral(subject, listing.id, options.compPool || [], options.compIndex || null)
+    : null;
+
+  // Nikdy nevymýšlej falešnou tržní cenu z obecného maxPriceCzk! Použij reálné srovnání trhu nebo katalog produktu.
+  let marketMedianCzk = null;
+  if (marketComps && marketComps.compsCount >= 3) {
+    marketMedianCzk = marketComps.medianCzk;
+  } else if (marketComps && marketComps.compsCount >= 1 && subject?.catalogCzk) {
+    marketMedianCzk = Math.round(((marketComps.medianCzk * 0.65) + (subject.catalogCzk * 0.35)) / 100) * 100;
+  } else if (subject?.catalogCzk) {
+    marketMedianCzk = subject.catalogCzk;
+  } else if (marketComps?.medianCzk) {
+    marketMedianCzk = marketComps.medianCzk;
+  }
+
+  const explicitTarget = Number.isFinite(watchlist.targetPriceCzk) && watchlist.targetPriceCzk > 0
+    ? watchlist.targetPriceCzk
+    : null;
+  const referenceBenchmarkCzk = marketMedianCzk || explicitTarget;
+  const quickSalePriceCzk = marketMedianCzk
+    ? computeQuickSalePrice(marketMedianCzk, 50)
+    : (explicitTarget ? computeQuickSalePrice(explicitTarget, 50) : null);
 
   let savingsCzk = null;
+  let quickSaleSavingsCzk = null;
   let discountPct = null;
-  let recommendation = 'Shoda dotazu';
-  let score = matchedQuery ? 60 : 45;
+  let recommendation = 'Bez srovnání trhu';
+  let score = matchedQuery ? 52 : 45;
 
-  if (buyPriceCzk !== null && buyPriceCzk > 0 && targetPrice) {
-    savingsCzk = targetPrice - buyPriceCzk;
-    discountPct = Math.round((savingsCzk / targetPrice) * 100);
-    if (discountPct >= 15) recommendation = 'Výhodná cena';
-    else if (discountPct >= 0) recommendation = 'Dobrá cena';
-    else recommendation = 'Nad cílovou cenou';
+  if (buyPriceCzk !== null && buyPriceCzk > 0 && referenceBenchmarkCzk) {
+    savingsCzk = referenceBenchmarkCzk - buyPriceCzk;
+    quickSaleSavingsCzk = quickSalePriceCzk ? (quickSalePriceCzk - buyPriceCzk) : null;
+    discountPct = Math.round((savingsCzk / Math.max(1, referenceBenchmarkCzk)) * 100);
 
-    score = Math.round(clamp(58 + discountPct * 1.1 + (matchedQuery ? 12 : 0), 15, 98));
+    if (quickSalePriceCzk && buyPriceCzk <= quickSalePriceCzk) {
+      recommendation = 'Výhodná cena';
+    } else if (discountPct >= 8 || (explicitTarget && buyPriceCzk <= explicitTarget * 0.85)) {
+      recommendation = 'Dobrá cena';
+    } else if (discountPct >= -8) {
+      recommendation = 'Běžná cena';
+    } else {
+      recommendation = 'Nad trhem';
+    }
+
+    score = Math.round(clamp(50 + discountPct * 1.45 + (matchedQuery ? 6 : 0), 12, 98));
   } else if (buyPriceCzk === null) {
     recommendation = 'Ověřit cenu';
   }
 
-  const summaryReason = targetPrice && buyPriceCzk
-    ? `Cena ${formatCzk(buyPriceCzk)} vs cílová hladina ${formatCzk(targetPrice)} (${discountPct >= 0 ? `pod cílem o ${discountPct}%` : `nad cílem o ${Math.abs(discountPct)}%`}).`
-    : `Nalezeno pro obecný dotaz${matchedQuery ? ` „${matchedQuery}“` : ''}.`;
+  const compsLabel = marketComps?.compsCount
+    ? ` (z ${marketComps.compsCount} stejných inzerátů)`
+    : subject?.label
+      ? ` (${subject.label})`
+      : '';
+
+  let summaryReason = '';
+  if (marketMedianCzk && buyPriceCzk) {
+    summaryReason = `Tržní medián ~${formatCzk(marketMedianCzk)}${compsLabel}, 100% jistý prodej (-20 %): ${formatCzk(quickSalePriceCzk)}. ${quickSaleSavingsCzk >= 0 ? `Pod 100% cenou o +${formatCzk(quickSaleSavingsCzk)}` : `${discountPct >= 0 ? `Pod trhem o ${discountPct}%` : `Nad trhem o ${Math.abs(discountPct)}%`}`}.`;
+  } else if (explicitTarget && buyPriceCzk) {
+    summaryReason = `Cena ${formatCzk(buyPriceCzk)} vs zadaný strop ${formatCzk(explicitTarget)} (jistý prodej -20 %: ${formatCzk(quickSalePriceCzk)}).`;
+  } else {
+    summaryReason = `Nalezeno pro „${matchedQuery || listing.title}“ – zatím bez dostatku stejných inzerátů pro tržní medián.`;
+  }
 
   return {
     mode: 'general',
     filteredOut: false,
     filterReason: null,
     buyPriceCzk,
-    targetPriceCzk: targetPrice,
+    targetPriceCzk: explicitTarget,
+    subjectType: subject?.type || null,
+    subjectLabel: subject?.label || null,
+    marketMedianCzk,
+    quickSalePriceCzk,
+    quickSaleSavingsCzk,
+    marketComps,
     matchedQuery,
     savingsCzk,
     discountPct,

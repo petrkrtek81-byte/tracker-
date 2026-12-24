@@ -35,6 +35,7 @@ export function stripHtml(html) {
       .replace(/<\/(?:p|div|li|tr|h\d)>/gi, '\n')
       .replace(/<[^>]+>/g, ' ')
   )
+    .replace(/[\u200b-\u200d\ufeff]/g, '')
     .replace(/[ \t]+\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .replace(/[ \t]{2,}/g, ' ')
@@ -45,6 +46,7 @@ export function buildBazosSearchUrl(subdomain = 'pc', query = '', options = {}) 
   const sub = ['pc', 'motorky', 'auto', 'elektro', 'mobil', 'sport', 'www'].includes(subdomain)
     ? subdomain
     : 'www';
+  const offset = Number.isFinite(options.offset) && options.offset > 0 ? Math.round(options.offset) : 0;
   const params = new URLSearchParams();
   if (query) params.set('hledat', query);
   if (sub === 'www') params.set('rubriky', 'www');
@@ -54,8 +56,20 @@ export function buildBazosSearchUrl(subdomain = 'pc', query = '', options = {}) 
   params.set('cenado', options.maxPriceCzk ? String(Math.round(options.maxPriceCzk)) : '');
   params.set('Submit', 'Hledat');
   params.set('order', '');
-  const path = sub === 'www' ? '/search.php' : '/';
+  if (sub === 'www' && offset > 0) params.set('crz', String(offset));
+  const path = sub === 'www' ? '/search.php' : (offset > 0 ? `/${offset}/` : '/');
   return `https://${sub}.bazos.cz${path}?${params.toString()}`;
+}
+
+/**
+ * Vyparsuje celkový počet inzerátů nahlášený Bazošem ("Zobrazeno 1-40 inzerátů z 1 536").
+ */
+export function parseBazosTotalCount(html) {
+  if (!html) return null;
+  const m = String(html).match(/Zobrazeno\s+\d+\s*-\s*\d+\s+inzer[aá]t[uů]\s+z\s+([\d\s\u00a0]+)/i);
+  if (!m) return null;
+  const num = Number.parseInt(m[1].replace(/[^\d]/g, ''), 10);
+  return Number.isFinite(num) ? num : null;
 }
 
 /**
@@ -154,6 +168,7 @@ export class BazosAdapter {
     this.fetch = options.fetch || globalThis.fetch;
     this.delayMs = Number.isFinite(options.delayMs) ? options.delayMs : 750;
     this.maxDetailFetchesPerRun = Number.isFinite(options.maxDetailFetchesPerRun) ? options.maxDetailFetchesPerRun : 12;
+    this.maxPagesPerQuery = Number.isFinite(options.maxPagesPerQuery) ? options.maxPagesPerQuery : 2;
     this.sleep = options.sleep || ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
     this.detailFetchesUsed = 0;
   }
@@ -188,62 +203,77 @@ export class BazosAdapter {
     const subdomains = Array.isArray(watchlist.bazosSubdomains) && watchlist.bazosSubdomains.length
       ? watchlist.bazosSubdomains
       : ['pc'];
+    const maxPages = Math.max(1, Math.min(4, watchlist.bazosPages || this.maxPagesPerQuery || 2));
 
     const collected = new Map();
+    const rawListings = new Map();
     const warnings = [];
     let requestsMade = 0;
+    let totalMarketReported = 0;
 
     for (const sub of subdomains) {
       for (const query of queries) {
-        if (requestsMade > 0) await this.politePause();
-        const searchUrl = buildBazosSearchUrl(sub, query, {
-          minPriceCzk: watchlist.minPriceCzk,
-          maxPriceCzk: watchlist.maxPriceCzk
-        });
+        for (let page = 0; page < maxPages; page++) {
+          if (requestsMade > 0) await this.politePause();
+          const searchUrl = buildBazosSearchUrl(sub, query, {
+            minPriceCzk: watchlist.minPriceCzk,
+            maxPriceCzk: watchlist.maxPriceCzk,
+            offset: page * 40
+          });
 
-        try {
-          requestsMade++;
-          const html = await this.fetchHtml(searchUrl);
-          const listings = parseBazosListHtml(html, `https://${sub}.bazos.cz`);
-
-          for (const item of listings) {
-            if (collected.has(item.id)) continue;
-
-            // Předběžný rychlý filtr už nad titulkem/úryvkem, abychom zbytečně nestahovali detaily šumu
-            const precheck = filterListingByMode(item, watchlist);
-            if (!precheck.accepted) {
-              collected.set(item.id, { ...item, _preFilteredOut: true, _preFilterReason: precheck.reason });
-              continue;
+          try {
+            requestsMade++;
+            const html = await this.fetchHtml(searchUrl);
+            if (page === 0) {
+              const reported = parseBazosTotalCount(html);
+              if (reported) totalMarketReported += reported;
             }
+            const listings = parseBazosListHtml(html, `https://${sub}.bazos.cz`);
 
-            // Detail stáhneme pouze pro dosud neznámé inzeráty a v rámci bezpečného limitu na běh
-            const isNew = !seenIds.has(item.id);
-            if (isNew && this.detailFetchesUsed < this.maxDetailFetchesPerRun) {
-              await this.politePause();
-              try {
-                this.detailFetchesUsed++;
-                const detailHtml = await this.fetchHtml(item.url);
-                const detail = parseBazosDetailHtml(detailHtml);
-                if (detail.title) item.title = detail.title;
-                if (detail.description) item.description = detail.description;
-                if (detail.imageUrl && !item.imageUrl) item.imageUrl = detail.imageUrl;
-                if (detail.priceText && (item.priceCzk === null || item.priceCzk === undefined)) {
-                  const parsed = parsePriceFromText(detail.priceText, 'CZK');
-                  if (parsed.amountCzk !== null) {
-                    item.priceCzk = parsed.amountCzk;
-                    item.priceText = detail.priceText;
-                  }
-                }
-                item.hasFullDetail = true;
-              } catch (detailErr) {
-                warnings.push(`Detail ${item.externalId}: ${detailErr.message}`);
+            for (const item of listings) {
+              if (!rawListings.has(item.id)) rawListings.set(item.id, item);
+              if (collected.has(item.id)) continue;
+
+              // Předběžný rychlý filtr už nad titulkem/úryvkem, abychom zbytečně nestahovali detaily šumu
+              const precheck = filterListingByMode(item, watchlist);
+              if (!precheck.accepted) {
+                collected.set(item.id, { ...item, _preFilteredOut: true, _preFilterReason: precheck.reason });
+                continue;
               }
+
+              // Detail stáhneme pouze pro dosud neznámé inzeráty a v rámci bezpečného limitu na běh
+              const isNew = !seenIds.has(item.id);
+              if (isNew && this.detailFetchesUsed < this.maxDetailFetchesPerRun) {
+                await this.politePause();
+                try {
+                  this.detailFetchesUsed++;
+                  const detailHtml = await this.fetchHtml(item.url);
+                  const detail = parseBazosDetailHtml(detailHtml);
+                  if (detail.title) item.title = detail.title;
+                  if (detail.description) item.description = detail.description;
+                  if (detail.imageUrl && !item.imageUrl) item.imageUrl = detail.imageUrl;
+                  if (detail.priceText && (item.priceCzk === null || item.priceCzk === undefined)) {
+                    const parsed = parsePriceFromText(detail.priceText, 'CZK');
+                    if (parsed.amountCzk !== null) {
+                      item.priceCzk = parsed.amountCzk;
+                      item.priceText = detail.priceText;
+                    }
+                  }
+                  item.hasFullDetail = true;
+                  rawListings.set(item.id, item);
+                } catch (detailErr) {
+                  warnings.push(`Detail ${item.externalId}: ${detailErr.message}`);
+                }
+              }
+
+              collected.set(item.id, item);
             }
 
-            collected.set(item.id, item);
+            if (listings.length < 35) break;
+          } catch (err) {
+            warnings.push(`Bazoš (${sub}.bazos.cz, "${query}"): ${err.message}`);
+            break;
           }
-        } catch (err) {
-          warnings.push(`Bazoš (${sub}.bazos.cz, "${query}"): ${err.message}`);
         }
       }
     }
@@ -253,7 +283,9 @@ export class BazosAdapter {
       source: 'bazos',
       status: warnings.length && items.length === 0 ? 'error' : warnings.length ? 'partial' : 'ok',
       items,
+      rawListings: [...rawListings.values()],
       totalRaw: collected.size,
+      totalMarketReported,
       detailFetchesUsed: this.detailFetchesUsed,
       warnings
     };

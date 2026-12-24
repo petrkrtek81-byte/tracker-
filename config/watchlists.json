@@ -5,7 +5,7 @@
     "defaultCityFb": "prague",
     "defaultNotifyMinScore": 72,
     "maxDealsRetained": 120,
-    "bazosDelayMs": 750,
+    "bazosDelayMs": 450,
     "bazosMaxDetailFetchesPerRun": 12,
     "maxAiEvaluationsPerRun": 8,
     "pcFlipConfig": {
@@ -112,13 +112,16 @@
         "www"
       ],
       "ebayMarketplace": "EBAY_DE",
-      "minPriceCzk": 1500,
-      "maxPriceCzk": 18000,
-      "targetPriceCzk": 10500,
+      "minPriceCzk": 2000,
+      "maxPriceCzk": 22000,
       "excludeKeywords": [
         "koupím",
+        "sháním",
         "krabice",
         "prázdná krabice",
+        "držák",
+        "rameno",
+        "stojan",
         "rozbitý",
         "na náhradní díly"
       ],

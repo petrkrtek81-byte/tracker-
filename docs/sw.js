@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dealradar-cz-v5';
+const CACHE_NAME = 'dealradar-cz-v6';
 
 const APP_SHELL_ASSETS = [
   './',
@@ -13,11 +13,13 @@ const APP_SHELL_ASSETS = [
   './shared/catalog.js',
   './shared/currency.js',
   './shared/filters.js',
+  './shared/marketComps.js',
   './shared/valuation.js',
   './shared/fbLinks.js',
   './data/deals.json',
   './data/status.json',
-  './data/watchlists.json'
+  './data/watchlists.json',
+  './data/market_comps.json'
 ];
 
 self.addEventListener('install', (event) => {

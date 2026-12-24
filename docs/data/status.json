@@ -1,8 +1,8 @@
 {
-  "lastRunAt": "2026-12-24T15:54:59.126Z",
-  "durationMs": 26161,
-  "trigger": "workflow_dispatch",
-  "repository": "petrkrtek81-byte/tracker-",
+  "lastRunAt": "2026-12-24T16:14:50.133Z",
+  "durationMs": 21119,
+  "trigger": "dry_run",
+  "repository": null,
   "aiProvider": "catalog-offline",
   "notificationChannels": [],
   "exchangeRates": {
@@ -40,22 +40,24 @@
       "TRY": 0.445
     },
     "source": "cnb",
-    "fetchedAt": "2026-12-24T15:55:00.213Z"
+    "fetchedAt": "2026-12-24T16:14:50.317Z"
   },
   "stats": {
     "activeWatchlists": 3,
-    "rawFetched": 236,
-    "filteredOut": 3,
-    "newDeals": 114,
+    "rawFetched": 331,
+    "filteredOut": 5,
+    "newDeals": 207,
     "totalStored": 120,
     "notified": 0,
     "aiEvaluationsUsed": 0,
-    "bazosDetailFetches": 12
+    "bazosDetailFetches": 12,
+    "marketCompsPoolSize": 982,
+    "marketTotalReported": 6844
   },
   "sources": {
     "bazos": {
       "status": "ok",
-      "fetched": 236,
+      "fetched": 331,
       "warnings": []
     },
     "ebay": {
@@ -124,7 +126,7 @@
       "mode": "general",
       "query": "rtx 3080",
       "city": "prague",
-      "url": "https://www.facebook.com/marketplace/prague/search/?query=rtx+3080&minPrice=1500&maxPrice=18000&sortBy=creation_time_descend&exact=false"
+      "url": "https://www.facebook.com/marketplace/prague/search/?query=rtx+3080&minPrice=2000&maxPrice=22000&sortBy=creation_time_descend&exact=false"
     },
     {
       "watchlistId": "general-deals",
@@ -132,7 +134,7 @@
       "mode": "general",
       "query": "oled monitor",
       "city": "prague",
-      "url": "https://www.facebook.com/marketplace/prague/search/?query=oled+monitor&minPrice=1500&maxPrice=18000&sortBy=creation_time_descend&exact=false"
+      "url": "https://www.facebook.com/marketplace/prague/search/?query=oled+monitor&minPrice=2000&maxPrice=22000&sortBy=creation_time_descend&exact=false"
     }
   ],
   "warnings": []

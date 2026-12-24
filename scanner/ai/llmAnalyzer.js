@@ -10,7 +10,7 @@ function buildPrompt(listing, mode, deterministicEval) {
   const baseInfo = `Titulek: ${listing.title}\nCena v Kč: ${deterministicEval.buyPriceCzk ?? 'neuvedena'}\nPopis:\n${(listing.description || '').slice(0, 1400)}`;
 
   if (mode === 'pc_flip') {
-    return `Jsi český expert na bazarový PC hardware. Analyzuj tento inzerát a vrať POUZE validní JSON objekt bez markdownu.
+    return `Jsi český expert na bazarový PC hardware. Oceňuj přísně konzervativně dle reálných prodejních cen (žádné přepálené odhady, ignoruj marketing typu "podobná RTX"). Vrať POUZE validní JSON objekt bez markdownu.
 ${baseInfo}
 
 Vrať JSON přesně s těmito klíči:
@@ -32,7 +32,7 @@ Vrať JSON přesně s těmito klíči:
   }
 
   if (mode === 'moto_cross') {
-    return `Jsi český expert na motocross a enduro motorky (KTM, Husqvarna, GasGas, Honda CRF, Yamaha YZ). Analyzuj inzerát včetně technického i vzhledového stavu (plasty, polepy, škrábance, potkaný/zadřený motor) a vrať POUZE validní JSON objekt.
+    return `Jsi český expert na motocross a enduro motorky (KTM, Husqvarna, GasGas, Honda CRF, Yamaha YZ). Ignoruj spam slova ("podobné...") na konci popisu, oceňuj realisticky dle ČR bazarů včetně vzhledu a nepojízdného stavu, a vrať POUZE validní JSON objekt.
 ${baseInfo}
 
 Vrať JSON přesně s těmito klíči:
@@ -51,7 +51,7 @@ Vrať JSON přesně s těmito klíči:
 }`;
   }
 
-  return `Analyzuj tento inzerát pro české bazarové srovnání a vrať POUZE validní JSON:
+  return `Oceňuj přísně realisticky dle běžných českých bazarových cen (Bazoš/Sbazar) pro rychlý prodej a vrať POUZE validní JSON:
 ${baseInfo}
 {
   "estimatedMarketValueCzk": number,

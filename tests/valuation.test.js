@@ -213,4 +213,68 @@ describe('General mode evaluation', () => {
     );
     assert.equal(rejected.filteredOut, true);
   });
+
+  it('ignoruje marketing typu "podobná RTX 3060", tag-spam u motorek, monitor držáky a neukazuje 10 500 Kč pro obyčejné monitory', async () => {
+    const { computeCompStats, lookupMarketCompsForGeneral } = await import('../docs/shared/marketComps.js');
+    const { collectMarketComps, buildMarketCompIndex } = await import('../scanner/marketComps.js');
+
+    // 1) PC nesmí chytit RTX 3060 z marketingového srovnání
+    const vegaPc = extractPcComponents('Herní PC, 6600K 3.9 GHz, AMD RX Vega 56 8GB (podobná RTX 3060)', { currentYear: 2026 });
+    assert.equal(vegaPc.cpu?.detectedName, 'Intel Core i5-6600K');
+    assert.equal(vegaPc.gpu?.detectedName, 'AMD Radeon RX Vega 56');
+
+    const rx570Pc = extractPcComponents('Herní PC Intel i5, AMD RX 570 8GB (podobná RTX3050)', { currentYear: 2026 });
+    assert.equal(rx570Pc.gpu?.detectedName, 'AMD Radeon RX 570');
+
+    // 2) Motorka bere přednostně titulek a zahazuje "podobné:" spam
+    const ktmSx = extractMotoSpecs('KTM SX 125\nPravidelný servis 2024 165mth.\npodobné: exc exc-f 300 crf');
+    assert.equal(ktmSx.brand, 'KTM');
+    assert.equal(ktmSx.modelLine, 'SX');
+
+    const gasGas = extractMotoSpecs('Gas gas MC 50 2025\nTop stav\npodobné: ktm sx 50 husqvarna');
+    assert.equal(gasGas.brand, 'GasGas');
+    assert.equal(gasGas.modelLine, 'MC');
+    assert.equal(gasGas.displacementCc, 50);
+
+    // 3) Přísný obecný filtr nepustí držáky, LCD do OLED ani celé PC do RTX 3080
+    const wlGeneral = { mode: 'general', queries: ['rtx 3080', 'oled monitor'], maxPriceCzk: 22000 };
+    assert.equal(evaluateListing({ title: 'Držák na lcd monitor AlzaErgo Arm', description: 'Monitor rameno', priceCzk: 1999 }, wlGeneral).filteredOut, true);
+    assert.equal(evaluateListing({ title: 'Herní monitor 240hz IPS Samsung G40B', description: 'přechod na oled monitor', priceCzk: 3500 }, wlGeneral).filteredOut, true);
+    assert.equal(evaluateListing({ title: 'Herní PC Ryzen 7 5800X + RTX 3080 10GB + 32GB RAM + 1TB SSD', description: 'Kompletní pc sestava', priceCzk: 21000 }, wlGeneral).filteredOut, true);
+
+    // 4) Živé porovnání ostatních cen + -20 % jistý prodej bez přepálených 10 500 Kč
+    const samplePool = [
+      { id: 'c1', source: 'bazos', title: 'MSI MAG 27" QD-OLED monitor 240Hz', priceCzk: 7800 },
+      { id: 'c2', source: 'sbazar', title: 'Gigabyte 27" OLED QHD 240Hz', priceCzk: 8000 },
+      { id: 'c3', source: 'bazos', title: 'LG UltraGear 27" OLED 240Hz', priceCzk: 8200 },
+      { id: 'c4', source: 'bazos', title: 'Samsung Odyssey G6 27" OLED QHD', priceCzk: 8600 },
+      { id: 'c5', source: 'sbazar', title: 'Asus ROG 27" OLED monitor', priceCzk: 9000 },
+      { id: 'c6', source: 'bazos', title: 'Vadný OLED kus za pár stovek', priceCzk: 90000 }
+    ];
+    const index = buildMarketCompIndex(samplePool);
+    const oledEval = evaluateListing(
+      { id: 'target1', title: 'MSI MAG 27" QD-OLED herní monitor - JAKO NOVÝ', description: '27 palců QHD OLED', priceCzk: 7000 },
+      wlGeneral,
+      { compPool: samplePool, compIndex: index }
+    );
+    assert.equal(oledEval.filteredOut, false);
+    assert.ok(oledEval.marketMedianCzk >= 7500 && oledEval.marketMedianCzk <= 9000);
+    assert.equal(oledEval.quickSalePriceCzk, Math.round(oledEval.marketMedianCzk * 0.80 / 50) * 50);
+    assert.ok(oledEval.score < 85, `Monitor za 7000 vs medián ${oledEval.marketMedianCzk} nesmí mít falešných 98 bodů (má ${oledEval.score})`);
+
+    const cheapOled = evaluateListing(
+      { id: 'target2', title: 'LG 27" OLED 240Hz monitor', description: 'Plně funkční', priceCzk: 5500 },
+      wlGeneral,
+      { compPool: samplePool, compIndex: index }
+    );
+    assert.equal(cheapOled.recommendation, 'Výhodná cena');
+    assert.ok(cheapOled.quickSaleSavingsCzk > 0);
+    assert.ok(cheapOled.score >= 78);
+
+    // Ověř computeCompStats -20% slevu
+    const stats = computeCompStats(samplePool.slice(0, 5), { step: 100 });
+    assert.equal(stats.compsCount, 5);
+    assert.equal(stats.quickSalePriceCzk, Math.round(stats.medianCzk * 0.80 / 100) * 100);
+    assert.ok(collectMarketComps && lookupMarketCompsForGeneral);
+  });
 });

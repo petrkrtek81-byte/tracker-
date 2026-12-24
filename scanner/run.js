@@ -8,11 +8,13 @@ import { EbayAdapter } from './adapters/ebay.js';
 import { FacebookMarketplaceAdapter } from './adapters/facebook.js';
 import { LlmAnalyzer } from './ai/llmAnalyzer.js';
 import { Notifier } from './notify/notifier.js';
+import { buildMarketCompIndex, collectMarketComps, serializeCompIndexSummary } from './marketComps.js';
 import { evaluateListing } from '../docs/shared/valuation.js';
 import { generateFacebookSearchLinks } from '../docs/shared/fbLinks.js';
 
 export const DEALS_PATH = resolve(ROOT_DIR, 'docs/data/deals.json');
 export const STATUS_PATH = resolve(ROOT_DIR, 'docs/data/status.json');
+export const MARKET_COMPS_PATH = resolve(ROOT_DIR, 'docs/data/market_comps.json');
 
 async function readJsonSafe(filePath, fallback) {
   try {
@@ -23,6 +25,33 @@ async function readJsonSafe(filePath, fallback) {
   }
 }
 
+export function selectBalancedDeals(deals = [], maxRetained = 120) {
+  const byScoreDesc = (a, b) => {
+    const scoreDiff = (b.evaluation?.score ?? 0) - (a.evaluation?.score ?? 0);
+    if (scoreDiff !== 0) return scoreDiff;
+    return String(b.lastSeenAt || '').localeCompare(String(a.lastSeenAt || ''));
+  };
+
+  const modes = ['pc_flip', 'moto_cross', 'general'];
+  const perModeQuota = Math.max(25, Math.floor(maxRetained / modes.length));
+  const selected = new Map();
+
+  for (const mode of modes) {
+    const slice = deals
+      .filter((d) => d.mode === mode)
+      .sort(byScoreDesc)
+      .slice(0, perModeQuota);
+    for (const d of slice) selected.set(d.id, d);
+  }
+
+  for (const d of [...deals].sort(byScoreDesc)) {
+    if (selected.size >= maxRetained) break;
+    if (!selected.has(d.id)) selected.set(d.id, d);
+  }
+
+  return [...selected.values()].sort(byScoreDesc).slice(0, maxRetained);
+}
+
 export async function runScanner(options = {}) {
   const startedAt = Date.now();
   const nowIso = new Date(startedAt).toISOString();
@@ -31,6 +60,7 @@ export async function runScanner(options = {}) {
   const docsWatchlistsPath = options.docsWatchlistsPath || DOCS_WATCHLISTS_PATH;
   const dealsPath = options.dealsPath || DEALS_PATH;
   const statusPath = options.statusPath || STATUS_PATH;
+  const marketCompsPath = options.marketCompsPath || resolve(dirname(dealsPath), 'market_comps.json');
   const dryRun = options.dryRun ?? process.env.DRY_RUN === '1';
   const forceNotify = options.forceNotify ?? process.env.FORCE_NOTIFY === '1';
   const onlyWatchlistId = options.watchlistId ?? (process.env.WATCHLIST_ID || null);
@@ -85,6 +115,11 @@ export async function runScanner(options = {}) {
     return true;
   });
 
+  // 1) Stáhni všechny zdroje + surové tržní inzeráty pro porovnání cen
+  const rawEntries = [];
+  const baseListingsForComps = [];
+  let initialBazosReported = 0;
+
   for (const wl of activeWatchlists) {
     for (const sourceName of wl.sources) {
       const adapter = adaptersBySource[sourceName];
@@ -98,89 +133,112 @@ export async function runScanner(options = {}) {
 
       sourceStats[sourceName].status = res.status;
       sourceStats[sourceName].fetched += res.items.length;
+      if (res.totalMarketReported) initialBazosReported += res.totalMarketReported;
       if (res.warnings?.length) {
         sourceStats[sourceName].warnings.push(...res.warnings);
         runWarnings.push(...res.warnings);
       }
 
+      if (Array.isArray(res.rawListings)) {
+        baseListingsForComps.push(...res.rawListings);
+      } else {
+        baseListingsForComps.push(...res.items);
+      }
+
       for (const rawItem of res.items) {
-        rawFetchedCount++;
-        const prevDeal = existingById.get(rawItem.id);
-
-        // Vyhodnoť deterministicky + přísné filtry
-        let evaluation = evaluateListing(rawItem, wl, {
-          rates: fx.rates,
-          pcFlipConfig: config.settings.pcFlipConfig,
-          currentYear: options.currentYear
-        });
-
-        if (evaluation.filteredOut) {
-          filteredOutCount++;
-          continue;
-        }
-
-        const isNew = !prevDeal;
-        const maxAi = config.settings.maxAiEvaluationsPerRun ?? 8;
-        if (isNew && llmAnalyzer.getProviderName() !== 'catalog-offline' && evaluation.score >= 55 && aiEvaluationsUsed < maxAi) {
-          aiEvaluationsUsed++;
-          evaluation = await llmAnalyzer.analyze(rawItem, wl.mode, evaluation);
-          if (evaluation.filteredOut) {
-            filteredOutCount++;
-            continue;
-          }
-        } else {
-          evaluation.analysisProvider = evaluation.analysisProvider || 'catalog-offline';
-        }
-
-        const dealRecord = {
-          id: rawItem.id,
-          externalId: rawItem.externalId,
-          source: rawItem.source,
-          watchlistId: wl.id,
-          watchlistName: wl.name,
-          mode: wl.mode,
-          title: rawItem.title,
-          description: rawItem.description || '',
-          url: rawItem.url,
-          location: rawItem.location || 'ČR',
-          imageUrl: rawItem.imageUrl || null,
-          postedDateText: rawItem.postedDateText || '',
-          priceText: rawItem.priceText || '',
-          currency: rawItem.currency || 'CZK',
-          originalAmount: rawItem.originalAmount ?? null,
-          shippingCzk: rawItem.shippingCzk ?? 0,
-          firstSeenAt: prevDeal?.firstSeenAt || nowIso,
-          lastSeenAt: nowIso,
-          notifiedAt: prevDeal?.notifiedAt || null,
-          evaluation
-        };
-
-        const minScore = wl.notifyMinScore ?? config.settings.defaultNotifyMinScore ?? 72;
-        if ((isNew || forceNotify) && !dealRecord.notifiedAt && evaluation.score >= minScore) {
-          if (!dryRun) {
-            const notifyRes = await notifier.notifyDeal(dealRecord);
-            if (notifyRes.sent.length > 0) {
-              dealRecord.notifiedAt = nowIso;
-              notifiedCount++;
-            }
-            if (notifyRes.errors.length > 0) {
-              runWarnings.push(...notifyRes.errors);
-            }
-          }
-        }
-
-        if (isNew) newDealsCount++;
-
-        // Při shodném ID napříč watchlists ponech variantu s vyšším skóre
-        const existingInRun = processedDealsMap.get(dealRecord.id);
-        if (!existingInRun || (dealRecord.evaluation?.score ?? 0) > (existingInRun.evaluation?.score ?? 0)) {
-          processedDealsMap.set(dealRecord.id, dealRecord);
-        }
+        rawEntries.push({ rawItem, wl });
       }
     }
   }
 
-  // Sloučit nové/aktualizované nabídky s předchozími reálnými nabídkami (přepočítat dle aktuálních filtrů)
+  // 2) Nasbírej široký tržní vzorek ze Sbazar.cz + Bazoše a vytvoř cenový index
+  const compCollection = await collectMarketComps({
+    watchlists: activeWatchlists,
+    baseListings: [...baseListingsForComps, ...existingRealDeals],
+    initialBazosReported,
+    bazosAdapter,
+    fetch: fetchImpl,
+    maxExtraBazosSweeps: bazosAdapter.delayMs === 0 ? 0 : 6
+  });
+  const compIndex = buildMarketCompIndex(compCollection.compPool);
+
+  // 3) Vyhodnoť všechny stažené položky proti živému tržnímu indexu
+  for (const { rawItem, wl } of rawEntries) {
+    rawFetchedCount++;
+    const prevDeal = existingById.get(rawItem.id);
+
+    let evaluation = evaluateListing(rawItem, wl, {
+      rates: fx.rates,
+      pcFlipConfig: config.settings.pcFlipConfig,
+      currentYear: options.currentYear,
+      compPool: compCollection.compPool,
+      compIndex
+    });
+
+    if (evaluation.filteredOut) {
+      filteredOutCount++;
+      continue;
+    }
+
+    const isNew = !prevDeal;
+    const maxAi = config.settings.maxAiEvaluationsPerRun ?? 8;
+    if (isNew && llmAnalyzer.getProviderName() !== 'catalog-offline' && evaluation.score >= 55 && aiEvaluationsUsed < maxAi) {
+      aiEvaluationsUsed++;
+      evaluation = await llmAnalyzer.analyze(rawItem, wl.mode, evaluation);
+      if (evaluation.filteredOut) {
+        filteredOutCount++;
+        continue;
+      }
+    } else {
+      evaluation.analysisProvider = evaluation.analysisProvider || 'catalog-offline';
+    }
+
+    const dealRecord = {
+      id: rawItem.id,
+      externalId: rawItem.externalId,
+      source: rawItem.source,
+      watchlistId: wl.id,
+      watchlistName: wl.name,
+      mode: wl.mode,
+      title: rawItem.title,
+      description: rawItem.description || '',
+      url: rawItem.url,
+      location: rawItem.location || 'ČR',
+      imageUrl: rawItem.imageUrl || null,
+      postedDateText: rawItem.postedDateText || '',
+      priceText: rawItem.priceText || '',
+      currency: rawItem.currency || 'CZK',
+      originalAmount: rawItem.originalAmount ?? null,
+      shippingCzk: rawItem.shippingCzk ?? 0,
+      firstSeenAt: prevDeal?.firstSeenAt || nowIso,
+      lastSeenAt: nowIso,
+      notifiedAt: prevDeal?.notifiedAt || null,
+      evaluation
+    };
+
+    const minScore = wl.notifyMinScore ?? config.settings.defaultNotifyMinScore ?? 72;
+    if ((isNew || forceNotify) && !dealRecord.notifiedAt && evaluation.score >= minScore) {
+      if (!dryRun) {
+        const notifyRes = await notifier.notifyDeal(dealRecord);
+        if (notifyRes.sent.length > 0) {
+          dealRecord.notifiedAt = nowIso;
+          notifiedCount++;
+        }
+        if (notifyRes.errors.length > 0) {
+          runWarnings.push(...notifyRes.errors);
+        }
+      }
+    }
+
+    if (isNew) newDealsCount++;
+
+    const existingInRun = processedDealsMap.get(dealRecord.id);
+    if (!existingInRun || (dealRecord.evaluation?.score ?? 0) > (existingInRun.evaluation?.score ?? 0)) {
+      processedDealsMap.set(dealRecord.id, dealRecord);
+    }
+  }
+
+  // 4) Přepočítej dříve uložené inzeráty dle aktuálního tržního indexu a filtrů
   const wlById = new Map(config.watchlists.map((w) => [w.id, w]));
   for (const prev of existingRealDeals) {
     if (processedDealsMap.has(prev.id)) continue;
@@ -195,7 +253,9 @@ export async function runScanner(options = {}) {
       {
         rates: fx.rates,
         pcFlipConfig: config.settings.pcFlipConfig,
-        currentYear: options.currentYear
+        currentYear: options.currentYear,
+        compPool: compCollection.compPool,
+        compIndex
       }
     );
     if (reEval.filteredOut) continue;
@@ -210,22 +270,24 @@ export async function runScanner(options = {}) {
   }
 
   const maxRetained = config.settings.maxDealsRetained || 120;
-  const finalDeals = [...processedDealsMap.values()]
-    .sort((a, b) => {
-      const scoreDiff = (b.evaluation?.score ?? 0) - (a.evaluation?.score ?? 0);
-      if (scoreDiff !== 0) return scoreDiff;
-      return String(b.lastSeenAt || '').localeCompare(String(a.lastSeenAt || ''));
-    })
-    .slice(0, maxRetained);
+  const finalDeals = selectBalancedDeals([...processedDealsMap.values()], maxRetained);
 
   const durationMs = Date.now() - startedAt;
   const fbSearchLinks = generateFacebookSearchLinks(config.watchlists, config.settings.defaultCityFb);
 
   const dealsOutput = {
     generatedAt: nowIso,
+    marketCompsPoolSize: compCollection.poolCount,
+    marketTotalReported: compCollection.totalMarketReported,
     count: finalDeals.length,
     deals: finalDeals
   };
+
+  const marketCompsSummary = serializeCompIndexSummary(compIndex, {
+    generatedAt: nowIso,
+    poolCount: compCollection.poolCount,
+    totalMarketReported: compCollection.totalMarketReported
+  });
 
   const statusOutput = {
     lastRunAt: nowIso,
@@ -243,7 +305,9 @@ export async function runScanner(options = {}) {
       totalStored: finalDeals.length,
       notified: notifiedCount,
       aiEvaluationsUsed,
-      bazosDetailFetches: bazosAdapter.detailFetchesUsed ?? 0
+      bazosDetailFetches: bazosAdapter.detailFetchesUsed ?? 0,
+      marketCompsPoolSize: compCollection.poolCount,
+      marketTotalReported: compCollection.totalMarketReported
     },
     sources: sourceStats,
     facebookSearchLinks: fbSearchLinks,
@@ -252,10 +316,12 @@ export async function runScanner(options = {}) {
 
   await mkdir(dirname(dealsPath), { recursive: true });
   await mkdir(dirname(statusPath), { recursive: true });
+  await mkdir(dirname(marketCompsPath), { recursive: true });
   await writeFile(dealsPath, `${JSON.stringify(dealsOutput, null, 2)}\n`, 'utf8');
   await writeFile(statusPath, `${JSON.stringify(statusOutput, null, 2)}\n`, 'utf8');
+  await writeFile(marketCompsPath, `${JSON.stringify(marketCompsSummary, null, 2)}\n`, 'utf8');
 
-  return { dealsOutput, statusOutput };
+  return { dealsOutput, statusOutput, marketCompsSummary };
 }
 
 const isCli = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
