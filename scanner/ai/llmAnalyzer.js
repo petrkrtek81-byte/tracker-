@@ -32,7 +32,7 @@ Vrať JSON přesně s těmito klíči:
   }
 
   if (mode === 'moto_cross') {
-    return `Jsi český expert na motocross a enduro motorky (KTM, Husqvarna, GasGas, Honda CRF, Yamaha YZ). Analyzuj inzerát a vrať POUZE validní JSON objekt.
+    return `Jsi český expert na motocross a enduro motorky (KTM, Husqvarna, GasGas, Honda CRF, Yamaha YZ). Analyzuj inzerát včetně technického i vzhledového stavu (plasty, polepy, škrábance, potkaný/zadřený motor) a vrať POUZE validní JSON objekt.
 ${baseInfo}
 
 Vrať JSON přesně s těmito klíči:
@@ -44,6 +44,8 @@ Vrať JSON přesně s těmito klíči:
   "displacementCc": number nebo null,
   "year": number nebo null,
   "mth": number nebo null,
+  "isNonRunning": boolean,
+  "visualCondition": "Výborný / zachovalý" | "Běžné opotřebení" | "Horší vzhled / kosmetika" | "Neuvedeno",
   "marketAvgCzk": number,
   "noteCs": "stručný český komentář max 180 znaků"
 }`;

@@ -180,11 +180,33 @@ export async function runScanner(options = {}) {
     }
   }
 
-  // Sloučit nové/aktualizované nabídky s předchozími reálnými nabídkami
+  // Sloučit nové/aktualizované nabídky s předchozími reálnými nabídkami (přepočítat dle aktuálních filtrů)
+  const wlById = new Map(config.watchlists.map((w) => [w.id, w]));
   for (const prev of existingRealDeals) {
-    if (!processedDealsMap.has(prev.id)) {
-      processedDealsMap.set(prev.id, prev);
-    }
+    if (processedDealsMap.has(prev.id)) continue;
+    const prevWl = wlById.get(prev.watchlistId) || { mode: prev.mode };
+    if (prevWl.enabled === false) continue;
+    const reEval = evaluateListing(
+      {
+        ...prev,
+        priceCzk: prev.evaluation?.buyPriceCzk ?? null
+      },
+      prevWl,
+      {
+        rates: fx.rates,
+        pcFlipConfig: config.settings.pcFlipConfig,
+        currentYear: options.currentYear
+      }
+    );
+    if (reEval.filteredOut) continue;
+    processedDealsMap.set(prev.id, {
+      ...prev,
+      evaluation: {
+        ...reEval,
+        aiNote: prev.evaluation?.aiNote ?? null,
+        analysisProvider: prev.evaluation?.analysisProvider || 'catalog-offline'
+      }
+    });
   }
 
   const maxRetained = config.settings.maxDealsRetained || 120;

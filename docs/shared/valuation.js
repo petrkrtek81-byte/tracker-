@@ -31,8 +31,10 @@ function getCurrentYear(options) {
 }
 
 function extractRam(textWithoutGpu, cpuEntry, mbEntry) {
-  // Rozpoznej kapacitu a DDR generaci, vyhni se záměně s VRAM
-  const cleaned = textWithoutGpu.replace(/\b(?:vram|gddr[56]x?)\b[^,\n;]*/gi, ' ');
+  // Rozpoznej kapacitu a DDR generaci, vyhni se záměně s VRAM / GDDR
+  const cleaned = textWithoutGpu
+    .replace(/\b\d+\s*gb\s*(?:pam[eě]t[ií]\s*)?gddr[3456]x?\b/gi, ' ')
+    .replace(/\b(?:grafick[aáeéou]\s*kart[auy]|gpu|vram|gddr[3456]x?)\b[^.\n;]{0,45}/gi, ' ');
   const explicitRam =
     cleaned.match(/\b(128|64|32|24|16|12|8|4)\s*gb\s*(?:ram|ddr[345]|opera[cč]n[ií]|pam[eě][tť])[^\n,;/]*/i) ||
     cleaned.match(/(?:ram|pam[eě][tť][ií]?|ddr[345])\s*[:\-]?\s*(128|64|32|24|16|12|8|4)\s*gb/i) ||
@@ -611,14 +613,14 @@ export function extractMotoSpecs(text) {
     detectedModel = displacementCc ? `${detectedBrand} ${displacementCc}` : detectedBrand;
   }
 
-  // Ročník (1998–2027)
+  // Ročník (1970–2027)
   let year = null;
   const yearMatch =
-    raw.match(/(?:ro[čc]n[ií]k|r\.?\s*v\.?|rok|model|mod\.?)\s*[:\-]?\s*(199[89]|20[0-2]\d)\b/i) ||
-    raw.match(/\b(20[0-2]\d)\b/);
+    raw.match(/(?:ro[čc]n[ií]k|r\.?\s*v\.?|rok|model|mod\.?)\s*[:\-]?\s*(19[7-9]\d|20[0-2]\d)\b/i) ||
+    raw.match(/\b(19[7-9]\d|20[0-2]\d)\b/);
   if (yearMatch) {
     const parsedYear = Number.parseInt(yearMatch[1], 10);
-    if (parsedYear >= 1998 && parsedYear <= 2027) {
+    if (parsedYear >= 1970 && parsedYear <= 2027) {
       year = parsedYear;
     }
   }
@@ -643,6 +645,34 @@ export function extractMotoSpecs(text) {
     }
   }
 
+  // Mechanický a vzhledový stav motorky
+  const nonRunningRx = /\b(?:nepoj[ií]zdn[áaéýy]|potkan[áaéýy]|zad[rř]en[áaéýy]|zape[cč]en[áaéýy]|vr[sš]ek\s+na\s+v[yý]m[eě]nu|motor\s+ko\b|motor\s+na\s+opravu|klepe\s+v\s+motoru|klepe\b|bez\s+komprese|praskl[yý]\s+(?:blok|karter)|rozebran[áaéýy]|v\s+krabic[ií]ch|nutn[áa]\s+oprava|na\s+opravu|havarovan[áaéýy]|bouran[áaéýy]|nestartuje|nejede|z[aá]vada\s+motoru)\b/;
+  const isNonRunning = nonRunningRx.test(norm);
+
+  const wornVisualRx = /\b(?:hor[sš][ií]\s+plasty|popraskan[ée]\s+plasty|praskl[ée]\s+plasty|zlomen[ée]\s+plasty|bez\s+plast[uů]|orezl[áaéýy]|rezav[áaéýy]|prom[aá][cč]kl[ée]\s+koleno|ohl[áaéýy]\s+[rř][ií]d[ií]tka|zanedban[áaéýy]|ol[aá]man[áaéýy])\b/;
+  const normalVisualRx = /\b(?:b[eě][zž]n[ée]\s+op[o]t[rř]eben[ií]|zn[aá]mky\s+pou[zž][ií]v[aá]n[ií]|[sš]kr[aá]bance|do[sš]krkan[ée]|od[eě]rk[ya]|od[rř]en[áaéýy]|kosmetick[ée]\s+vady|kosmetika|hobby\s+jet[áa])\b/;
+  const excellentVisualRx = /\b(?:top\s+stav|jako\s+nov[áaéýy]|z[aá]novn[ií]|kr[aá]sn[yýáa]\s+stav|moc\s+p[eě]kn[yýáa]\s+stav|p[eě]kn[yýáa]\s+stav|velice\s+p[eě]kn[áa]|super\s+stav|udr[zž]ovan[áaéýy]|le[sš]t[eě]nka|gar[aá][zž]ovan[áa]|nov[ée]\s+plasty|nov[ée]\s+polepy|bez\s+[sš]kr[aá]banc[uů]|100%\s*stav)\b/;
+
+  let visualTier = 'unspecified';
+  let visualCondition = 'Vzhled neuveden (ověřit foto)';
+  if (wornVisualRx.test(norm)) {
+    visualTier = 'worn';
+    visualCondition = 'Horší vzhled / kosmetické vady';
+  } else if (normalVisualRx.test(norm)) {
+    visualTier = 'normal';
+    visualCondition = 'Běžné opotřebení / kosmetika';
+  } else if (excellentVisualRx.test(norm)) {
+    visualTier = 'excellent';
+    visualCondition = 'Výborný / zachovalý vzhled';
+  }
+
+  let mechanicalCondition = 'Pojízdná (neuvedeny závady)';
+  if (isNonRunning) {
+    mechanicalCondition = 'Nepojízdná / nutná oprava motoru';
+  } else if (/\b(?:po\s+go|po\s+gener[aá]lce|v[yý]m[eě]na\s+p[ií]stu|nov[yý]\s+p[ií]st|p[rř]ipraven[áa]\s+na\s+(?:j[ií]zdu|sez[oó]nu)|bez\s+investic)\b/.test(norm)) {
+    mechanicalCondition = 'Po servisu / připravená k jízdě';
+  }
+
   return {
     brand: detectedBrand,
     model: detectedModel,
@@ -653,7 +683,11 @@ export function extractMotoSpecs(text) {
     mth,
     rebuiltMthAgo,
     isPreferredBrand,
-    baseTable
+    baseTable,
+    isNonRunning,
+    visualTier,
+    visualCondition,
+    mechanicalCondition
   };
 }
 
@@ -701,14 +735,30 @@ export function evaluateMotoCross(listing, options = {}) {
   if (yearDiff <= 0) {
     marketAvgCzk = Math.round(base2024 * Math.pow(1.07, Math.abs(yearDiff)));
   } else {
-    marketAvgCzk = Math.round(base2024 * Math.pow(0.905, yearDiff));
+    marketAvgCzk = Math.round(base2024 * Math.pow(0.905, Math.min(yearDiff, 20)));
   }
-  marketAvgCzk = Math.max(38000, Math.round(marketAvgCzk / 1000) * 1000);
+  const minFloor = refYear < 2000 ? 22000 : 38000;
+  marketAvgCzk = Math.max(minFloor, Math.round(marketAvgCzk / 1000) * 1000);
 
   if (specs.mth !== null) {
     if (specs.mth <= 60) marketAvgCzk = Math.round(marketAvgCzk * 1.06);
     else if (specs.mth >= 180) marketAvgCzk = Math.round(marketAvgCzk * 0.90);
     else if (specs.mth >= 130) marketAvgCzk = Math.round(marketAvgCzk * 0.95);
+  }
+
+  // Úprava odhadované tržní hodnoty podle vzhledu a mechanického stavu
+  if (specs.visualTier === 'excellent') {
+    marketAvgCzk = Math.round(marketAvgCzk * 1.04);
+  } else if (specs.visualTier === 'normal') {
+    marketAvgCzk = Math.round(marketAvgCzk * 0.97);
+  } else if (specs.visualTier === 'worn') {
+    marketAvgCzk = Math.round(marketAvgCzk * 0.90);
+  }
+
+  let estimatedRepairCostCzk = 0;
+  if (specs.isNonRunning) {
+    estimatedRepairCostCzk = Math.max(25000, Math.round(marketAvgCzk * 0.42 / 1000) * 1000);
+    marketAvgCzk = Math.max(15000, marketAvgCzk - estimatedRepairCostCzk);
   }
 
   let savingsCzk = null;
@@ -718,22 +768,35 @@ export function evaluateMotoCross(listing, options = {}) {
 
   if (buyPriceCzk !== null && buyPriceCzk > 0) {
     savingsCzk = marketAvgCzk - buyPriceCzk;
-    discountPct = Math.round((savingsCzk / marketAvgCzk) * 100);
+    discountPct = Math.round((savingsCzk / Math.max(1, marketAvgCzk)) * 100);
 
-    if (discountPct >= 14) recommendation = 'Výhodná koupě';
-    else if (discountPct >= 4) recommendation = 'Dobrá cena';
-    else if (discountPct >= -10) recommendation = 'Běžná cena';
-    else recommendation = 'Předražené';
+    if (specs.isNonRunning) {
+      recommendation = 'Nepojízdná / nutná oprava';
+      score = Math.round(clamp(28 + (discountPct * 0.25), 10, 38));
+    } else if (specs.year && specs.year < 2003) {
+      recommendation = 'Starší ročník / veterán';
+      score = Math.round(clamp(45 + discountPct * 0.4, 15, 65));
+    } else {
+      if (discountPct >= 14) recommendation = 'Výhodná koupě';
+      else if (discountPct >= 4) recommendation = 'Dobrá cena';
+      else if (discountPct >= -10) recommendation = 'Běžná cena';
+      else recommendation = 'Předražené';
 
-    const ktmBonus = specs.brand === 'KTM' ? 10 : specs.isPreferredBrand ? 5 : 0;
-    const mthBonus = specs.mth !== null && specs.mth <= 95 ? 6 : 0;
-    const priceScore = clamp(discountPct * 1.8, -30, 42);
-    score = Math.round(clamp(52 + priceScore + ktmBonus + mthBonus, 10, 99));
+      const ktmBonus = specs.brand === 'KTM' ? 10 : specs.isPreferredBrand ? 5 : 0;
+      const mthBonus = specs.mth !== null && specs.mth <= 95 ? 6 : 0;
+      const visualBonus = specs.visualTier === 'excellent' ? 5 : specs.visualTier === 'worn' ? -10 : specs.visualTier === 'normal' ? -2 : 0;
+      const priceScore = clamp(discountPct * 1.8, -30, 40);
+      score = Math.round(clamp(50 + priceScore + ktmBonus + mthBonus + visualBonus, 10, 99));
+    }
   }
 
+  const stateNote = specs.isNonRunning
+    ? ` ⚠️ ${specs.mechanicalCondition} (odhad opravy ~${formatCzk(estimatedRepairCostCzk)}).`
+    : ` Vzhled: ${specs.visualCondition}.`;
+
   const summaryReason = buyPriceCzk
-    ? `${specs.model || 'Cross/Enduro'} (${specs.year || 'neznámý r.v.'}${specs.mth ? `, ${specs.mth} mth` : ''}) – tržní průměr cca ${formatCzk(marketAvgCzk)}, rozdíl ${savingsCzk >= 0 ? `+${formatCzk(savingsCzk)} úspora` : formatCzk(savingsCzk)}.`
-    : `${specs.model || 'Cross/Enduro'} – cena neuvedena, odhadovaná tržní hodnota cca ${formatCzk(marketAvgCzk)}.`;
+    ? `${specs.model || 'Cross/Enduro'} (${specs.year || 'neznámý r.v.'}${specs.mth ? `, ${specs.mth} mth` : ''}) – odhad hodnoty ${formatCzk(marketAvgCzk)}, rozdíl ${savingsCzk >= 0 ? `+${formatCzk(savingsCzk)}` : formatCzk(savingsCzk)}.${stateNote}`
+    : `${specs.model || 'Cross/Enduro'} – cena neuvedena, odhadovaná hodnota cca ${formatCzk(marketAvgCzk)}.${stateNote}`;
 
   return {
     mode: 'moto_cross',
@@ -749,6 +812,11 @@ export function evaluateMotoCross(listing, options = {}) {
     mth: specs.mth,
     rebuiltMthAgo: specs.rebuiltMthAgo,
     isPreferredBrand: specs.isPreferredBrand,
+    isNonRunning: specs.isNonRunning,
+    estimatedRepairCostCzk,
+    visualTier: specs.visualTier,
+    visualCondition: specs.visualCondition,
+    mechanicalCondition: specs.mechanicalCondition,
     marketAvgCzk,
     savingsCzk,
     discountPct,

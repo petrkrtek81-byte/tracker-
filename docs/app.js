@@ -264,10 +264,19 @@ function renderDealCard(deal) {
       </div>
     `;
   } else if (deal.mode === 'moto_cross') {
-    const recClass = e.recommendation === 'Výhodná koupě' || e.recommendation === 'Dobrá cena' ? 'good' : e.recommendation === 'Předražené' ? 'bad' : 'warn';
-    const diffStr = Number.isFinite(e.savingsCzk)
-      ? `${e.savingsCzk >= 0 ? `Úspora +${formatCzk(e.savingsCzk)}` : `Nad průměr ${formatCzk(Math.abs(e.savingsCzk))}`}`
-      : '—';
+    const recClass = e.isNonRunning || e.recommendation === 'Předražené'
+      ? 'bad'
+      : e.recommendation === 'Výhodná koupě' || e.recommendation === 'Dobrá cena'
+        ? 'good'
+        : 'warn';
+    const diffStr = e.isNonRunning
+      ? `Oprava ~${formatCzk(e.estimatedRepairCostCzk || 25000)}`
+      : Number.isFinite(e.savingsCzk)
+        ? `${e.savingsCzk >= 0 ? `Úspora +${formatCzk(e.savingsCzk)}` : `Nad průměr ${formatCzk(Math.abs(e.savingsCzk))}`}`
+        : '—';
+
+    const visualCls = e.visualTier === 'excellent' ? 'good' : e.visualTier === 'worn' ? 'bad' : '';
+    const mechCls = e.isNonRunning ? 'bad' : '';
 
     bodyHtml = `
       <div class="specs-chips">
@@ -275,10 +284,12 @@ function renderDealCard(deal) {
         <span class="spec-chip"><strong>Objem:</strong> ${e.displacementCc ? `${e.displacementCc} ccm` : '—'}</span>
         <span class="spec-chip"><strong>Ročník:</strong> ${e.year || '—'}</span>
         <span class="spec-chip"><strong>Nájezd:</strong> ${e.mth ? `${e.mth} mth` : 'neuvedeno'}</span>
+        <span class="spec-chip ${visualCls}"><strong>Vzhled:</strong> ${escapeHtml(e.visualCondition || 'neuveden')}</span>
+        <span class="spec-chip ${mechCls}"><strong>Stav:</strong> ${escapeHtml(e.mechanicalCondition || 'neuveden')}</span>
       </div>
       <div class="pc-compare-mini">
         <div class="pc-compare-cell">
-          <span>Tržní průměr ČR</span>
+          <span>Odhad hodnoty ČR</span>
           <strong>${formatCzk(e.marketAvgCzk)}</strong>
         </div>
         <div class="pc-compare-cell">
@@ -411,8 +422,10 @@ function openDealModal(dealId) {
             <tr><td>Kubatura</td><td class="num">${e.displacementCc ? `${e.displacementCc} ccm` : '—'}</td></tr>
             <tr><td>Ročník</td><td class="num">${e.year || '—'}</td></tr>
             <tr><td>Motohodiny</td><td class="num">${e.mth ? `${e.mth} mth` : 'neuvedeno'}${e.rebuiltMthAgo ? ` (GO před ${e.rebuiltMthAgo} mth)` : ''}</td></tr>
+            <tr><td>Vzhledový stav</td><td class="num"><strong>${escapeHtml(e.visualCondition || 'Neuvedeno')}</strong></td></tr>
+            <tr><td>Technický stav</td><td class="num"><strong>${escapeHtml(e.mechanicalCondition || 'Neuvedeno')}</strong></td></tr>
             <tr><td>Cena v inzerátu</td><td class="num"><strong>${formatCzk(e.buyPriceCzk)}</strong></td></tr>
-            <tr><td>Tržní průměr v ČR</td><td class="num">${formatCzk(e.marketAvgCzk)}</td></tr>
+            <tr><td>Odhad hodnoty v ČR</td><td class="num">${formatCzk(e.marketAvgCzk)}</td></tr>
             <tr><td>Verdikt</td><td class="num"><strong>${escapeHtml(e.recommendation || '—')}</strong></td></tr>
           </tbody>
         </table>
@@ -487,6 +500,7 @@ function renderWatchlists() {
     const isMoto = wl.mode === 'moto_cross';
     const sources = Array.isArray(wl.sources) ? wl.sources : [];
     const queries = Array.isArray(wl.queries) ? wl.queries : [];
+    const excludes = Array.isArray(wl.excludeKeywords) ? wl.excludeKeywords : [];
 
     return `
       <div class="wl-card ${wl.enabled === false ? 'paused' : ''}" data-wl-id="${escapeHtml(wl.id)}">
@@ -505,10 +519,22 @@ function renderWatchlists() {
           </div>
         </div>
 
-        <div class="specs-chips">
-          ${queries.map((q) => `<span class="spec-chip">🔍 <strong>${escapeHtml(q)}</strong></span>`).join('')}
-          ${wl.maxPriceCzk ? `<span class="spec-chip">Max: <strong>${formatCzk(wl.maxPriceCzk)}</strong></span>` : ''}
-          <span class="spec-chip">Notifikace od: <strong>${wl.notifyMinScore ?? 72} b.</strong></span>
+        <div>
+          <div class="muted small" style="margin-bottom:6px"><strong>Co hledat</strong> (klikni na × pro odebrání):</div>
+          <div class="specs-chips">
+            ${queries.map((q) => `
+              <span class="spec-chip">
+                <span>🔍 <strong>${escapeHtml(q)}</strong></span>
+                <button type="button" class="chip-remove-btn wl-remove-query-btn" data-id="${escapeHtml(wl.id)}" data-query="${escapeHtml(q)}" title="Odebrat výraz">×</button>
+              </span>
+            `).join('')}
+            ${wl.maxPriceCzk ? `<span class="spec-chip">Max: <strong>${formatCzk(wl.maxPriceCzk)}</strong></span>` : ''}
+            <span class="spec-chip">Notifikace od: <strong>${wl.notifyMinScore ?? 72} b.</strong></span>
+          </div>
+          <form class="inline-add-row wl-add-query-form" data-id="${escapeHtml(wl.id)}" style="margin-top:8px">
+            <input type="text" class="input wl-new-query-input" placeholder="Přidat výraz (např. ${isMoto ? 'yamaha yz 250' : wl.mode === 'pc_flip' ? 'herní pc rtx 3070' : 'macbook air m2'})…">
+            <button type="submit" class="btn btn-secondary btn-xs">+ Přidat</button>
+          </form>
         </div>
 
         <div class="checkbox-row">
@@ -523,7 +549,15 @@ function renderWatchlists() {
           </label>
         </div>
 
-        ${wl.excludeKeywords?.length ? `<div class="muted small">Vyloučeno: ${escapeHtml(wl.excludeKeywords.slice(0, 8).join(', '))}${wl.excludeKeywords.length > 8 ? '…' : ''}</div>` : ''}
+        ${excludes.length ? `
+          <div class="specs-chips">
+            <span class="muted small">Vyloučeno:</span>
+            ${excludes.slice(0, 10).map((kw) => `
+              <span class="spec-chip">${escapeHtml(kw)} <button type="button" class="chip-remove-btn wl-remove-exclude-btn" data-id="${escapeHtml(wl.id)}" data-kw="${escapeHtml(kw)}" title="Odebrat vyloučené slovo">×</button></span>
+            `).join('')}
+            ${excludes.length > 10 ? `<span class="muted small">+${excludes.length - 10} dalších (v Upravit)</span>` : ''}
+          </div>
+        ` : ''}
       </div>
     `;
   }).join('');
@@ -779,7 +813,11 @@ function runQuickAnalyzer() {
   }
 
   if (mode === 'moto_cross') {
-    const recCls = evalRes.recommendation === 'Výhodná koupě' || evalRes.recommendation === 'Dobrá cena' ? 'good' : evalRes.recommendation === 'Předražené' ? 'bad' : 'warn';
+    const recCls = evalRes.isNonRunning || evalRes.recommendation === 'Předražené'
+      ? 'bad'
+      : evalRes.recommendation === 'Výhodná koupě' || evalRes.recommendation === 'Dobrá cena'
+        ? 'good'
+        : 'warn';
     resultBox.innerHTML = `
       <div class="card-head-row">
         <div>
@@ -790,7 +828,7 @@ function runQuickAnalyzer() {
       </div>
       <div class="verdict-box ${recCls}">
         <span class="verdict-label">${escapeHtml(evalRes.recommendation)}</span>
-        <span class="verdict-profit">${Number.isFinite(evalRes.savingsCzk) ? `${evalRes.savingsCzk >= 0 ? `Úspora +${formatCzk(evalRes.savingsCzk)}` : formatCzk(evalRes.savingsCzk)}` : '—'}</span>
+        <span class="verdict-profit">${evalRes.isNonRunning ? `Oprava ~${formatCzk(evalRes.estimatedRepairCostCzk || 25000)}` : Number.isFinite(evalRes.savingsCzk) ? `${evalRes.savingsCzk >= 0 ? `Úspora +${formatCzk(evalRes.savingsCzk)}` : formatCzk(evalRes.savingsCzk)}` : '—'}</span>
       </div>
       <div class="parts-table-wrap">
         <table class="parts-table">
@@ -799,8 +837,10 @@ function runQuickAnalyzer() {
             <tr><td>Kubatura</td><td class="num">${evalRes.displacementCc ? `${evalRes.displacementCc} ccm` : '—'}</td></tr>
             <tr><td>Ročník</td><td class="num">${evalRes.year || '—'}</td></tr>
             <tr><td>Motohodiny</td><td class="num">${evalRes.mth ? `${evalRes.mth} mth` : 'neuvedeno'}</td></tr>
+            <tr><td>Vzhledový stav</td><td class="num"><strong>${escapeHtml(evalRes.visualCondition || 'Neuvedeno')}</strong></td></tr>
+            <tr><td>Technický stav</td><td class="num"><strong>${escapeHtml(evalRes.mechanicalCondition || 'Neuvedeno')}</strong></td></tr>
             <tr><td>Cena v inzerátu</td><td class="num"><strong>${formatCzk(evalRes.buyPriceCzk)}</strong></td></tr>
-            <tr><td>Odhadovaný trh ČR</td><td class="num">${formatCzk(evalRes.marketAvgCzk)}</td></tr>
+            <tr><td>Odhad hodnoty ČR</td><td class="num">${formatCzk(evalRes.marketAvgCzk)}</td></tr>
           </tbody>
         </table>
       </div>
@@ -964,6 +1004,8 @@ function setupEventListeners() {
     const toggleBtn = e.target.closest('.wl-toggle-btn');
     const editBtn = e.target.closest('.wl-edit-btn');
     const delBtn = e.target.closest('.wl-del-btn');
+    const removeQueryBtn = e.target.closest('.wl-remove-query-btn');
+    const removeExcludeBtn = e.target.closest('.wl-remove-exclude-btn');
     const wls = state.watchlistsConfig?.watchlists || [];
 
     if (toggleBtn) {
@@ -979,6 +1021,42 @@ function setupEventListeners() {
       if (wl) openWatchlistEditor(wl);
     } else if (delBtn) {
       state.watchlistsConfig.watchlists = wls.filter((w) => w.id !== delBtn.dataset.id);
+      saveWatchlistsLocally();
+      renderWatchlists();
+      renderStatusTab();
+    } else if (removeQueryBtn) {
+      const wl = wls.find((w) => w.id === removeQueryBtn.dataset.id);
+      const qVal = removeQueryBtn.dataset.query;
+      if (wl && Array.isArray(wl.queries)) {
+        wl.queries = wl.queries.filter((q) => q !== qVal);
+        saveWatchlistsLocally();
+        renderWatchlists();
+        renderStatusTab();
+      }
+    } else if (removeExcludeBtn) {
+      const wl = wls.find((w) => w.id === removeExcludeBtn.dataset.id);
+      const kwVal = removeExcludeBtn.dataset.kw;
+      if (wl && Array.isArray(wl.excludeKeywords)) {
+        wl.excludeKeywords = wl.excludeKeywords.filter((k) => k !== kwVal);
+        saveWatchlistsLocally();
+        renderWatchlists();
+        renderStatusTab();
+      }
+    }
+  });
+
+  document.getElementById('watchlists-container').addEventListener('submit', (e) => {
+    const form = e.target.closest('.wl-add-query-form');
+    if (!form) return;
+    e.preventDefault();
+    const input = form.querySelector('.wl-new-query-input');
+    const val = input?.value.trim();
+    if (!val) return;
+    const wl = (state.watchlistsConfig?.watchlists || []).find((w) => w.id === form.dataset.id);
+    if (!wl) return;
+    if (!Array.isArray(wl.queries)) wl.queries = [];
+    if (!wl.queries.includes(val)) {
+      wl.queries.push(val);
       saveWatchlistsLocally();
       renderWatchlists();
       renderStatusTab();

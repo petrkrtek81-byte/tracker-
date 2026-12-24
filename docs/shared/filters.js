@@ -117,7 +117,8 @@ export function filterMotoCrossListing(listing, watchlist = {}) {
 
 export function filterPcFlipListing(listing, watchlist = {}) {
   const titleNorm = normalizeText(listing.title);
-  const fullNorm = `${titleNorm} ${normalizeText(listing.description)}`.trim();
+  const descNorm = normalizeText(listing.description);
+  const fullNorm = `${titleNorm} ${descNorm}`.trim();
 
   if (isWtbListing(listing.title, listing.description)) {
     return { accepted: false, reason: 'Poptávkový inzerát (Koupím/Sháním)' };
@@ -132,6 +133,33 @@ export function filterPcFlipListing(listing, watchlist = {}) {
     if (titleNorm.includes(kw)) {
       return { accepted: false, reason: `Mimo stolní PC (${kw})` };
     }
+  }
+
+  // Odmítni samostatné komponenty (prodám pouze grafickou kartu / procesor / desku / RAM / zdroj / SSD / monitor)
+  const descHead = descNorm.slice(0, 180);
+  const standaloneAdOpener = /^(?:prodam|nabizim|prodavam)?\s*(?:tuto|tento|novy|pouzity|plne\s*funkcni|herni)?\s*(?:grafickou\s*kartu|grafiku|procesor|cpu|zakladni\s*desku|operacni\s*pamet|ram\b|ssd\s*disk|pevny\s*disk|zdroj\b|psu\b|monitor\b)/;
+  const wholePcSignal = /\b(?:herni\s*pc|stolni\s*pc|stolni\s*pocitac|pc\s*sestav|pocitacov[aá]\s*sestav|kompletni\s*pc|prodam\s*pc|prodam\s*pocitac|bedna|skrin\s*:|case\s*:|zdroj\s*:|deska\s*:|zakladni\s*deska)\b/;
+
+  if (standaloneAdOpener.test(titleNorm) || (standaloneAdOpener.test(descHead) && !wholePcSignal.test(titleNorm))) {
+    return { accepted: false, reason: 'Samostatná komponenta (hledáme pouze celé PC)' };
+  }
+
+  // Pokud titulek ani úvod nezmiňují PC/sestavu, musí být zmíněno alespoň více typů komponent pohromadě
+  const hasWholeWord = /\b(?:pc|pocitac|sestava|sestavu|desktop|workstation)\b/.test(fullNorm);
+  const componentGroupHits = [
+    /\b(?:ryzen|core\s*i[3579]|i[3579][\s\-]?\d{4,5}|intel\s*core)\b/.test(fullNorm),
+    /\b(?:rtx|gtx|radeon\s*rx|rx\s*\d{3,4})\b/.test(fullNorm),
+    /\b(?:ram|ddr[345])\b/.test(fullNorm),
+    /\b(?:ssd|nvme|hdd|m\.2)\b/.test(fullNorm),
+    /\b(?:zdroj|psu|skrin|case|deska|zakladni\s*deska|b450|b550|b650|z370|z490|z590|z690|b660|b760|h610)\b/.test(fullNorm)
+  ].filter(Boolean).length;
+
+  if (!hasWholeWord && componentGroupHits < 3) {
+    return { accepted: false, reason: 'Není potvrzeno jako kompletní PC sestava' };
+  }
+
+  if (hasWholeWord && componentGroupHits < 2 && /\b(?:grafick[aáou]\s*kart|procesor\s+[a-z0-9\-]+)\b/.test(descHead) && !/\b(?:pc\s+je|pocitac\s+je|sestava\s+je|cpu\s*:|ram\s*:|disk\s*:)\b/.test(fullNorm)) {
+    return { accepted: false, reason: 'Pravděpodobně samostatný díl s klíčovým slovem PC' };
   }
 
   const excludedKw = matchesAnyKeyword(fullNorm, watchlist.excludeKeywords);

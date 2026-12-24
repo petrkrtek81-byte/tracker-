@@ -534,10 +534,58 @@ code {
   padding: 4px 8px;
   border-radius: 7px;
   color: var(--text-sec);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .spec-chip strong {
   color: var(--text);
+}
+
+.spec-chip.good {
+  border-color: rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.08);
+  color: #6ee7b7;
+}
+
+.spec-chip.bad {
+  border-color: rgba(244, 63, 94, 0.38);
+  background: rgba(244, 63, 94, 0.09);
+  color: #fda4af;
+}
+
+.chip-remove-btn {
+  appearance: none;
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-sec);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-size: 0.72rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.chip-remove-btn:hover {
+  background: var(--rose-dim);
+  color: var(--rose);
+}
+
+.inline-add-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.inline-add-row .input {
+  padding: 7px 10px;
+  font-size: 0.84rem;
 }
 
 .verdict-box {

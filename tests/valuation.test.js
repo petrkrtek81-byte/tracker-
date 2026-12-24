@@ -102,6 +102,22 @@ describe('PC Flip valuation (extractPcComponents & evaluatePcFlip)', () => {
     assert.equal(res.recommendation, 'Nevýhodné');
     assert.ok(res.netProfitCzk < 0);
   });
+
+  it('odmítne samostatnou grafickou kartu nebo samostatný procesor v režimu pc_flip', () => {
+    const standaloneGpu = evaluateListing({
+      title: 'Gainward GeForce RTX 3060 Ti Ghost 8GB',
+      description: 'Prodám grafickou kartu Gainward GeForce rtx 3060 Ti Ghost s 8 GB paměti GDDR6. Podporuje NVIDIA DLSS.',
+      priceCzk: 6000
+    }, { mode: 'pc_flip' });
+    assert.equal(standaloneGpu.filteredOut, true);
+
+    const standaloneCpu = evaluateListing({
+      title: 'Nový AMD Ryzen 5 5500GT s herní grafikou',
+      description: 'Nabízím nový výkonný herní dvanácti vláknový procesor AMD Ryzen 5 5500GT s integrovanou grafikou.',
+      priceCzk: 2900
+    }, { mode: 'pc_flip' });
+    assert.equal(standaloneCpu.filteredOut, true);
+  });
 });
 
 describe('Moto Cross filter & valuation', () => {
@@ -122,6 +138,35 @@ describe('Moto Cross filter & valuation', () => {
     assert.ok(res.marketAvgCzk > 125000);
     assert.ok(res.savingsCzk > 10000);
     assert.ok(res.score >= 70);
+  });
+
+  it('odhalí nepojízdnou/potkanou motorku a zohlední vzhledový stav i veterány', () => {
+    const brokenBike = evaluateMotoCross({
+      title: 'Husqvarna FC 450',
+      description: 'Prodám Husqvarnu FC 450 rok 2015. Je potkaná, vršek na výměnu. Vidlice netečou.',
+      priceCzk: 35000
+    });
+    assert.equal(brokenBike.filteredOut, false);
+    assert.equal(brokenBike.isNonRunning, true);
+    assert.equal(brokenBike.recommendation, 'Nepojízdná / nutná oprava');
+    assert.ok(brokenBike.score <= 38);
+
+    const mintBike = evaluateMotoCross({
+      title: 'KTM SX-F 250 2021',
+      description: 'Top stav, garážovaná leštěnka, nové plasty i polepy, najeto 65 mth.',
+      priceCzk: 105000
+    });
+    const wornBike = evaluateMotoCross({
+      title: 'KTM SX-F 250 2021',
+      description: 'Popraskané plasty, promáčklé koleno, orezlá, najeto 65 mth.',
+      priceCzk: 105000
+    });
+    assert.equal(mintBike.visualTier, 'excellent');
+    assert.equal(wornBike.visualTier, 'worn');
+    assert.ok(mintBike.score > wornBike.score);
+
+    const vintage = extractMotoSpecs('Prodám ktm 125 LC, rok 1981 pojízdná');
+    assert.equal(vintage.year, 1981);
   });
 
   it('přísně vyřadí díly, výfuky, plasty, helmy, boty, pitbiky, čínské dětské, skútry a silniční motorky', () => {
