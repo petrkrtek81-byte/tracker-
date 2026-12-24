@@ -107,7 +107,7 @@ function extractStorage(text) {
         const localWin = cleanClause.slice(Math.max(0, m.index - 10), Math.min(cleanClause.length, m.index + snippet.length + 14));
         const isHdd = /\bhdd\b|pevný\s*disk|plotnov/i.test(localWin) ||
           (/\bhdd\b/i.test(cleanClause) && !/\b(?:ssd|nvme|m\.?2)\b/i.test(localWin));
-        const isNvme = !isHdd && /\b(?:nvme|m\.?2)\b/i.test(localWin);
+        const isNvme = !isHdd && (/\b(?:nvme|m\.?2)\b/i.test(localWin) || /\b(?:nvme|m\.?2)\b/i.test(cleanClause));
 
         let unitPrice = 350;
         if (isHdd) {

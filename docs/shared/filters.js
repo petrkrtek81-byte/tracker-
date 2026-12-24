@@ -33,6 +33,7 @@ const MOTO_HARD_DISQUALIFIERS = [
   'pitbike', 'pit bike', 'pit-bike', 'minicross', 'mini cross', 'pocket bike', 'minibike',
   'ctyrkolka', 'ctyrkolku', 'atv', 'kayo', 'stomp', 'wpb', 'apollo', 'x-moto', 'xmoto', 'xmotos',
   'loncin', 'lifan', 'zongshen', 'bashan', 'shineray', 'leramotors', 'bemi', 'nitro motors',
+  'hengjian', 'rfz', 'minirocket', 'kove',
   'cinska cross', 'cinsky cross', 'cinska detska', 'detska elektro', 'detska ctyrkolka',
   // Skútry a mopedy
   'skutr', 'scooter', 'babetta', 'babeta', 'pionyr', 'simson', 'vespa', 'piaggio',

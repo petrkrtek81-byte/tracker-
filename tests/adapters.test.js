@@ -20,6 +20,25 @@ describe('BazosAdapter', () => {
     assert.equal(items[0].priceCzk, 10500);
     assert.equal(items[0].isTop, true);
     assert.equal(items[1].location, 'Praha 5, 150 00');
+
+    // Reálné HTML Bazoše bez uvozovek u class=nadpis / class=popis / <H1 class=nadpisdetail>
+    const unquotedHtml = `
+      <div class="inzeraty inzeratyflex">
+        <div class="inzeratynadpis"><a href="/inzerat/228117997/pc.php"><img src="https://www.bazos.cz/img/1t/997/228117997.jpg" class="obrazek"></a>
+        <h2 class=nadpis><a href="/inzerat/228117997/pc.php">Herní PC Ryzen 7 5700X</a></h2><span class=velikost10> - [24.12. 2026]</span><br>
+        <div class=popis>CPU: <b>ryzen</b> 7 5700X</div></div>
+        <div class="inzeratycena"><b><span translate="no"> 20 990 Kč</span></b></div>
+        <div class="inzeratylok">Praha 5<br>150 00</div>
+      </div>`;
+    const realItems = parseBazosListHtml(unquotedHtml, 'https://pc.bazos.cz');
+    assert.equal(realItems.length, 1);
+    assert.equal(realItems[0].id, 'bazos:228117997');
+    assert.equal(realItems[0].priceCzk, 20990);
+    assert.equal(realItems[0].description, 'CPU: ryzen 7 5700X');
+
+    const realDetail = parseBazosDetailHtml('<H1 class=nadpisdetail>Herní PC</H1><div class=popisdetail>1 TB Samsung 990 NVMe<br>Corsair 750W</div>');
+    assert.equal(realDetail.title, 'Herní PC');
+    assert.match(realDetail.description, /Samsung 990 NVMe/);
   });
 
   it('stahuje detail jen pro nové inzeráty s šetrnou pauzou a limitem', async () => {

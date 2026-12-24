@@ -64,18 +64,18 @@ export function buildBazosSearchUrl(subdomain = 'pc', query = '', options = {}) 
 export function parseBazosListHtml(html, baseUrl = 'https://pc.bazos.cz') {
   if (!html) return [];
   const origin = new URL(baseUrl).origin;
-  const blocks = String(html).split(/<div\s+class="inzeraty\b[^"]*"[^>]*>/i).slice(1);
+  const blocks = String(html).split(/<div\s+class=(?:"|')?inzeraty\b[^"'>]*(?:"|')?[^>]*>/i).slice(1);
   const results = [];
   const seen = new Set();
 
   for (const rawBlock of blocks) {
     // Ořízni konec před stránkováním nebo patičkou
-    const block = rawBlock.split(/<div\s+class="(?:strankovani|paticka)"/i)[0];
+    const block = rawBlock.split(/<div\s+class=(?:"|')?(?:strankovani|paticka)\b/i)[0];
 
-    const nadpisMatch = block.match(/<h2\s+class="nadpis"[^>]*>([\s\S]*?)<\/h2>/i);
+    const nadpisMatch = block.match(/<h2\s+class=(?:"|')?nadpis(?:"|')?[^>]*>([\s\S]*?)<\/h2>/i);
     if (!nadpisMatch) continue;
 
-    const linkMatch = nadpisMatch[1].match(/<a[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/i);
+    const linkMatch = nadpisMatch[1].match(/<a[^>]+href=["']?([^"'\s>]+)["']?[^>]*>([\s\S]*?)<\/a>/i);
     if (!linkMatch) continue;
 
     const href = decodeHtmlEntities(linkMatch[1]);
@@ -89,24 +89,24 @@ export function parseBazosListHtml(html, baseUrl = 'https://pc.bazos.cz') {
     const url = href.startsWith('http') ? href : `${origin}${href.startsWith('/') ? '' : '/'}${href}`;
     const title = stripHtml(linkMatch[2]);
 
-    const popisMatch = block.match(/<div\s+class="popis"[^>]*>([\s\S]*?)<\/div>/i);
+    const popisMatch = block.match(/<div\s+class=(?:"|')?popis(?:"|')?[^>]*>([\s\S]*?)<\/div>/i);
     const description = popisMatch ? stripHtml(popisMatch[1]) : '';
 
-    const cenaMatch = block.match(/<div\s+class="inzeratycena"[^>]*>([\s\S]*?)<\/div>/i);
+    const cenaMatch = block.match(/<div\s+class=(?:"|')?inzeratycena(?:"|')?[^>]*>([\s\S]*?)<\/div>/i);
     const priceText = cenaMatch ? stripHtml(cenaMatch[1]) : '';
     const parsedPrice = parsePriceFromText(priceText, 'CZK');
 
-    const lokMatch = block.match(/<div\s+class="inzeratylok"[^>]*>([\s\S]*?)<\/div>/i);
+    const lokMatch = block.match(/<div\s+class=(?:"|')?inzeratylok(?:"|')?[^>]*>([\s\S]*?)<\/div>/i);
     const location = lokMatch ? stripHtml(lokMatch[1]).replace(/\n+/g, ', ') : '';
 
     const dateMatch = block.match(/\[(\d{1,2}\.\d{1,2}\.\s*\d{4})\]/);
     const postedDateText = dateMatch ? dateMatch[1].replace(/\s+/g, '') : '';
 
-    const imgMatch = block.match(/<img[^>]+class="obrazek"[^>]+src="([^"]+)"/i) ||
-      block.match(/<img[^>]+src="(https?:\/\/[^"]*bazos\.cz\/img\/[^"]+)"/i);
+    const imgMatch = block.match(/<img[^>]+class=(?:"|')?obrazek(?:"|')?[^>]+src=["']?([^"'\s>]+)["']?/i) ||
+      block.match(/<img[^>]+src=["']?(https?:\/\/[^"'\s>]*bazos\.cz\/img\/[^"'\s>]+)["']?/i);
     const imageUrl = imgMatch && !/noimg|blank/i.test(imgMatch[1]) ? imgMatch[1] : null;
 
-    const isTop = /class="ztop"|>TOP</i.test(block);
+    const isTop = /class=(?:"|')?ztop(?:"|')?|>TOP</i.test(block);
 
     results.push({
       id: `bazos:${externalId}`,
@@ -136,9 +136,9 @@ export function parseBazosListHtml(html, baseUrl = 'https://pc.bazos.cz') {
  */
 export function parseBazosDetailHtml(html) {
   if (!html) return {};
-  const titleMatch = html.match(/<h1\s+class="nadpisdetail"[^>]*>([\s\S]*?)<\/h1>/i);
-  const descMatch = html.match(/<div\s+class="popisdetail"[^>]*>([\s\S]*?)<\/div>/i);
-  const imgMatches = [...html.matchAll(/<img[^>]+src="(https?:\/\/[^"]*bazos\.cz\/img\/[^"]+)"/gi)];
+  const titleMatch = html.match(/<h1\s+class=(?:"|')?nadpisdetail(?:"|')?[^>]*>([\s\S]*?)<\/h1>/i);
+  const descMatch = html.match(/<div\s+class=(?:"|')?popisdetail(?:"|')?[^>]*>([\s\S]*?)<\/div>/i);
+  const imgMatches = [...html.matchAll(/<img[^>]+src=["']?(https?:\/\/[^"'\s>]*bazos\.cz\/img\/[^"'\s>]+)["']?/gi)];
   const priceMatch = html.match(/Cena:\s*<\/td>\s*<td[^>]*>([\s\S]*?)<\/td>/i);
 
   return {
