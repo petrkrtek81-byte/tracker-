@@ -136,11 +136,12 @@ export function filterPcFlipListing(listing, watchlist = {}) {
   }
 
   // Odmítni samostatné komponenty (prodám pouze grafickou kartu / procesor / desku / RAM / zdroj / SSD / monitor)
-  const descHead = descNorm.slice(0, 180);
-  const standaloneAdOpener = /^(?:prodam|nabizim|prodavam)?\s*(?:tuto|tento|novy|pouzity|plne\s*funkcni|herni)?\s*(?:grafickou\s*kartu|grafiku|procesor|cpu|zakladni\s*desku|operacni\s*pamet|ram\b|ssd\s*disk|pevny\s*disk|zdroj\b|psu\b|monitor\b)/;
+  const descHead = descNorm.slice(0, 260);
+  const standaloneAdOpener = /^(?:prodam|nabizim|prodavam)\s+[^\n.!]{0,55}\b(?:grafickou\s+kartu|grafiku|procesor|cpu|zakladni\s+desku|operacni\s+pamet|ram\b|ssd\s+disk|pevny\s+disk|zdroj\b|psu\b|chladic|monitor\b)/;
+  const standalonePhrases = /\b(?:jedna\s+se\s+o\s+(?:novy\s+|pouzity\s+)?(?:procesor|grafickou\s+kartu|desku|zdroj)|procesor\s+vyndany\s+z|staci\s+k\s+nemu\s+[^\n.]{0,30}(?:deska|ram)|prodavam\s+pouze\s+(?:grafiku|procesor|desku))\b/;
   const wholePcSignal = /\b(?:herni\s*pc|stolni\s*pc|stolni\s*pocitac|pc\s*sestav|pocitacov[aá]\s*sestav|kompletni\s*pc|prodam\s*pc|prodam\s*pocitac|bedna|skrin\s*:|case\s*:|zdroj\s*:|deska\s*:|zakladni\s*deska)\b/;
 
-  if (standaloneAdOpener.test(titleNorm) || (standaloneAdOpener.test(descHead) && !wholePcSignal.test(titleNorm))) {
+  if (standaloneAdOpener.test(titleNorm) || standalonePhrases.test(fullNorm) || (standaloneAdOpener.test(descHead) && !wholePcSignal.test(titleNorm))) {
     return { accepted: false, reason: 'Samostatná komponenta (hledáme pouze celé PC)' };
   }
 

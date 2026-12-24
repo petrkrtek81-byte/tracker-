@@ -112,8 +112,8 @@ describe('PC Flip valuation (extractPcComponents & evaluatePcFlip)', () => {
     assert.equal(standaloneGpu.filteredOut, true);
 
     const standaloneCpu = evaluateListing({
-      title: 'Nový AMD Ryzen 5 5500GT s herní grafikou',
-      description: 'Nabízím nový výkonný herní dvanácti vláknový procesor AMD Ryzen 5 5500GT s integrovanou grafikou.',
+      title: 'Nový AMD Ryzen 5 5500GT s herní grafikou (lepší než 5600G)',
+      description: 'Nabízím nový výkonný herní dvanácti vláknový procesor AMD Ryzen 5 5500GT určenou pro socket AM4 a DDR4 paměť. Je ideální volbou pro levné herní PC (stačí k němu levná základní deska a nějaká RAM).',
       priceCzk: 2900
     }, { mode: 'pc_flip' });
     assert.equal(standaloneCpu.filteredOut, true);
