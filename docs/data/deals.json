@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-24T16:14:50.133Z",
+  "generatedAt": "2026-12-24T21:07:10.886Z",
   "marketCompsPoolSize": 982,
-  "marketTotalReported": 6844,
+  "marketTotalReported": 6850,
   "count": 120,
   "deals": [
     {
@@ -22,7 +22,7 @@
       "originalAmount": 7000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -32,20 +32,20 @@
         "targetPriceCzk": null,
         "subjectType": "gpu",
         "subjectLabel": "NVIDIA RTX 3080",
-        "marketMedianCzk": 12000,
-        "quickSalePriceCzk": 9600,
-        "quickSaleSavingsCzk": 2600,
+        "marketMedianCzk": 12200,
+        "quickSalePriceCzk": 9750,
+        "quickSaleSavingsCzk": 2750,
         "marketComps": {
-          "compsCount": 17,
-          "rawCount": 20,
-          "medianCzk": 12000,
+          "compsCount": 16,
+          "rawCount": 19,
+          "medianCzk": 12200,
           "p25Czk": 11000,
           "minCzk": 9500,
           "maxCzk": 15500,
-          "quickSalePriceCzk": 9600,
+          "quickSalePriceCzk": 9800,
           "discountPolicyPct": 20,
           "sourceCounts": {
-            "bazos": 15,
+            "bazos": 14,
             "sbazar": 2
           },
           "samples": [
@@ -54,13 +54,6 @@
               "priceCzk": 9500,
               "source": "bazos",
               "url": "https://pc.bazos.cz/inzerat/227826915/rtx-3080-10gb.php",
-              "year": null
-            },
-            {
-              "title": "MSI GeForce RTX 3080 SUPRIM X 10G",
-              "priceCzk": 12000,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/228120927/msi-geforce-rtx-3080-suprim-x-10g.php",
               "year": null
             },
             {
@@ -78,6 +71,13 @@
               "year": null
             },
             {
+              "title": "Grafická karta EVGA GeForce RTX 3080 XC3 Ultra – 10 GB",
+              "priceCzk": 12500,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/227917313/graficka-karta-evga-geforce-rtx-3080-xc3-ultra-10-gb.php",
+              "year": null
+            },
+            {
               "title": "Gainward GeForce RTX 3080 Phoeinx LHR",
               "priceCzk": 15500,
               "source": "bazos",
@@ -88,11 +88,11 @@
           "matchScopeLabel": "Samostatná GPU NVIDIA RTX 3080"
         },
         "matchedQuery": "rtx 3080",
-        "savingsCzk": 5000,
-        "discountPct": 42,
+        "savingsCzk": 5200,
+        "discountPct": 43,
         "recommendation": "Výhodná cena",
         "score": 98,
-        "summaryReason": "Tržní medián ~12 000 Kč (z 17 stejných inzerátů), 100% jistý prodej (-20 %): 9 600 Kč. Pod 100% cenou o +2 600 Kč.",
+        "summaryReason": "Tržní medián ~12 200 Kč (z 16 stejných inzerátů), 100% jistý prodej (-20 %): 9 750 Kč. Pod 100% cenou o +2 750 Kč.",
         "analysisProvider": "catalog-offline"
       }
     },
@@ -114,7 +114,7 @@
       "originalAmount": 9800,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:11:10.932Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -206,7 +206,7 @@
       "originalAmount": 8900,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -298,7 +298,7 @@
       "originalAmount": 13500,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:11:10.932Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -383,7 +383,7 @@
       "originalAmount": 104999,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:11:10.932Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -479,7 +479,7 @@
       "originalAmount": 93000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -531,7 +531,7 @@
       "originalAmount": 52000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:11:10.932Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -583,7 +583,7 @@
       "originalAmount": 9500,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -593,20 +593,20 @@
         "targetPriceCzk": null,
         "subjectType": "gpu",
         "subjectLabel": "NVIDIA RTX 3080",
-        "marketMedianCzk": 12200,
-        "quickSalePriceCzk": 9750,
-        "quickSaleSavingsCzk": 250,
+        "marketMedianCzk": 12300,
+        "quickSalePriceCzk": 9850,
+        "quickSaleSavingsCzk": 350,
         "marketComps": {
-          "compsCount": 16,
-          "rawCount": 20,
-          "medianCzk": 12200,
+          "compsCount": 15,
+          "rawCount": 19,
+          "medianCzk": 12300,
           "p25Czk": 11000,
           "minCzk": 10000,
           "maxCzk": 15500,
           "quickSalePriceCzk": 9800,
           "discountPolicyPct": 20,
           "sourceCounts": {
-            "bazos": 14,
+            "bazos": 13,
             "sbazar": 2
           },
           "samples": [
@@ -649,11 +649,11 @@
           "matchScopeLabel": "Samostatná GPU NVIDIA RTX 3080"
         },
         "matchedQuery": "rtx 3080",
-        "savingsCzk": 2700,
-        "discountPct": 22,
+        "savingsCzk": 2800,
+        "discountPct": 23,
         "recommendation": "Výhodná cena",
-        "score": 88,
-        "summaryReason": "Tržní medián ~12 200 Kč (z 16 stejných inzerátů), 100% jistý prodej (-20 %): 9 750 Kč. Pod 100% cenou o +250 Kč.",
+        "score": 89,
+        "summaryReason": "Tržní medián ~12 300 Kč (z 15 stejných inzerátů), 100% jistý prodej (-20 %): 9 850 Kč. Pod 100% cenou o +350 Kč.",
         "analysisProvider": "catalog-offline"
       }
     },
@@ -675,7 +675,7 @@
       "originalAmount": 15000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:11:10.932Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -760,7 +760,7 @@
       "originalAmount": 10000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -852,7 +852,7 @@
       "originalAmount": 10000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -862,20 +862,20 @@
         "targetPriceCzk": null,
         "subjectType": "gpu",
         "subjectLabel": "NVIDIA RTX 3080",
-        "marketMedianCzk": 12200,
-        "quickSalePriceCzk": 9750,
-        "quickSaleSavingsCzk": -250,
+        "marketMedianCzk": 12300,
+        "quickSalePriceCzk": 9850,
+        "quickSaleSavingsCzk": -150,
         "marketComps": {
-          "compsCount": 16,
-          "rawCount": 20,
-          "medianCzk": 12200,
+          "compsCount": 15,
+          "rawCount": 19,
+          "medianCzk": 12300,
           "p25Czk": 11000,
           "minCzk": 9500,
           "maxCzk": 15500,
           "quickSalePriceCzk": 9800,
           "discountPolicyPct": 20,
           "sourceCounts": {
-            "bazos": 14,
+            "bazos": 13,
             "sbazar": 2
           },
           "samples": [
@@ -918,11 +918,11 @@
           "matchScopeLabel": "Samostatná GPU NVIDIA RTX 3080"
         },
         "matchedQuery": "rtx 3080",
-        "savingsCzk": 2200,
-        "discountPct": 18,
+        "savingsCzk": 2300,
+        "discountPct": 19,
         "recommendation": "Dobrá cena",
-        "score": 82,
-        "summaryReason": "Tržní medián ~12 200 Kč (z 16 stejných inzerátů), 100% jistý prodej (-20 %): 9 750 Kč. Pod trhem o 18%.",
+        "score": 84,
+        "summaryReason": "Tržní medián ~12 300 Kč (z 15 stejných inzerátů), 100% jistý prodej (-20 %): 9 850 Kč. Pod trhem o 19%.",
         "analysisProvider": "catalog-offline"
       }
     },
@@ -944,7 +944,7 @@
       "originalAmount": 13999,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -1036,7 +1036,7 @@
       "originalAmount": 13999,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -1128,7 +1128,7 @@
       "originalAmount": 107000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:11:10.932Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -1180,7 +1180,7 @@
       "originalAmount": 50000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:11:10.932Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -1232,7 +1232,7 @@
       "originalAmount": 10500,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -1302,7 +1302,7 @@
       "originalAmount": 115000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:11:10.932Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -1354,7 +1354,7 @@
       "originalAmount": 114900,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -1406,7 +1406,7 @@
       "originalAmount": 125000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -1484,6 +1484,190 @@
       }
     },
     {
+      "id": "bazos:227990777",
+      "externalId": "227990777",
+      "source": "bazos",
+      "watchlistId": "general-deals",
+      "watchlistName": "Obecné hledání (GPU / Monitory / Elektronika)",
+      "mode": "general",
+      "title": "Inno3D GeForce RTX 3080 iCHILL X3",
+      "description": "Grafická karta 10GB GDDR6X (19000MHz), NVIDIA GeForce Ampere (GA102-200, 1440 MHz), Boost 1770 MHz, PCI Express x16 4.0 , 320Bit, HDMI 2.1 a DisplayPort 1.4a\r\n\r\nKontaktujte mě na WhatsApp nebo volejte. Neposílejte emaily.",
+      "url": "https://pc.bazos.cz/inzerat/227990777/inno3d-geforce-rtx-3080-ichill-x3.php",
+      "location": "Praha 9, 190 00",
+      "imageUrl": "https://www.bazos.cz/img/1t/777/227990777.jpg",
+      "postedDateText": "20.12.2026",
+      "priceText": "10 990 Kč",
+      "currency": "CZK",
+      "originalAmount": 10990,
+      "shippingCzk": 0,
+      "firstSeenAt": "2026-12-24T15:44:08.326Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
+      "notifiedAt": null,
+      "evaluation": {
+        "mode": "general",
+        "filteredOut": false,
+        "filterReason": null,
+        "buyPriceCzk": 10990,
+        "targetPriceCzk": null,
+        "subjectType": "gpu",
+        "subjectLabel": "NVIDIA RTX 3080",
+        "marketMedianCzk": 12300,
+        "quickSalePriceCzk": 9850,
+        "quickSaleSavingsCzk": -1140,
+        "marketComps": {
+          "compsCount": 15,
+          "rawCount": 19,
+          "medianCzk": 12300,
+          "p25Czk": 11000,
+          "minCzk": 9500,
+          "maxCzk": 15500,
+          "quickSalePriceCzk": 9800,
+          "discountPolicyPct": 20,
+          "sourceCounts": {
+            "bazos": 13,
+            "sbazar": 2
+          },
+          "samples": [
+            {
+              "title": "Rtx 3080 10gb",
+              "priceCzk": 9500,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/227826915/rtx-3080-10gb.php",
+              "year": null
+            },
+            {
+              "title": "INNO3D GeForce RTX 3080 iCHILL X3 10GB",
+              "priceCzk": 12000,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/227665478/inno3d-geforce-rtx-3080-ichill-x3-10gb.php",
+              "year": null
+            },
+            {
+              "title": "TOP stav: GIGABYTE AORUS RTX 3080 XTREME WATERFORCE 10G (vod",
+              "priceCzk": 12000,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/226864577/top-stav-gigabyte-aorus-rtx-3080-xtreme-waterforce-10g-vod.php",
+              "year": null
+            },
+            {
+              "title": "Grafická karta EVGA GeForce RTX 3080 XC3 Ultra – 10 GB",
+              "priceCzk": 12500,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/227917313/graficka-karta-evga-geforce-rtx-3080-xc3-ultra-10-gb.php",
+              "year": null
+            },
+            {
+              "title": "Gainward GeForce RTX 3080 Phoeinx LHR",
+              "priceCzk": 15500,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/228113407/gainward-geforce-rtx-3080-phoeinx-lhr.php",
+              "year": null
+            }
+          ],
+          "matchScopeLabel": "Samostatná GPU NVIDIA RTX 3080"
+        },
+        "matchedQuery": "rtx 3080",
+        "savingsCzk": 1310,
+        "discountPct": 11,
+        "recommendation": "Dobrá cena",
+        "score": 72,
+        "summaryReason": "Tržní medián ~12 300 Kč (z 15 stejných inzerátů), 100% jistý prodej (-20 %): 9 850 Kč. Pod trhem o 11%.",
+        "analysisProvider": "catalog-offline"
+      }
+    },
+    {
+      "id": "bazos:226933840",
+      "externalId": "226933840",
+      "source": "bazos",
+      "watchlistId": "general-deals",
+      "watchlistName": "Obecné hledání (GPU / Monitory / Elektronika)",
+      "mode": "general",
+      "title": "ZÁRUKA - GeForce RTX 3080 INNO3D X3 LHR BULK",
+      "description": "Prodám grafickou kartu INNO3D GeForce rtx 3080 X3 LHR BULK. Téměř nepoužitá. \r\n\r\nZáruka cca. 11měsíců na alza.cz \r\n\r\nhttps://www.alza.cz/inno3d-geforce- rtx - 3080 -x3-lhr-d7293787.htm\r\n\r\nProsím sms nebo email.",
+      "url": "https://pc.bazos.cz/inzerat/226933840/geforce-rtx-3080-inno3d-x3-lhr-bulk.php",
+      "location": "Brno, 618 00",
+      "imageUrl": "https://www.bazos.cz/img/1t/840/226933840.jpg?t=1795613944",
+      "postedDateText": "25.11.2026",
+      "priceText": "11 000 Kč",
+      "currency": "CZK",
+      "originalAmount": 11000,
+      "shippingCzk": 0,
+      "firstSeenAt": "2026-12-24T15:44:08.326Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
+      "notifiedAt": null,
+      "evaluation": {
+        "mode": "general",
+        "filteredOut": false,
+        "filterReason": null,
+        "buyPriceCzk": 11000,
+        "targetPriceCzk": null,
+        "subjectType": "gpu",
+        "subjectLabel": "NVIDIA RTX 3080",
+        "marketMedianCzk": 12300,
+        "quickSalePriceCzk": 9850,
+        "quickSaleSavingsCzk": -1150,
+        "marketComps": {
+          "compsCount": 15,
+          "rawCount": 19,
+          "medianCzk": 12300,
+          "p25Czk": 11000,
+          "minCzk": 9500,
+          "maxCzk": 15500,
+          "quickSalePriceCzk": 9800,
+          "discountPolicyPct": 20,
+          "sourceCounts": {
+            "bazos": 13,
+            "sbazar": 2
+          },
+          "samples": [
+            {
+              "title": "Rtx 3080 10gb",
+              "priceCzk": 9500,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/227826915/rtx-3080-10gb.php",
+              "year": null
+            },
+            {
+              "title": "INNO3D GeForce RTX 3080 iCHILL X3 10GB",
+              "priceCzk": 12000,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/227665478/inno3d-geforce-rtx-3080-ichill-x3-10gb.php",
+              "year": null
+            },
+            {
+              "title": "TOP stav: GIGABYTE AORUS RTX 3080 XTREME WATERFORCE 10G (vod",
+              "priceCzk": 12000,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/226864577/top-stav-gigabyte-aorus-rtx-3080-xtreme-waterforce-10g-vod.php",
+              "year": null
+            },
+            {
+              "title": "Grafická karta EVGA GeForce RTX 3080 XC3 Ultra – 10 GB",
+              "priceCzk": 12500,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/227917313/graficka-karta-evga-geforce-rtx-3080-xc3-ultra-10-gb.php",
+              "year": null
+            },
+            {
+              "title": "Gainward GeForce RTX 3080 Phoeinx LHR",
+              "priceCzk": 15500,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/228113407/gainward-geforce-rtx-3080-phoeinx-lhr.php",
+              "year": null
+            }
+          ],
+          "matchScopeLabel": "Samostatná GPU NVIDIA RTX 3080"
+        },
+        "matchedQuery": "rtx 3080",
+        "savingsCzk": 1300,
+        "discountPct": 11,
+        "recommendation": "Dobrá cena",
+        "score": 72,
+        "summaryReason": "Tržní medián ~12 300 Kč (z 15 stejných inzerátů), 100% jistý prodej (-20 %): 9 850 Kč. Pod trhem o 11%.",
+        "analysisProvider": "catalog-offline"
+      }
+    },
+    {
       "id": "bazos:228021146",
       "externalId": "228021146",
       "source": "bazos",
@@ -1501,7 +1685,7 @@
       "originalAmount": 125000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -1573,190 +1757,6 @@
       }
     },
     {
-      "id": "bazos:227990777",
-      "externalId": "227990777",
-      "source": "bazos",
-      "watchlistId": "general-deals",
-      "watchlistName": "Obecné hledání (GPU / Monitory / Elektronika)",
-      "mode": "general",
-      "title": "Inno3D GeForce RTX 3080 iCHILL X3",
-      "description": "Grafická karta 10GB GDDR6X (19000MHz), NVIDIA GeForce Ampere (GA102-200, 1440 MHz), Boost 1770 MHz, PCI Express x16 4.0 , 320Bit, HDMI 2.1 a DisplayPort 1.4a\r\n\r\nKontaktujte mě na WhatsApp nebo volejte. Neposílejte emaily.",
-      "url": "https://pc.bazos.cz/inzerat/227990777/inno3d-geforce-rtx-3080-ichill-x3.php",
-      "location": "Praha 9, 190 00",
-      "imageUrl": "https://www.bazos.cz/img/1t/777/227990777.jpg",
-      "postedDateText": "20.12.2026",
-      "priceText": "10 990 Kč",
-      "currency": "CZK",
-      "originalAmount": 10990,
-      "shippingCzk": 0,
-      "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
-      "notifiedAt": null,
-      "evaluation": {
-        "mode": "general",
-        "filteredOut": false,
-        "filterReason": null,
-        "buyPriceCzk": 10990,
-        "targetPriceCzk": null,
-        "subjectType": "gpu",
-        "subjectLabel": "NVIDIA RTX 3080",
-        "marketMedianCzk": 12200,
-        "quickSalePriceCzk": 9750,
-        "quickSaleSavingsCzk": -1240,
-        "marketComps": {
-          "compsCount": 16,
-          "rawCount": 20,
-          "medianCzk": 12200,
-          "p25Czk": 11000,
-          "minCzk": 9500,
-          "maxCzk": 15500,
-          "quickSalePriceCzk": 9800,
-          "discountPolicyPct": 20,
-          "sourceCounts": {
-            "bazos": 14,
-            "sbazar": 2
-          },
-          "samples": [
-            {
-              "title": "Rtx 3080 10gb",
-              "priceCzk": 9500,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/227826915/rtx-3080-10gb.php",
-              "year": null
-            },
-            {
-              "title": "INNO3D GeForce RTX 3080 iCHILL X3 10GB",
-              "priceCzk": 12000,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/227665478/inno3d-geforce-rtx-3080-ichill-x3-10gb.php",
-              "year": null
-            },
-            {
-              "title": "TOP stav: GIGABYTE AORUS RTX 3080 XTREME WATERFORCE 10G (vod",
-              "priceCzk": 12000,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/226864577/top-stav-gigabyte-aorus-rtx-3080-xtreme-waterforce-10g-vod.php",
-              "year": null
-            },
-            {
-              "title": "Grafická karta EVGA GeForce RTX 3080 XC3 Ultra – 10 GB",
-              "priceCzk": 12500,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/227917313/graficka-karta-evga-geforce-rtx-3080-xc3-ultra-10-gb.php",
-              "year": null
-            },
-            {
-              "title": "Gainward GeForce RTX 3080 Phoeinx LHR",
-              "priceCzk": 15500,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/228113407/gainward-geforce-rtx-3080-phoeinx-lhr.php",
-              "year": null
-            }
-          ],
-          "matchScopeLabel": "Samostatná GPU NVIDIA RTX 3080"
-        },
-        "matchedQuery": "rtx 3080",
-        "savingsCzk": 1210,
-        "discountPct": 10,
-        "recommendation": "Dobrá cena",
-        "score": 71,
-        "summaryReason": "Tržní medián ~12 200 Kč (z 16 stejných inzerátů), 100% jistý prodej (-20 %): 9 750 Kč. Pod trhem o 10%.",
-        "analysisProvider": "catalog-offline"
-      }
-    },
-    {
-      "id": "bazos:226933840",
-      "externalId": "226933840",
-      "source": "bazos",
-      "watchlistId": "general-deals",
-      "watchlistName": "Obecné hledání (GPU / Monitory / Elektronika)",
-      "mode": "general",
-      "title": "ZÁRUKA - GeForce RTX 3080 INNO3D X3 LHR BULK",
-      "description": "Prodám grafickou kartu INNO3D GeForce rtx 3080 X3 LHR BULK. Téměř nepoužitá. \r\n\r\nZáruka cca. 11měsíců na alza.cz \r\n\r\nhttps://www.alza.cz/inno3d-geforce- rtx - 3080 -x3-lhr-d7293787.htm\r\n\r\nProsím sms nebo email.",
-      "url": "https://pc.bazos.cz/inzerat/226933840/geforce-rtx-3080-inno3d-x3-lhr-bulk.php",
-      "location": "Brno, 618 00",
-      "imageUrl": "https://www.bazos.cz/img/1t/840/226933840.jpg?t=1795613944",
-      "postedDateText": "25.11.2026",
-      "priceText": "11 000 Kč",
-      "currency": "CZK",
-      "originalAmount": 11000,
-      "shippingCzk": 0,
-      "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
-      "notifiedAt": null,
-      "evaluation": {
-        "mode": "general",
-        "filteredOut": false,
-        "filterReason": null,
-        "buyPriceCzk": 11000,
-        "targetPriceCzk": null,
-        "subjectType": "gpu",
-        "subjectLabel": "NVIDIA RTX 3080",
-        "marketMedianCzk": 12200,
-        "quickSalePriceCzk": 9750,
-        "quickSaleSavingsCzk": -1250,
-        "marketComps": {
-          "compsCount": 16,
-          "rawCount": 20,
-          "medianCzk": 12200,
-          "p25Czk": 11000,
-          "minCzk": 9500,
-          "maxCzk": 15500,
-          "quickSalePriceCzk": 9800,
-          "discountPolicyPct": 20,
-          "sourceCounts": {
-            "bazos": 14,
-            "sbazar": 2
-          },
-          "samples": [
-            {
-              "title": "Rtx 3080 10gb",
-              "priceCzk": 9500,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/227826915/rtx-3080-10gb.php",
-              "year": null
-            },
-            {
-              "title": "INNO3D GeForce RTX 3080 iCHILL X3 10GB",
-              "priceCzk": 12000,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/227665478/inno3d-geforce-rtx-3080-ichill-x3-10gb.php",
-              "year": null
-            },
-            {
-              "title": "TOP stav: GIGABYTE AORUS RTX 3080 XTREME WATERFORCE 10G (vod",
-              "priceCzk": 12000,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/226864577/top-stav-gigabyte-aorus-rtx-3080-xtreme-waterforce-10g-vod.php",
-              "year": null
-            },
-            {
-              "title": "Grafická karta EVGA GeForce RTX 3080 XC3 Ultra – 10 GB",
-              "priceCzk": 12500,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/227917313/graficka-karta-evga-geforce-rtx-3080-xc3-ultra-10-gb.php",
-              "year": null
-            },
-            {
-              "title": "Gainward GeForce RTX 3080 Phoeinx LHR",
-              "priceCzk": 15500,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/228113407/gainward-geforce-rtx-3080-phoeinx-lhr.php",
-              "year": null
-            }
-          ],
-          "matchScopeLabel": "Samostatná GPU NVIDIA RTX 3080"
-        },
-        "matchedQuery": "rtx 3080",
-        "savingsCzk": 1200,
-        "discountPct": 10,
-        "recommendation": "Dobrá cena",
-        "score": 71,
-        "summaryReason": "Tržní medián ~12 200 Kč (z 16 stejných inzerátů), 100% jistý prodej (-20 %): 9 750 Kč. Pod trhem o 10%.",
-        "analysisProvider": "catalog-offline"
-      }
-    },
-    {
       "id": "bazos:226915954",
       "externalId": "226915954",
       "source": "bazos",
@@ -1774,7 +1774,7 @@
       "originalAmount": 109000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:11:10.932Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -1826,7 +1826,7 @@
       "originalAmount": 15000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:11:10.932Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -1918,7 +1918,7 @@
       "originalAmount": 95000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:13:33.576Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -1970,7 +1970,7 @@
       "originalAmount": 98000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:13:33.576Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -2051,7 +2051,7 @@
       "originalAmount": 73000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -2103,7 +2103,7 @@
       "originalAmount": 15500,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:11:10.932Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -2195,7 +2195,7 @@
       "originalAmount": 119000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:11:10.932Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -2276,7 +2276,7 @@
       "originalAmount": 14300,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:11:10.932Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -2368,7 +2368,7 @@
       "originalAmount": 90000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:11:10.932Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -2420,7 +2420,7 @@
       "originalAmount": 120000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:13:33.576Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -2515,7 +2515,7 @@
       "originalAmount": 155000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:13:33.576Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -2604,7 +2604,7 @@
       "originalAmount": 75000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:13:33.576Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -2656,7 +2656,7 @@
       "originalAmount": 12000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:11:10.932Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -2666,20 +2666,20 @@
         "targetPriceCzk": null,
         "subjectType": "gpu",
         "subjectLabel": "NVIDIA RTX 3080",
-        "marketMedianCzk": 12200,
-        "quickSalePriceCzk": 9750,
-        "quickSaleSavingsCzk": -2250,
+        "marketMedianCzk": 12300,
+        "quickSalePriceCzk": 9850,
+        "quickSaleSavingsCzk": -2150,
         "marketComps": {
-          "compsCount": 16,
-          "rawCount": 20,
-          "medianCzk": 12200,
+          "compsCount": 15,
+          "rawCount": 19,
+          "medianCzk": 12300,
           "p25Czk": 11000,
           "minCzk": 9500,
           "maxCzk": 15500,
           "quickSalePriceCzk": 9800,
           "discountPolicyPct": 20,
           "sourceCounts": {
-            "bazos": 14,
+            "bazos": 13,
             "sbazar": 2
           },
           "samples": [
@@ -2722,11 +2722,11 @@
           "matchScopeLabel": "Samostatná GPU NVIDIA RTX 3080"
         },
         "matchedQuery": "rtx 3080",
-        "savingsCzk": 200,
+        "savingsCzk": 300,
         "discountPct": 2,
         "recommendation": "Běžná cena",
         "score": 59,
-        "summaryReason": "Tržní medián ~12 200 Kč (z 16 stejných inzerátů), 100% jistý prodej (-20 %): 9 750 Kč. Pod trhem o 2%.",
+        "summaryReason": "Tržní medián ~12 300 Kč (z 15 stejných inzerátů), 100% jistý prodej (-20 %): 9 850 Kč. Pod trhem o 2%.",
         "analysisProvider": "catalog-offline"
       }
     },
@@ -2748,7 +2748,7 @@
       "originalAmount": 12000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -2758,20 +2758,20 @@
         "targetPriceCzk": null,
         "subjectType": "gpu",
         "subjectLabel": "NVIDIA RTX 3080",
-        "marketMedianCzk": 12200,
-        "quickSalePriceCzk": 9750,
-        "quickSaleSavingsCzk": -2250,
+        "marketMedianCzk": 12300,
+        "quickSalePriceCzk": 9850,
+        "quickSaleSavingsCzk": -2150,
         "marketComps": {
-          "compsCount": 16,
-          "rawCount": 20,
-          "medianCzk": 12200,
+          "compsCount": 15,
+          "rawCount": 19,
+          "medianCzk": 12300,
           "p25Czk": 11000,
           "minCzk": 9500,
           "maxCzk": 15500,
           "quickSalePriceCzk": 9800,
           "discountPolicyPct": 20,
           "sourceCounts": {
-            "bazos": 14,
+            "bazos": 13,
             "sbazar": 2
           },
           "samples": [
@@ -2814,11 +2814,103 @@
           "matchScopeLabel": "Samostatná GPU NVIDIA RTX 3080"
         },
         "matchedQuery": "rtx 3080",
-        "savingsCzk": 200,
+        "savingsCzk": 300,
         "discountPct": 2,
         "recommendation": "Běžná cena",
         "score": 59,
-        "summaryReason": "Tržní medián ~12 200 Kč (z 16 stejných inzerátů), 100% jistý prodej (-20 %): 9 750 Kč. Pod trhem o 2%.",
+        "summaryReason": "Tržní medián ~12 300 Kč (z 15 stejných inzerátů), 100% jistý prodej (-20 %): 9 850 Kč. Pod trhem o 2%.",
+        "analysisProvider": "catalog-offline"
+      }
+    },
+    {
+      "id": "bazos:226864577",
+      "externalId": "226864577",
+      "source": "bazos",
+      "watchlistId": "general-deals",
+      "watchlistName": "Obecné hledání (GPU / Monitory / Elektronika)",
+      "mode": "general",
+      "title": "TOP stav: GIGABYTE AORUS RTX 3080 XTREME WATERFORCE 10G (vod",
+      "description": "Nabízím k prodeji špičkovou edici grafické karty GIGABYTE AORUS GeForce rtx 3080 XTREME WATERFORCE 10G. Díky integrovanému vodnímu chlazení z výroby drží karta extrémně nízké teploty a je nesrovnatelně tišší než běžné vzduchem chlazené modely. Napros ...",
+      "url": "https://pc.bazos.cz/inzerat/226864577/top-stav-gigabyte-aorus-rtx-3080-xtreme-waterforce-10g-vod.php",
+      "location": "Svitavy, 568 02",
+      "imageUrl": "https://www.bazos.cz/img/1t/577/226864577.jpg?t=1797709354",
+      "postedDateText": "24.11.2026",
+      "priceText": "12 000 Kč",
+      "currency": "CZK",
+      "originalAmount": 12000,
+      "shippingCzk": 0,
+      "firstSeenAt": "2026-12-24T15:44:08.326Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
+      "notifiedAt": null,
+      "evaluation": {
+        "mode": "general",
+        "filteredOut": false,
+        "filterReason": null,
+        "buyPriceCzk": 12000,
+        "targetPriceCzk": null,
+        "subjectType": "gpu",
+        "subjectLabel": "NVIDIA RTX 3080",
+        "marketMedianCzk": 12300,
+        "quickSalePriceCzk": 9850,
+        "quickSaleSavingsCzk": -2150,
+        "marketComps": {
+          "compsCount": 15,
+          "rawCount": 19,
+          "medianCzk": 12300,
+          "p25Czk": 11000,
+          "minCzk": 9500,
+          "maxCzk": 15500,
+          "quickSalePriceCzk": 9800,
+          "discountPolicyPct": 20,
+          "sourceCounts": {
+            "bazos": 13,
+            "sbazar": 2
+          },
+          "samples": [
+            {
+              "title": "Rtx 3080 10gb",
+              "priceCzk": 9500,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/227826915/rtx-3080-10gb.php",
+              "year": null
+            },
+            {
+              "title": "MSI GeForce RTX 3080 SUPRIM X 10G",
+              "priceCzk": 12000,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/228120927/msi-geforce-rtx-3080-suprim-x-10g.php",
+              "year": null
+            },
+            {
+              "title": "INNO3D GeForce RTX 3080 iCHILL X3 10GB",
+              "priceCzk": 12000,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/227665478/inno3d-geforce-rtx-3080-ichill-x3-10gb.php",
+              "year": null
+            },
+            {
+              "title": "Grafická karta EVGA GeForce RTX 3080 XC3 Ultra – 10 GB",
+              "priceCzk": 12500,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/227917313/graficka-karta-evga-geforce-rtx-3080-xc3-ultra-10-gb.php",
+              "year": null
+            },
+            {
+              "title": "Gainward GeForce RTX 3080 Phoeinx LHR",
+              "priceCzk": 15500,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/228113407/gainward-geforce-rtx-3080-phoeinx-lhr.php",
+              "year": null
+            }
+          ],
+          "matchScopeLabel": "Samostatná GPU NVIDIA RTX 3080"
+        },
+        "matchedQuery": "rtx 3080",
+        "savingsCzk": 300,
+        "discountPct": 2,
+        "recommendation": "Běžná cena",
+        "score": 59,
+        "summaryReason": "Tržní medián ~12 300 Kč (z 15 stejných inzerátů), 100% jistý prodej (-20 %): 9 850 Kč. Pod trhem o 2%.",
         "analysisProvider": "catalog-offline"
       }
     },
@@ -2911,98 +3003,7 @@
         "recommendation": "Běžná cena",
         "score": 59,
         "summaryReason": "Tržní medián ~12 200 Kč (z 16 stejných inzerátů), 100% jistý prodej (-20 %): 9 750 Kč. Pod trhem o 2%.",
-        "analysisProvider": "catalog-offline"
-      }
-    },
-    {
-      "id": "bazos:226864577",
-      "externalId": "226864577",
-      "source": "bazos",
-      "watchlistId": "general-deals",
-      "watchlistName": "Obecné hledání (GPU / Monitory / Elektronika)",
-      "mode": "general",
-      "title": "TOP stav: GIGABYTE AORUS RTX 3080 XTREME WATERFORCE 10G (vod",
-      "description": "Nabízím k prodeji špičkovou edici grafické karty GIGABYTE AORUS GeForce rtx 3080 XTREME WATERFORCE 10G. Díky integrovanému vodnímu chlazení z výroby drží karta extrémně nízké teploty a je nesrovnatelně tišší než běžné vzduchem chlazené modely. Napros ...",
-      "url": "https://pc.bazos.cz/inzerat/226864577/top-stav-gigabyte-aorus-rtx-3080-xtreme-waterforce-10g-vod.php",
-      "location": "Svitavy, 568 02",
-      "imageUrl": "https://www.bazos.cz/img/1t/577/226864577.jpg?t=1797709354",
-      "postedDateText": "24.11.2026",
-      "priceText": "12 000 Kč",
-      "currency": "CZK",
-      "originalAmount": 12000,
-      "shippingCzk": 0,
-      "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
-      "notifiedAt": null,
-      "evaluation": {
-        "mode": "general",
-        "filteredOut": false,
-        "filterReason": null,
-        "buyPriceCzk": 12000,
-        "targetPriceCzk": null,
-        "subjectType": "gpu",
-        "subjectLabel": "NVIDIA RTX 3080",
-        "marketMedianCzk": 12200,
-        "quickSalePriceCzk": 9750,
-        "quickSaleSavingsCzk": -2250,
-        "marketComps": {
-          "compsCount": 16,
-          "rawCount": 20,
-          "medianCzk": 12200,
-          "p25Czk": 11000,
-          "minCzk": 9500,
-          "maxCzk": 15500,
-          "quickSalePriceCzk": 9800,
-          "discountPolicyPct": 20,
-          "sourceCounts": {
-            "bazos": 14,
-            "sbazar": 2
-          },
-          "samples": [
-            {
-              "title": "Rtx 3080 10gb",
-              "priceCzk": 9500,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/227826915/rtx-3080-10gb.php",
-              "year": null
-            },
-            {
-              "title": "MSI GeForce RTX 3080 SUPRIM X 10G",
-              "priceCzk": 12000,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/228120927/msi-geforce-rtx-3080-suprim-x-10g.php",
-              "year": null
-            },
-            {
-              "title": "INNO3D GeForce RTX 3080 iCHILL X3 10GB",
-              "priceCzk": 12000,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/227665478/inno3d-geforce-rtx-3080-ichill-x3-10gb.php",
-              "year": null
-            },
-            {
-              "title": "Grafická karta EVGA GeForce RTX 3080 XC3 Ultra – 10 GB",
-              "priceCzk": 12500,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/227917313/graficka-karta-evga-geforce-rtx-3080-xc3-ultra-10-gb.php",
-              "year": null
-            },
-            {
-              "title": "Gainward GeForce RTX 3080 Phoeinx LHR",
-              "priceCzk": 15500,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/228113407/gainward-geforce-rtx-3080-phoeinx-lhr.php",
-              "year": null
-            }
-          ],
-          "matchScopeLabel": "Samostatná GPU NVIDIA RTX 3080"
-        },
-        "matchedQuery": "rtx 3080",
-        "savingsCzk": 200,
-        "discountPct": 2,
-        "recommendation": "Běžná cena",
-        "score": 59,
-        "summaryReason": "Tržní medián ~12 200 Kč (z 16 stejných inzerátů), 100% jistý prodej (-20 %): 9 750 Kč. Pod trhem o 2%.",
+        "aiNote": null,
         "analysisProvider": "catalog-offline"
       }
     },
@@ -3024,7 +3025,7 @@
       "originalAmount": 160000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:13:33.576Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -3076,7 +3077,7 @@
       "originalAmount": 10000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -3147,7 +3148,7 @@
       "originalAmount": 14800,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:11:10.932Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -3239,7 +3240,7 @@
       "originalAmount": 119000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:13:33.576Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -3334,7 +3335,7 @@
       "originalAmount": 92000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:13:33.576Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -3386,7 +3387,7 @@
       "originalAmount": 75990,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:13:33.576Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -3438,7 +3439,7 @@
       "originalAmount": 14900,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:11:10.932Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -3530,7 +3531,7 @@
       "originalAmount": 130000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:13:33.576Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -3625,7 +3626,7 @@
       "originalAmount": null,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -3717,7 +3718,7 @@
       "originalAmount": null,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -3727,20 +3728,20 @@
         "targetPriceCzk": null,
         "subjectType": "gpu",
         "subjectLabel": "NVIDIA RTX 3080",
-        "marketMedianCzk": 12000,
-        "quickSalePriceCzk": 9600,
+        "marketMedianCzk": 12200,
+        "quickSalePriceCzk": 9750,
         "quickSaleSavingsCzk": null,
         "marketComps": {
-          "compsCount": 17,
-          "rawCount": 21,
-          "medianCzk": 12000,
+          "compsCount": 16,
+          "rawCount": 20,
+          "medianCzk": 12200,
           "p25Czk": 11000,
           "minCzk": 9500,
           "maxCzk": 15500,
-          "quickSalePriceCzk": 9600,
+          "quickSalePriceCzk": 9800,
           "discountPolicyPct": 20,
           "sourceCounts": {
-            "bazos": 15,
+            "bazos": 14,
             "sbazar": 2
           },
           "samples": [
@@ -3749,13 +3750,6 @@
               "priceCzk": 9500,
               "source": "bazos",
               "url": "https://pc.bazos.cz/inzerat/227826915/rtx-3080-10gb.php",
-              "year": null
-            },
-            {
-              "title": "MSI GeForce RTX 3080 SUPRIM X 10G",
-              "priceCzk": 12000,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/228120927/msi-geforce-rtx-3080-suprim-x-10g.php",
               "year": null
             },
             {
@@ -3770,6 +3764,13 @@
               "priceCzk": 12000,
               "source": "bazos",
               "url": "https://pc.bazos.cz/inzerat/226864577/top-stav-gigabyte-aorus-rtx-3080-xtreme-waterforce-10g-vod.php",
+              "year": null
+            },
+            {
+              "title": "Grafická karta EVGA GeForce RTX 3080 XC3 Ultra – 10 GB",
+              "priceCzk": 12500,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/227917313/graficka-karta-evga-geforce-rtx-3080-xc3-ultra-10-gb.php",
               "year": null
             },
             {
@@ -3809,7 +3810,7 @@
       "originalAmount": null,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -3819,20 +3820,20 @@
         "targetPriceCzk": null,
         "subjectType": "gpu",
         "subjectLabel": "NVIDIA RTX 3080",
-        "marketMedianCzk": 12000,
-        "quickSalePriceCzk": 9600,
+        "marketMedianCzk": 12200,
+        "quickSalePriceCzk": 9750,
         "quickSaleSavingsCzk": null,
         "marketComps": {
-          "compsCount": 17,
-          "rawCount": 21,
-          "medianCzk": 12000,
+          "compsCount": 16,
+          "rawCount": 20,
+          "medianCzk": 12200,
           "p25Czk": 11000,
           "minCzk": 9500,
           "maxCzk": 15500,
-          "quickSalePriceCzk": 9600,
+          "quickSalePriceCzk": 9800,
           "discountPolicyPct": 20,
           "sourceCounts": {
-            "bazos": 15,
+            "bazos": 14,
             "sbazar": 2
           },
           "samples": [
@@ -3841,13 +3842,6 @@
               "priceCzk": 9500,
               "source": "bazos",
               "url": "https://pc.bazos.cz/inzerat/227826915/rtx-3080-10gb.php",
-              "year": null
-            },
-            {
-              "title": "MSI GeForce RTX 3080 SUPRIM X 10G",
-              "priceCzk": 12000,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/228120927/msi-geforce-rtx-3080-suprim-x-10g.php",
               "year": null
             },
             {
@@ -3862,6 +3856,13 @@
               "priceCzk": 12000,
               "source": "bazos",
               "url": "https://pc.bazos.cz/inzerat/226864577/top-stav-gigabyte-aorus-rtx-3080-xtreme-waterforce-10g-vod.php",
+              "year": null
+            },
+            {
+              "title": "Grafická karta EVGA GeForce RTX 3080 XC3 Ultra – 10 GB",
+              "priceCzk": 12500,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/227917313/graficka-karta-evga-geforce-rtx-3080-xc3-ultra-10-gb.php",
               "year": null
             },
             {
@@ -3901,7 +3902,7 @@
       "originalAmount": null,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -3911,20 +3912,20 @@
         "targetPriceCzk": null,
         "subjectType": "gpu",
         "subjectLabel": "NVIDIA RTX 3080",
-        "marketMedianCzk": 12000,
-        "quickSalePriceCzk": 9600,
+        "marketMedianCzk": 12200,
+        "quickSalePriceCzk": 9750,
         "quickSaleSavingsCzk": null,
         "marketComps": {
-          "compsCount": 17,
-          "rawCount": 21,
-          "medianCzk": 12000,
+          "compsCount": 16,
+          "rawCount": 20,
+          "medianCzk": 12200,
           "p25Czk": 11000,
           "minCzk": 9500,
           "maxCzk": 15500,
-          "quickSalePriceCzk": 9600,
+          "quickSalePriceCzk": 9800,
           "discountPolicyPct": 20,
           "sourceCounts": {
-            "bazos": 15,
+            "bazos": 14,
             "sbazar": 2
           },
           "samples": [
@@ -3933,13 +3934,6 @@
               "priceCzk": 9500,
               "source": "bazos",
               "url": "https://pc.bazos.cz/inzerat/227826915/rtx-3080-10gb.php",
-              "year": null
-            },
-            {
-              "title": "MSI GeForce RTX 3080 SUPRIM X 10G",
-              "priceCzk": 12000,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/228120927/msi-geforce-rtx-3080-suprim-x-10g.php",
               "year": null
             },
             {
@@ -3954,6 +3948,13 @@
               "priceCzk": 12000,
               "source": "bazos",
               "url": "https://pc.bazos.cz/inzerat/226864577/top-stav-gigabyte-aorus-rtx-3080-xtreme-waterforce-10g-vod.php",
+              "year": null
+            },
+            {
+              "title": "Grafická karta EVGA GeForce RTX 3080 XC3 Ultra – 10 GB",
+              "priceCzk": 12500,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/227917313/graficka-karta-evga-geforce-rtx-3080-xc3-ultra-10-gb.php",
               "year": null
             },
             {
@@ -3993,7 +3994,7 @@
       "originalAmount": 7000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -4085,7 +4086,7 @@
       "originalAmount": 15000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:11:10.932Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -4177,7 +4178,7 @@
       "originalAmount": 7000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:11:10.932Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -4269,7 +4270,7 @@
       "originalAmount": null,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:11:10.932Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -4361,7 +4362,7 @@
       "originalAmount": null,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:11:10.932Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -4446,7 +4447,7 @@
       "originalAmount": null,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:11:10.932Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -4537,7 +4538,7 @@
       "originalAmount": null,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:11:10.932Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -4629,7 +4630,7 @@
       "originalAmount": 18900,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:11:10.932Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -4670,7 +4671,7 @@
       "originalAmount": 15000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:11:10.932Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -4762,7 +4763,7 @@
       "originalAmount": 48000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -4814,7 +4815,7 @@
       "originalAmount": 125000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:13:33.576Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -4909,7 +4910,7 @@
       "originalAmount": 109000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:13:33.576Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -4997,7 +4998,7 @@
       "originalAmount": 12500,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -5011,8 +5012,8 @@
         "quickSalePriceCzk": 9600,
         "quickSaleSavingsCzk": -2900,
         "marketComps": {
-          "compsCount": 16,
-          "rawCount": 20,
+          "compsCount": 15,
+          "rawCount": 19,
           "medianCzk": 12000,
           "p25Czk": 11000,
           "minCzk": 9500,
@@ -5020,7 +5021,7 @@
           "quickSalePriceCzk": 9600,
           "discountPolicyPct": 20,
           "sourceCounts": {
-            "bazos": 14,
+            "bazos": 13,
             "sbazar": 2
           },
           "samples": [
@@ -5067,7 +5068,7 @@
         "discountPct": -4,
         "recommendation": "Běžná cena",
         "score": 50,
-        "summaryReason": "Tržní medián ~12 000 Kč (z 16 stejných inzerátů), 100% jistý prodej (-20 %): 9 600 Kč. Nad trhem o 4%.",
+        "summaryReason": "Tržní medián ~12 000 Kč (z 15 stejných inzerátů), 100% jistý prodej (-20 %): 9 600 Kč. Nad trhem o 4%.",
         "analysisProvider": "catalog-offline"
       }
     },
@@ -5089,7 +5090,7 @@
       "originalAmount": 113000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:13:33.576Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -5184,7 +5185,7 @@
       "originalAmount": 149000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:13:33.576Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -5236,7 +5237,7 @@
       "originalAmount": 155000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:13:33.576Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -5308,6 +5309,58 @@
       }
     },
     {
+      "id": "bazos:227669034",
+      "externalId": "227669034",
+      "source": "bazos",
+      "watchlistId": "moto-cross-ktm",
+      "watchlistName": "Cross Motorky (KTM / Enduro)",
+      "mode": "moto_cross",
+      "title": "Honda CRF 450 2017",
+      "description": "Dobrý den, prodám/vymenim svoji Hondu CRF 450 z roku 2017. Motorka je plně funkční a v hezkém stavu.\n\nStříkačka, launch control, přepína te lné mapy.\n\nTlumiče čerstvě po repasu.\nLožiska v kolech.\nZánovní komplet brzdy.\nPředchozím maji te lem dělán kompl ...",
+      "url": "https://motorky.bazos.cz/inzerat/227669034/honda-crf-450-2017.php",
+      "location": "Kutná Hora, 286 01",
+      "imageUrl": "https://www.bazos.cz/img/1t/034/227669034.jpg?t=1798129879",
+      "postedDateText": "12.12.2026",
+      "priceText": "77 000 Kč",
+      "currency": "CZK",
+      "originalAmount": 77000,
+      "shippingCzk": 0,
+      "firstSeenAt": "2026-12-24T16:13:33.576Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
+      "notifiedAt": null,
+      "evaluation": {
+        "mode": "moto_cross",
+        "filteredOut": false,
+        "filterReason": null,
+        "buyPriceCzk": 77000,
+        "brand": "Honda",
+        "model": "Honda CRF 450",
+        "modelLine": "CRF",
+        "bikeType": "mx",
+        "displacementCc": 450,
+        "year": 2017,
+        "mth": null,
+        "rebuiltMthAgo": null,
+        "isPreferredBrand": true,
+        "isNonRunning": false,
+        "estimatedRepairCostCzk": 0,
+        "visualTier": "excellent",
+        "visualCondition": "Výborný / zachovalý vzhled",
+        "mechanicalCondition": "Pojízdná (neuvedeny závady)",
+        "marketAvgCzk": 73000,
+        "marketMedianCzk": 73000,
+        "quickSalePriceCzk": 58500,
+        "quickSaleSavingsCzk": -18500,
+        "marketComps": null,
+        "savingsCzk": -4000,
+        "discountPct": -5,
+        "recommendation": "Běžná cena",
+        "score": 48,
+        "summaryReason": "Honda CRF 450 (2017) – trh ~73 000 Kč, 100% prodej (-20 %): 58 500 Kč. Vzhled: Výborný / zachovalý vzhled.",
+        "analysisProvider": "catalog-offline"
+      }
+    },
+    {
       "id": "bazos:227720986",
       "externalId": "227720986",
       "source": "bazos",
@@ -5325,7 +5378,7 @@
       "originalAmount": 140000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:13:33.576Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -5413,7 +5466,7 @@
       "originalAmount": 110000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:13:33.576Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -5508,7 +5561,7 @@
       "originalAmount": 160000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:13:33.576Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -5560,7 +5613,7 @@
       "originalAmount": 12900,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -5574,8 +5627,8 @@
         "quickSalePriceCzk": 9600,
         "quickSaleSavingsCzk": -3300,
         "marketComps": {
-          "compsCount": 16,
-          "rawCount": 20,
+          "compsCount": 15,
+          "rawCount": 19,
           "medianCzk": 12000,
           "p25Czk": 11000,
           "minCzk": 9500,
@@ -5583,7 +5636,7 @@
           "quickSalePriceCzk": 9600,
           "discountPolicyPct": 20,
           "sourceCounts": {
-            "bazos": 14,
+            "bazos": 13,
             "sbazar": 2
           },
           "samples": [
@@ -5630,7 +5683,7 @@
         "discountPct": -7,
         "recommendation": "Běžná cena",
         "score": 46,
-        "summaryReason": "Tržní medián ~12 000 Kč (z 16 stejných inzerátů), 100% jistý prodej (-20 %): 9 600 Kč. Nad trhem o 7%.",
+        "summaryReason": "Tržní medián ~12 000 Kč (z 15 stejných inzerátů), 100% jistý prodej (-20 %): 9 600 Kč. Nad trhem o 7%.",
         "analysisProvider": "catalog-offline"
       }
     },
@@ -5652,7 +5705,7 @@
       "originalAmount": 141000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:13:33.576Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -5704,7 +5757,7 @@
       "originalAmount": 150000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -5739,58 +5792,6 @@
       }
     },
     {
-      "id": "bazos:227669034",
-      "externalId": "227669034",
-      "source": "bazos",
-      "watchlistId": "moto-cross-ktm",
-      "watchlistName": "Cross Motorky (KTM / Enduro)",
-      "mode": "moto_cross",
-      "title": "Honda CRF 450 2017",
-      "description": "Dobrý den, prodám/vymenim svoji Hondu CRF 450 z roku 2017. Motorka je plně funkční a v hezkém stavu.\n\nStříkačka, launch control, přepína te lné mapy.\n\nTlumiče čerstvě po repasu.\nLožiska v kolech.\nZánovní komplet brzdy.\nPředchozím maji te lem dělán kompl ...",
-      "url": "https://motorky.bazos.cz/inzerat/227669034/honda-crf-450-2017.php",
-      "location": "Kutná Hora, 286 01",
-      "imageUrl": "https://www.bazos.cz/img/1t/034/227669034.jpg?t=1797535127",
-      "postedDateText": "12.12.2026",
-      "priceText": "77 999 Kč",
-      "currency": "CZK",
-      "originalAmount": 77999,
-      "shippingCzk": 0,
-      "firstSeenAt": "2026-12-24T16:13:33.576Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
-      "notifiedAt": null,
-      "evaluation": {
-        "mode": "moto_cross",
-        "filteredOut": false,
-        "filterReason": null,
-        "buyPriceCzk": 77999,
-        "brand": "Honda",
-        "model": "Honda CRF 450",
-        "modelLine": "CRF",
-        "bikeType": "mx",
-        "displacementCc": 450,
-        "year": 2017,
-        "mth": null,
-        "rebuiltMthAgo": null,
-        "isPreferredBrand": true,
-        "isNonRunning": false,
-        "estimatedRepairCostCzk": 0,
-        "visualTier": "excellent",
-        "visualCondition": "Výborný / zachovalý vzhled",
-        "mechanicalCondition": "Pojízdná (neuvedeny závady)",
-        "marketAvgCzk": 73000,
-        "marketMedianCzk": 73000,
-        "quickSalePriceCzk": 58500,
-        "quickSaleSavingsCzk": -19499,
-        "marketComps": null,
-        "savingsCzk": -4999,
-        "discountPct": -7,
-        "recommendation": "Běžná cena",
-        "score": 45,
-        "summaryReason": "Honda CRF 450 (2017) – trh ~73 000 Kč, 100% prodej (-20 %): 58 500 Kč. Vzhled: Výborný / zachovalý vzhled.",
-        "analysisProvider": "catalog-offline"
-      }
-    },
-    {
       "id": "bazos:227998909",
       "externalId": "227998909",
       "source": "bazos",
@@ -5808,7 +5809,7 @@
       "originalAmount": 95000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -5860,7 +5861,7 @@
       "originalAmount": 13000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -5874,8 +5875,8 @@
         "quickSalePriceCzk": 9600,
         "quickSaleSavingsCzk": -3400,
         "marketComps": {
-          "compsCount": 16,
-          "rawCount": 20,
+          "compsCount": 15,
+          "rawCount": 19,
           "medianCzk": 12000,
           "p25Czk": 11000,
           "minCzk": 9500,
@@ -5883,7 +5884,7 @@
           "quickSalePriceCzk": 9600,
           "discountPolicyPct": 20,
           "sourceCounts": {
-            "bazos": 14,
+            "bazos": 13,
             "sbazar": 2
           },
           "samples": [
@@ -5930,7 +5931,7 @@
         "discountPct": -8,
         "recommendation": "Běžná cena",
         "score": 44,
-        "summaryReason": "Tržní medián ~12 000 Kč (z 16 stejných inzerátů), 100% jistý prodej (-20 %): 9 600 Kč. Nad trhem o 8%.",
+        "summaryReason": "Tržní medián ~12 000 Kč (z 15 stejných inzerátů), 100% jistý prodej (-20 %): 9 600 Kč. Nad trhem o 8%.",
         "analysisProvider": "catalog-offline"
       }
     },
@@ -5952,7 +5953,7 @@
       "originalAmount": 18000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "general",
@@ -6037,7 +6038,7 @@
       "originalAmount": 119000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:13:33.576Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -6132,7 +6133,7 @@
       "originalAmount": 132000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:13:33.576Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -6184,7 +6185,7 @@
       "originalAmount": 50000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:11:10.932Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -6236,7 +6237,7 @@
       "originalAmount": 43500,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T15:44:08.326Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -6317,7 +6318,7 @@
       "originalAmount": 20990,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:13:33.576Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -6403,16 +6404,16 @@
         "quickSaleProfitPartsCzk": -12063,
         "quickSaleProfitCzk": -10788,
         "marketComps": {
-          "compsCount": 6,
-          "rawCount": 6,
-          "medianCzk": 18900,
+          "compsCount": 7,
+          "rawCount": 7,
+          "medianCzk": 18000,
           "p25Czk": 16500,
           "minCzk": 16499,
           "maxCzk": 25000,
-          "quickSalePriceCzk": 15100,
+          "quickSalePriceCzk": 14400,
           "discountPolicyPct": 20,
           "sourceCounts": {
-            "bazos": 5,
+            "bazos": 6,
             "sbazar": 1
           },
           "samples": [
@@ -6431,17 +6432,17 @@
               "year": null
             },
             {
+              "title": "Výkonný herní pc i5 10400f RTX 3060Ti",
+              "priceCzk": 17999,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/228122519/vykonny-herni-pc-i5-10400f-rtx-3060ti.php",
+              "year": null
+            },
+            {
               "title": "HERNÍ PC RYZEN 5, RTX 3060Ti",
               "priceCzk": 18000,
               "source": "bazos",
               "url": "https://pc.bazos.cz/inzerat/228119858/herni-pc-ryzen-5-rtx-3060ti.php",
-              "year": null
-            },
-            {
-              "title": "Herní PC RTX 3060 Ti, Ryzen 5 4600G, 1TB NVMe, Win 11",
-              "priceCzk": 20890,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/228091320/herni-pc-rtx-3060-ti-ryzen-5-4600g-1tb-nvme-win-11.php",
               "year": null
             },
             {
@@ -6479,7 +6480,7 @@
       "originalAmount": 22999,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:13:33.576Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -6565,16 +6566,16 @@
         "quickSaleProfitPartsCzk": -14889,
         "quickSaleProfitCzk": -13662,
         "marketComps": {
-          "compsCount": 9,
-          "rawCount": 9,
-          "medianCzk": 24300,
+          "compsCount": 11,
+          "rawCount": 11,
+          "medianCzk": 25000,
           "p25Czk": 20900,
           "minCzk": 18500,
           "maxCzk": 27990,
-          "quickSalePriceCzk": 19400,
+          "quickSalePriceCzk": 20000,
           "discountPolicyPct": 20,
           "sourceCounts": {
-            "bazos": 6,
+            "bazos": 8,
             "sbazar": 3
           },
           "samples": [
@@ -6583,13 +6584,6 @@
               "priceCzk": 18500,
               "source": "bazos",
               "url": "https://pc.bazos.cz/inzerat/227882645/herni-pc-rtx-3070-ryzen-5600-16gb-ram-500gb-ssd.php",
-              "year": null
-            },
-            {
-              "title": "Herní PC: RTX 3070, Ryzen 5500, 16GB RAM, 2x250GB SSD, RGB",
-              "priceCzk": 20900,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/228112988/herni-pc-rtx-3070-ryzen-5500-16gb-ram-2x250gb-ssd-rgb.php",
               "year": null
             },
             {
@@ -6604,6 +6598,13 @@
               "priceCzk": 24990,
               "source": "bazos",
               "url": "https://pc.bazos.cz/inzerat/227959695/herni-pc-13-i7-10700k-32gb-ddr4-nvme512gb1tb-rtx3070-8gb.php",
+              "year": null
+            },
+            {
+              "title": "HERNÍ PC SESTAVA R5 5600X/16GB RAM/RTX 3070/1TB SSD",
+              "priceCzk": 25000,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/228104117/herni-pc-sestava-r5-5600x16gb-ramrtx-30701tb-ssd.php",
               "year": null
             },
             {
@@ -6641,7 +6642,7 @@
       "originalAmount": 10500,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:13:33.576Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -6796,7 +6797,7 @@
       "originalAmount": 12990,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:13:33.576Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -6958,7 +6959,7 @@
       "originalAmount": 22990,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:13:33.576Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -7058,18 +7059,18 @@
       "watchlistId": "pc-flip-gaming",
       "watchlistName": "Levné PC & Herní sestavy",
       "mode": "pc_flip",
-      "title": "Gaming PC 32GB DDR5/R5 9600X/RX 6700XT",
+      "title": "[V REZERVACI] Gaming PC 32GB DDR5/R5 9600X/RX 6700XT",
       "description": "Prodám herní počítač na moderní platformě AM5. \r\n\r\nSpecifikace:\r\n\r\nProcesor: AMD Ryzen 5 9600X (6 jader / 12 vláken)\r\nGrafická karta: AMD Radeon RX 6700 XT 12GB (bez záruky)\r\nRAM: 32GB (2×16GB) ADATA XPG Lancer Blade DDR5 6000 MT/s CL36\r\nZákladní des ...",
       "url": "https://pc.bazos.cz/inzerat/228120047/gaming-pc-32gb-ddr5r5-9600xrx-6700xt.php",
       "location": "Praha 6, 163 00",
-      "imageUrl": "https://www.bazos.cz/img/1t/047/228120047.jpg?t=1798125651",
+      "imageUrl": "https://www.bazos.cz/img/1t/047/228120047.jpg?t=1798139821",
       "postedDateText": "24.12.2026",
       "priceText": "22 000 Kč",
       "currency": "CZK",
       "originalAmount": 22000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:13:33.576Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -7155,16 +7156,16 @@
         "quickSaleProfitPartsCzk": -10942,
         "quickSaleProfitCzk": -9344,
         "marketComps": {
-          "compsCount": 4,
-          "rawCount": 4,
-          "medianCzk": 22600,
-          "p25Czk": 19900,
+          "compsCount": 5,
+          "rawCount": 5,
+          "medianCzk": 23300,
+          "p25Czk": 22000,
           "minCzk": 19900,
           "maxCzk": 24990,
-          "quickSalePriceCzk": 18100,
+          "quickSalePriceCzk": 18600,
           "discountPolicyPct": 20,
           "sourceCounts": {
-            "bazos": 2,
+            "bazos": 3,
             "sbazar": 2
           },
           "samples": [
@@ -7214,7 +7215,7 @@
       "watchlistName": "Levné PC & Herní sestavy",
       "mode": "pc_flip",
       "title": "Herní PC Ryzen 7, GTX 1080 Ti, 16GB RAM, 750GB SSD",
-      "description": "Prodám funkční počítač ideální na esportové hry ve Full HD i náročnější tituly na střední až vysoké detaily. Například Valorant běží zhruba na 175 až 235 fps, CS2 115 až 155 fps, Fortnite 120 až 165 fps (Performance mode), Apex Legends 95 až 130 fps na vysoké detaily, GTA V 90 až 120 fps na velmi vysoké detaily, Forza Horizon 5 75 až 95 fps na vysoké detaily, Minecraft, Roblox, League of Legends, Rocket League nebo World of Tanks běží plynule. Cyberpunk 2077 a podobné AAA tituly rozjedete na střední až vysoké detaily s FSR kolem 55 až 70 fps.\n\r\n\n\r\nSpecifikace:\n\r\nAMD Ryzen 7 2700, 8 jader / 16 vláken, turbo až 4,1 GHz\n\r\nNVIDIA GeForce GTX 1080 Ti 11GB GDDR5X (Gigabyte)\n\r\n16 GB DDR4 (2x8 GB v dual-channelu)\n\r\nSSD 256 GB M.2 NVMe (na systém) + SSD 500 GB SATA (na hry a data)\n\r\nZdroj SilentiumPC Vero L3 Bronze 500 W (80 Plus Bronze)\n\r\n\n\r\nNainstalovaný systém Windows 11 a všechny ovladače a aktualizace, stačí zapojit a hrát.\n\r\n\n\r\nPočítač je otestovaný, plně funkční, neseká se a nepřehřívá. Na PC je faktura a záruka 12 měsíců. Možnost osobního předvedení a vyzkoušení před koupí.",
+      "description": "Prodám funkční počítač ideální na esportové hry ve Full HD i náročnější tituly na střední až vysoké detaily. Například Valorant běží zhruba na 175 až 235 fps, CS2 115 až 155 fps, Fortnite 120 až 165 fps (Performance mode), Apex Legends 95 až 130 fps ...",
       "url": "https://pc.bazos.cz/inzerat/228113900/herni-pc-ryzen-7-gtx-1080-ti-16gb-ram-750gb-ssd.php",
       "location": "Ostrava, 708 00",
       "imageUrl": "https://www.bazos.cz/img/1t/900/228113900.jpg?t=1798104675",
@@ -7224,31 +7225,31 @@
       "originalAmount": 13900,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
         "filterReason": null,
         "mode": "pc_flip",
         "buyPriceCzk": 13900,
-        "ageYears": 8,
-        "releaseYear": 2018,
-        "cpuReleaseYear": 2018,
+        "ageYears": 9,
+        "releaseYear": 2017,
+        "cpuReleaseYear": null,
         "gpuReleaseYear": 2017,
-        "ageLabel": "cca 8 let (CPU 2018, GPU 2017)",
+        "ageLabel": "cca 9 let (2017)",
         "looksLikeCompletePc": true,
-        "explicitPartsCount": 6,
-        "wholePcEstimateCzk": 7550,
-        "wholeFeesCzk": 227,
-        "profitWholeCzk": -6577,
+        "explicitPartsCount": 3,
+        "wholePcEstimateCzk": 4900,
+        "wholeFeesCzk": 200,
+        "profitWholeCzk": -9200,
         "partsBreakdown": [
           {
             "key": "cpu",
             "label": "Procesor (CPU)",
-            "detectedName": "AMD Ryzen 7 2700X",
-            "releaseYear": 2018,
-            "estimatedCzk": 1400,
-            "inferred": false
+            "detectedName": "Neidentifikovaný procesor",
+            "releaseYear": 2017,
+            "estimatedCzk": 0,
+            "inferred": true
           },
           {
             "key": "gpu",
@@ -7269,57 +7270,57 @@
           {
             "key": "storage",
             "label": "Úložiště (SSD / HDD)",
-            "detectedName": "750GB SSD + 256GB NVMe SSD + 500GB SSD",
+            "detectedName": "750GB SSD",
             "releaseYear": null,
-            "estimatedCzk": 1440,
+            "estimatedCzk": 550,
             "inferred": false
           },
           {
             "key": "motherboard",
             "label": "Základní deska",
-            "detectedName": "Základní deska (AM4 odhad)",
+            "detectedName": "Základní deska (běžná)",
             "releaseYear": null,
-            "estimatedCzk": 1100,
+            "estimatedCzk": 700,
             "inferred": true
           },
           {
             "key": "psu",
             "label": "Zdroj (PSU)",
-            "detectedName": "SilentiumPC 500W",
+            "detectedName": "Zdroj (běžný 500W odhad)",
             "releaseYear": null,
-            "estimatedCzk": 520,
-            "inferred": false
+            "estimatedCzk": 380,
+            "inferred": true
           },
           {
             "key": "case",
             "label": "PC skříň",
-            "detectedName": "SilentiumPC",
+            "detectedName": "PC skříň (standardní odhad)",
             "releaseYear": null,
-            "estimatedCzk": 750,
-            "inferred": false
+            "estimatedCzk": 350,
+            "inferred": true
           }
         ],
-        "partsSumCzk": 9230,
-        "partsFeesCzk": 692,
-        "profitPartsCzk": -5362,
-        "netProfitCzk": -5362,
-        "quickSaleWholeCzk": 6050,
-        "quickSalePartsCzk": 7400,
-        "quickSalePriceCzk": 7400,
-        "quickSaleProfitWholeCzk": -8077,
-        "quickSaleProfitPartsCzk": -7192,
-        "quickSaleProfitCzk": -7192,
+        "partsSumCzk": 6000,
+        "partsFeesCzk": 450,
+        "profitPartsCzk": -8350,
+        "netProfitCzk": -8350,
+        "quickSaleWholeCzk": 3900,
+        "quickSalePartsCzk": 4800,
+        "quickSalePriceCzk": 4800,
+        "quickSaleProfitWholeCzk": -10200,
+        "quickSaleProfitPartsCzk": -9550,
+        "quickSaleProfitCzk": -9550,
         "marketComps": {
-          "compsCount": 2,
-          "rawCount": 2,
-          "medianCzk": 16500,
+          "compsCount": 3,
+          "rawCount": 3,
+          "medianCzk": 18000,
           "p25Czk": 15000,
           "minCzk": 14990,
-          "maxCzk": 19600,
-          "quickSalePriceCzk": 13200,
+          "maxCzk": 20000,
+          "quickSalePriceCzk": 14400,
           "discountPolicyPct": 20,
           "sourceCounts": {
-            "bazos": 2
+            "bazos": 3
           },
           "samples": [
             {
@@ -7335,14 +7336,21 @@
               "source": "bazos",
               "url": "https://pc.bazos.cz/inzerat/228040666/vykonne-male-pc-i7-107001080ti-11g3060ti32-gb-ram1tb-ssd.php",
               "year": null
+            },
+            {
+              "title": "Výkonný herní PC pro nejnovější hry se zárukou a servisem",
+              "priceCzk": 20000,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/228122324/vykonny-herni-pc-pro-nejnovejsi-hry-se-zarukou-a-servisem.php",
+              "year": null
             }
           ],
           "matchScopeLabel": "Podobné herní PC s NVIDIA GTX 1080 Ti"
         },
-        "roiPct": -39,
+        "roiPct": -60,
         "recommendation": "Nevýhodné",
         "score": 14,
-        "summaryReason": "Nevýhodné při ceně 13 900 Kč: 100% prodej (-20 %) cca 7 400 Kč (marže na trhu -5 362 Kč).",
+        "summaryReason": "Nevýhodné při ceně 13 900 Kč: 100% prodej (-20 %) cca 4 800 Kč (marže na trhu -8 350 Kč).",
         "analysisProvider": "catalog-offline"
       }
     },
@@ -7354,7 +7362,7 @@
       "watchlistName": "Levné PC & Herní sestavy",
       "mode": "pc_flip",
       "title": "🎄 Vánoční dárek Herní PC i5-7400/GTX 1660S 6GB/16GB RAM �",
-      "description": "🎁 Skvělý vánoční dárek! Herní počítač vhodný pro hraní oblíbených her, práci i každodenní používání. 🎄\n\n——\n\n✅ Komponenty:\n\nIntel Core i5-7400 ⚙️\n\nNVIDIA GeForce GTX 1660 Super 6GB 🎮\n\n16GB DDR4 RAM 🧠\n\nGigabyte B250 D3H 🖥️\n\nSSD 128GB ⚡\n\n450W 🔌\n\nWindows 11 Pro ✔️\n\n——\n\n🎮 Výkon ve hrách (1080p):\n\nCS2 – ~150–190 FPS\n\nValorant – ~150–210 FPS\n\nGTA V – ~90–100 FPS\n\nFortnite – ~100–120 FPS (Performance Mode)\n\nRoblox – ~120–150 FPS\n\n——\n\nGrafika funguje naprosto bez problémů, bohužel ventilátory mají hlučnější ložiska, proto můžu nabídnout slevu.\n\n✅ Možnost okamžitého odběru!\n\n🔄 Možnost výměny za váš starší počítač s vaším nebo mým doplatkem.",
+      "description": "🎁 Skvělý vánoční dárek! herní počítač vhodný pro hraní oblíbených her, práci i každodenní používání. 🎄\n\n——\n\n✅ Komponenty:\n\nIntel Core i5-7400 ⚙️\nNVIDIA GeForce GTX 1660 Super 6GB 🎮\n16GB DDR4 RAM 🧠\nGigabyte B250 D3H 🖥️\nSSD 128GB ⚡\n450W 🔌\nWindows 11 P ...",
       "url": "https://pc.bazos.cz/inzerat/228104972/vanocni-darek-herni-pc-i5-7400gtx-1660s-6gb16gb-ram.php",
       "location": "Praha 8, 180 00",
       "imageUrl": "https://www.bazos.cz/img/1t/972/228104972.jpg?t=1798070444",
@@ -7364,7 +7372,7 @@
       "originalAmount": 8490,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -7509,7 +7517,7 @@
       "watchlistName": "Levné PC & Herní sestavy",
       "mode": "pc_flip",
       "title": "Herní PC Ryzen 5 2600, RTX 2060 6GB, 16GB RAM, 500GB SSD",
-      "description": "Prodám herní počítač v prosklené skříni Montech XR s RGB podsvícením. Vhodný na hraní ve Full HD, do školy i na běžnou práci.\n\r\n\n\r\nSpecifikace:\n\r\n\n\r\nGrafická karta: Gigabyte RTX 2060 6 GB\n\r\nProcesor: AMD Ryzen 5 2600 (6 jader, 12 vláken)\n\r\nChladič: AMD Wraith\n\r\nZákladní deska: MSI B350 Gaming Plus\n\r\nRAM: 16 GB DDR4 G.Skill Aegis 3000 MHz\n\r\nDisk: 500 GB SSD WD Blue (SATA)\n\r\nZdroj: SilverStone Strider Essential 600 W\n\r\nSkříň: Montech XR Black\n\r\n\n\r\nZáruka: na zdroj a skříň. Ostatní komponenty jsou bez záruky.",
+      "description": "Prodám herní počítač v prosklené skříni Montech XR s RGB podsvícením. Vhodný na hraní ve Full HD, do školy i na běžnou práci.\r\n\r\nSpecifikace:\r\n\r\nGrafická karta: Gigabyte RTX 2060 6 GB\r\nProcesor: AMD Ryzen 5 2600 (6 jader, 12 vláken)\r\nChladič: AMD Wra ...",
       "url": "https://pc.bazos.cz/inzerat/228099003/herni-pc-ryzen-5-2600-rtx-2060-6-gb-16-gb-ram-500-gb-ssd.php",
       "location": "Brno venkov, 665 01",
       "imageUrl": "https://www.bazos.cz/img/1t/003/228099003.jpg?t=1798067194",
@@ -7519,7 +7527,7 @@
       "originalAmount": 12999,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -7532,10 +7540,10 @@
         "gpuReleaseYear": 2019,
         "ageLabel": "cca 8 let (CPU 2018, GPU 2019)",
         "looksLikeCompletePc": true,
-        "explicitPartsCount": 7,
-        "wholePcEstimateCzk": 5900,
+        "explicitPartsCount": 5,
+        "wholePcEstimateCzk": 5650,
         "wholeFeesCzk": 200,
-        "profitWholeCzk": -7299,
+        "profitWholeCzk": -7549,
         "partsBreakdown": [
           {
             "key": "cpu",
@@ -7572,18 +7580,18 @@
           {
             "key": "motherboard",
             "label": "Základní deska",
-            "detectedName": "MSI B350 Gaming Plus\n\r\nRAM",
+            "detectedName": "Základní deska (AM4 odhad)",
             "releaseYear": null,
             "estimatedCzk": 1100,
-            "inferred": false
+            "inferred": true
           },
           {
             "key": "psu",
             "label": "Zdroj (PSU)",
-            "detectedName": "SilverStone 600W",
+            "detectedName": "Zdroj (běžný 500W odhad)",
             "releaseYear": null,
-            "estimatedCzk": 700,
-            "inferred": false
+            "estimatedCzk": 380,
+            "inferred": true
           },
           {
             "key": "case",
@@ -7594,16 +7602,16 @@
             "inferred": false
           }
         ],
-        "partsSumCzk": 7220,
-        "partsFeesCzk": 542,
-        "profitPartsCzk": -6321,
-        "netProfitCzk": -6321,
-        "quickSaleWholeCzk": 4700,
-        "quickSalePartsCzk": 5800,
-        "quickSalePriceCzk": 5800,
-        "quickSaleProfitWholeCzk": -8499,
-        "quickSaleProfitPartsCzk": -7741,
-        "quickSaleProfitCzk": -7741,
+        "partsSumCzk": 6900,
+        "partsFeesCzk": 518,
+        "profitPartsCzk": -6617,
+        "netProfitCzk": -6617,
+        "quickSaleWholeCzk": 4500,
+        "quickSalePartsCzk": 5500,
+        "quickSalePriceCzk": 5500,
+        "quickSaleProfitWholeCzk": -8699,
+        "quickSaleProfitPartsCzk": -8017,
+        "quickSaleProfitCzk": -8017,
         "marketComps": {
           "compsCount": 3,
           "rawCount": 3,
@@ -7641,10 +7649,10 @@
           ],
           "matchScopeLabel": "Podobné herní PC s NVIDIA RTX 2060"
         },
-        "roiPct": -49,
+        "roiPct": -51,
         "recommendation": "Nevýhodné",
         "score": 14,
-        "summaryReason": "Nevýhodné při ceně 12 999 Kč: 100% prodej (-20 %) cca 5 800 Kč (marže na trhu -6 321 Kč).",
+        "summaryReason": "Nevýhodné při ceně 12 999 Kč: 100% prodej (-20 %) cca 5 500 Kč (marže na trhu -6 617 Kč).",
         "analysisProvider": "catalog-offline"
       }
     },
@@ -7656,7 +7664,7 @@
       "watchlistName": "Levné PC & Herní sestavy",
       "mode": "pc_flip",
       "title": "Herní PC Ryzen 5 3600, RTX 3060 12GB, 16GB RAM, Wi-Fi",
-      "description": "Prodám herní počítač v prosklené skříni s vodním chlazením a RGB pamětmi. Vhodný na hraní ve Full HD i 1440p, do školy i na práci.\n\r\n\n\r\nSpecifikace:\n\r\n\n\r\nGrafická karta: Gigabyte AORUS GeForce RTX 3060 Elite 12GB\n\r\nProcesor: AMD Ryzen 5 3600 (6 jader, 12 vláken)\n\r\nChlazení: vodní Endorfy Navis F240 ARGB\n\r\nZákladní deska: ASUS TUF Gaming A520M-Plus WiFi\n\r\nRAM: 16 GB DDR4 3000 MHz CL15 Corsair Vengeance RGB Pro\n\r\nDisk: 512 GB NVMe SSD Western Digital SN730\n\r\nZdroj: EVGA 650 GQ (650 W)\n\r\nSkříň: Evolveo Panthera\n\r\n\n\r\nZáruka: na skříň a vodní chlazení. Ostatní komponenty jsou bez záruky.",
+      "description": "Prodám herní počítač v prosklené skříni s vodním chlazením a RGB pamětmi. Vhodný na hraní ve Full HD i 1440p, do školy i na práci.\r\n\r\nSpecifikace:\r\n\r\nGrafická karta: Gigabyte AORUS GeForce RTX 3060 Elite 12GB\r\nProcesor: AMD Ryzen 5 3600 (6 jader, 12 ...",
       "url": "https://pc.bazos.cz/inzerat/228104286/herni-pc-ryzen-5-3600-rtx-3060-12-gb-16-gb-ram-wi-fi.php",
       "location": "Brno venkov, 665 01",
       "imageUrl": "https://www.bazos.cz/img/1t/286/228104286.jpg?t=1798067168",
@@ -7666,7 +7674,7 @@
       "originalAmount": 18999,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -7679,10 +7687,10 @@
         "gpuReleaseYear": 2021,
         "ageLabel": "cca 7 let (CPU 2019, GPU 2021)",
         "looksLikeCompletePc": true,
-        "explicitPartsCount": 7,
-        "wholePcEstimateCzk": 8850,
-        "wholeFeesCzk": 266,
-        "profitWholeCzk": -10415,
+        "explicitPartsCount": 4,
+        "wholePcEstimateCzk": 8150,
+        "wholeFeesCzk": 245,
+        "profitWholeCzk": -11094,
         "partsBreakdown": [
           {
             "key": "cpu",
@@ -7711,26 +7719,26 @@
           {
             "key": "storage",
             "label": "Úložiště (SSD / HDD)",
-            "detectedName": "512GB NVMe SSD",
+            "detectedName": "Neuvedený disk (odhad 500GB SSD)",
             "releaseYear": null,
-            "estimatedCzk": 650,
-            "inferred": false
+            "estimatedCzk": 450,
+            "inferred": true
           },
           {
             "key": "motherboard",
             "label": "Základní deska",
-            "detectedName": "ASUS TUF Gaming A520M-Plus WiFi\n\r\nRAM",
+            "detectedName": "Základní deska (AM4 odhad)",
             "releaseYear": null,
             "estimatedCzk": 1100,
-            "inferred": false
+            "inferred": true
           },
           {
             "key": "psu",
             "label": "Zdroj (PSU)",
-            "detectedName": "EVGA 650W",
+            "detectedName": "Zdroj (běžný 500W odhad)",
             "releaseYear": null,
-            "estimatedCzk": 950,
-            "inferred": false
+            "estimatedCzk": 380,
+            "inferred": true
           },
           {
             "key": "case",
@@ -7741,30 +7749,37 @@
             "inferred": false
           }
         ],
-        "partsSumCzk": 9470,
-        "partsFeesCzk": 710,
-        "profitPartsCzk": -10239,
-        "netProfitCzk": -10239,
-        "quickSaleWholeCzk": 7100,
-        "quickSalePartsCzk": 7600,
-        "quickSalePriceCzk": 7600,
-        "quickSaleProfitWholeCzk": -12165,
-        "quickSaleProfitPartsCzk": -12109,
-        "quickSaleProfitCzk": -12109,
+        "partsSumCzk": 8700,
+        "partsFeesCzk": 653,
+        "profitPartsCzk": -10952,
+        "netProfitCzk": -10952,
+        "quickSaleWholeCzk": 6500,
+        "quickSalePartsCzk": 6950,
+        "quickSalePriceCzk": 6950,
+        "quickSaleProfitWholeCzk": -12744,
+        "quickSaleProfitPartsCzk": -12702,
+        "quickSaleProfitCzk": -12702,
         "marketComps": {
-          "compsCount": 4,
-          "rawCount": 6,
-          "medianCzk": 16200,
+          "compsCount": 5,
+          "rawCount": 7,
+          "medianCzk": 15600,
           "p25Czk": 15000,
-          "minCzk": 15000,
+          "minCzk": 14500,
           "maxCzk": 17990,
-          "quickSalePriceCzk": 13000,
+          "quickSalePriceCzk": 12500,
           "discountPolicyPct": 20,
           "sourceCounts": {
-            "bazos": 3,
+            "bazos": 4,
             "sbazar": 1
           },
           "samples": [
+            {
+              "title": "Herní počítač s RTX 2070 GAMING X, Ryzen 5",
+              "priceCzk": 14500,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/228122535/herni-pocitac-s-rtx-2070-gaming-x-ryzen-5.php",
+              "year": null
+            },
             {
               "title": "HERNÍ PC | RTX 3060-Ti | RYZEN 7 | SSD 1TB",
               "priceCzk": 15000,
@@ -7780,13 +7795,6 @@
               "year": null
             },
             {
-              "title": "Herní Pc | RTX 3060 12G | Ryzen 7 5800x | RAM 16GB",
-              "priceCzk": 16500,
-              "source": "sbazar",
-              "url": "https://www.sbazar.cz/68-pc-sestavy/detail/236938444",
-              "year": null
-            },
-            {
               "title": "Herní PC: Intel CORE i7/ 16GB/ RTX 3060/ SSD 1TB/ W11/záruka",
               "priceCzk": 17990,
               "source": "bazos",
@@ -7796,10 +7804,10 @@
           ],
           "matchScopeLabel": "Podobné herní PC s NVIDIA RTX 3060"
         },
-        "roiPct": -54,
+        "roiPct": -58,
         "recommendation": "Nevýhodné",
         "score": 14,
-        "summaryReason": "Nevýhodné při ceně 18 999 Kč: 100% prodej (-20 %) cca 7 600 Kč (marže na trhu -10 239 Kč).",
+        "summaryReason": "Nevýhodné při ceně 18 999 Kč: 100% prodej (-20 %) cca 6 950 Kč (marže na trhu -10 952 Kč).",
         "analysisProvider": "catalog-offline"
       }
     },
@@ -7811,7 +7819,7 @@
       "watchlistName": "Levné PC & Herní sestavy",
       "mode": "pc_flip",
       "title": "HERNÍ PC SESTAVA R5 5600X/16GB RAM/RTX 3070/1TB SSD",
-      "description": "Dobrý den,\n\r\n\n\r\nNabízím k prodeji výkonnou herní sestavu, která je určená ke hraní i na QHD s pěknými FPS a v dnešní době i velice s hezkou cenovkou.\n\r\n\n\r\nKomplet jako takový co vidíte na foto je již v celkové ceně co vidíte dole, nicméně všechny tyto věci jsou ve 100% stavu a plně funkční včetně toho že jsou připraveny okamžitě k odběru a určeny i k okamžitému používání.\n\r\n\n\r\nNa komplet dávám záruku týden od koupi !\n\r\n\n\r\nPříslušenství:\n\r\n\n\r\nHerní monitor: AOC 27” Full-HD 1920x1080px 165Hz - Zaoblený (TOP STAV)\n\r\n\n\r\nHerní klávesnice: Dark Project Fuji (Mechanická kvalitní klávesnice) (RGB) (Červené spínače)\n\r\n\n\r\nHerní myš: Logitech Hero G502 (RGB)\n\r\n\n\r\nTak a teď Vám něco napíšu ohledně PC jako takovém :)\n\r\n\n\r\nSPECIFIKACE:\n\r\n\n\r\nCPU: AMD Ryzen 5 5600X 3.7Ghz\n\r\n\n\r\nGPU: Nvidia MSI Trio Gaming RTX 3070 8Gb GDDR6 (ARGB)\n\r\n\n\r\nRAM: HP 16Gb DDR4 3200Mhz (lze rozšířit) (Black)\n\r\n\n\r\nSSD: XPG Gammix S50 Lite 1Tb (Nvme) (96% zdraví)\n\r\n\n\r\nZákladní deska: Herní MSI MAG B550 Tomahawk Gaming (ARGB) (Slušná deska)\n\r\n\n\r\nZdroj: SilentiumPC Vero L3 700W 80+ Bronze\n\r\n\n\r\nChlazení CPU: SilentiumPC Fera 5 (ARGB)\n\r\n\n\r\nBedna: SilentiumPC (4xARGB FANS) (Sklo) Gaming Case\n\r\n\n\r\nOS: Windows 11 Home včetně digitální licence !\n\r\n\n\r\nPS: Barvy lze měnit !\n\r\n\n\r\nTeploty se drží okolo 70-75C podle zátěže, běžel hezky a při testu byl naprosto stabilní a vcelku i tichý.\n\r\n\n\r\nJe to poskládané s důrazem na vzhled i výkon ostatně to lze vidět není co opravdu žádný hnusný kousek ale hezké dělo co udělá nějakou tu parádu i přes to jaká je nyní krize s pamětmi atd…\n\r\n\n\r\nJak jsem již psal vše co vidíte je již v ceně a ta je pevná !\n\r\n\n\r\nNeposílám ani neměním, pouze prodávám !!!\n\r\n\n\r\nProsím jen vážné zájemce o kontakt pomocí SMS nebo HOVORU !!!\n\r\n\n\r\nNa emaily neodpovídám !\n\r\n\n\r\nPokud chcete pc rezervovat chci minimálně 20% ceny dopředu a čekám maximálně 2 týdny.\n\r\n\n\r\nDěkuji za pochopení a přeji hezký zbytek dne všem :)",
+      "description": "Dobrý den,\r\n\r\nNabízím k prodeji výkonnou herní sestavu, která je určená ke hraní i na QHD s pěknými FPS a v dnešní době i velice s hezkou cenovkou.\r\n\r\nKomplet jako takový co vidíte na foto je již v celkové ceně co vidíte dole, nicméně všechny tyto vě ...",
       "url": "https://pc.bazos.cz/inzerat/228104117/herni-pc-sestava-r5-5600x16gb-ramrtx-30701tb-ssd.php",
       "location": "Hodonín, 695 01",
       "imageUrl": "https://www.bazos.cz/img/1t/117/228104117.jpg?t=1798106612",
@@ -7821,7 +7829,7 @@
       "originalAmount": 25000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -7834,10 +7842,10 @@
         "gpuReleaseYear": 2020,
         "ageLabel": "cca 6 let (2020)",
         "looksLikeCompletePc": true,
-        "explicitPartsCount": 7,
-        "wholePcEstimateCzk": 13350,
-        "wholeFeesCzk": 401,
-        "profitWholeCzk": -12051,
+        "explicitPartsCount": 4,
+        "wholePcEstimateCzk": 11700,
+        "wholeFeesCzk": 351,
+        "profitWholeCzk": -13651,
         "partsBreakdown": [
           {
             "key": "cpu",
@@ -7866,57 +7874,57 @@
           {
             "key": "storage",
             "label": "Úložiště (SSD / HDD)",
-            "detectedName": "1TB NVMe SSD",
+            "detectedName": "1TB SSD",
             "releaseYear": null,
-            "estimatedCzk": 1150,
+            "estimatedCzk": 1050,
             "inferred": false
           },
           {
             "key": "motherboard",
             "label": "Základní deska",
-            "detectedName": "MSI Trio Gaming RTX 3070 8 (B550)",
+            "detectedName": "Základní deska (AM4 odhad)",
             "releaseYear": null,
-            "estimatedCzk": 1650,
-            "inferred": false
+            "estimatedCzk": 1100,
+            "inferred": true
           },
           {
             "key": "psu",
             "label": "Zdroj (PSU)",
-            "detectedName": "SilentiumPC 700W",
+            "detectedName": "Zdroj (běžný 500W odhad)",
             "releaseYear": null,
-            "estimatedCzk": 950,
-            "inferred": false
+            "estimatedCzk": 380,
+            "inferred": true
           },
           {
             "key": "case",
             "label": "PC skříň",
-            "detectedName": "SilentiumPC (4xARGB FANS) (Sklo) Gaming Ca",
+            "detectedName": "PC skříň (standardní odhad)",
             "releaseYear": null,
-            "estimatedCzk": 750,
-            "inferred": false
+            "estimatedCzk": 350,
+            "inferred": true
           }
         ],
-        "partsSumCzk": 13020,
-        "partsFeesCzk": 977,
-        "profitPartsCzk": -12957,
-        "netProfitCzk": -12051,
-        "quickSaleWholeCzk": 10700,
-        "quickSalePartsCzk": 10400,
-        "quickSalePriceCzk": 10700,
-        "quickSaleProfitWholeCzk": -14701,
-        "quickSaleProfitPartsCzk": -15577,
-        "quickSaleProfitCzk": -14701,
+        "partsSumCzk": 11400,
+        "partsFeesCzk": 855,
+        "profitPartsCzk": -14455,
+        "netProfitCzk": -13651,
+        "quickSaleWholeCzk": 9350,
+        "quickSalePartsCzk": 9100,
+        "quickSalePriceCzk": 9350,
+        "quickSaleProfitWholeCzk": -16001,
+        "quickSaleProfitPartsCzk": -16755,
+        "quickSaleProfitCzk": -16001,
         "marketComps": {
-          "compsCount": 9,
-          "rawCount": 9,
-          "medianCzk": 23000,
+          "compsCount": 11,
+          "rawCount": 11,
+          "medianCzk": 24300,
           "p25Czk": 20900,
           "minCzk": 18500,
           "maxCzk": 27990,
-          "quickSalePriceCzk": 18400,
+          "quickSalePriceCzk": 19400,
           "discountPolicyPct": 20,
           "sourceCounts": {
-            "bazos": 6,
+            "bazos": 8,
             "sbazar": 3
           },
           "samples": [
@@ -7925,13 +7933,6 @@
               "priceCzk": 18500,
               "source": "bazos",
               "url": "https://pc.bazos.cz/inzerat/227882645/herni-pc-rtx-3070-ryzen-5600-16gb-ram-500gb-ssd.php",
-              "year": null
-            },
-            {
-              "title": "Herní PC: RTX 3070, Ryzen 5500, 16GB RAM, 2x250GB SSD, RGB",
-              "priceCzk": 20900,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/228112988/herni-pc-rtx-3070-ryzen-5500-16gb-ram-2x250gb-ssd-rgb.php",
               "year": null
             },
             {
@@ -7949,6 +7950,13 @@
               "year": null
             },
             {
+              "title": "Herni PC 13. i7-10700K 32GB DDR4 NVMe512GB+1TB RTX3070 8GB",
+              "priceCzk": 24990,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/227959695/herni-pc-13-i7-10700k-32gb-ddr4-nvme512gb1tb-rtx3070-8gb.php",
+              "year": null
+            },
+            {
               "title": "Herní počítač s RTX 3070",
               "priceCzk": 27990,
               "source": "sbazar",
@@ -7958,10 +7966,10 @@
           ],
           "matchScopeLabel": "Podobné herní PC s NVIDIA RTX 3070"
         },
-        "roiPct": -48,
+        "roiPct": -55,
         "recommendation": "Nevýhodné",
         "score": 14,
-        "summaryReason": "Nevýhodné při ceně 25 000 Kč: 100% prodej (-20 %) cca 10 700 Kč (marže na trhu -12 051 Kč).",
+        "summaryReason": "Nevýhodné při ceně 25 000 Kč: 100% prodej (-20 %) cca 9 350 Kč (marže na trhu -13 651 Kč).",
         "analysisProvider": "catalog-offline"
       }
     },
@@ -7973,7 +7981,7 @@
       "watchlistName": "Levné PC & Herní sestavy",
       "mode": "pc_flip",
       "title": "HERNÍ PC | GTX 1070Ti | RYZEN 7 | SSD 1TB",
-      "description": "Prodám výkonné herní PC, které si poradí s nejnovějšími hrami ve vysokých detailech. Ideální pro hraní ve FullHD, ale zvládne i náročné úkoly jako střih videa či streamování.\n\r\n\n\r\nSpecifikace:\n\r\n▪️ Operační systém: Windows 11 Pro\n\r\n▪️ Grafická karta: GTX 1070Ti 8GB GDDR5\n\r\n▪️ Procesor: AMD Ryzen 7 2700X - 8jader/16vlaken, až 4.1 GHz\n\r\n▪️ Základní deska: GIGABYTE AB350M-Gaming 3\n\r\n▪️ Paměť: 16GB DDR4 3200MHz\n\r\n▪️ Úložiště: 512GB M2 SSD (rychlé načítání her a systému) a 500GB SATA Disk\n\r\n▪️ Skříň: Zalman Z1",
+      "description": "Prodám výkonné herní pc , které si poradí s nejnovějšími hrami ve vysokých detailech. Ideální pro hraní ve FullHD, ale zvládne i náročné úkoly jako střih videa či streamování.\r\n\r\nSpecifikace:\r\n▪️ Operační systém: Windows 11 Pro\r\n▪️ Grafická karta: GTX ...",
       "url": "https://pc.bazos.cz/inzerat/228099547/herni-pc-rtx-3070-ryzen-7-ssd-1tb.php",
       "location": "Jablonec nad Nisou, 466 01",
       "imageUrl": "https://www.bazos.cz/img/1t/547/228099547.jpg?t=1798064357",
@@ -7983,31 +7991,31 @@
       "originalAmount": 9999,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
         "filterReason": null,
         "mode": "pc_flip",
         "buyPriceCzk": 9999,
-        "ageYears": 8,
-        "releaseYear": 2018,
-        "cpuReleaseYear": 2018,
+        "ageYears": 9,
+        "releaseYear": 2017,
+        "cpuReleaseYear": null,
         "gpuReleaseYear": 2017,
-        "ageLabel": "cca 8 let (CPU 2018, GPU 2017)",
+        "ageLabel": "cca 9 let (2017)",
         "looksLikeCompletePc": true,
-        "explicitPartsCount": 6,
-        "wholePcEstimateCzk": 6800,
-        "wholeFeesCzk": 204,
-        "profitWholeCzk": -3403,
+        "explicitPartsCount": 2,
+        "wholePcEstimateCzk": 4050,
+        "wholeFeesCzk": 200,
+        "profitWholeCzk": -6149,
         "partsBreakdown": [
           {
             "key": "cpu",
             "label": "Procesor (CPU)",
-            "detectedName": "AMD Ryzen 7 2700X",
-            "releaseYear": 2018,
-            "estimatedCzk": 1400,
-            "inferred": false
+            "detectedName": "Neidentifikovaný procesor",
+            "releaseYear": 2017,
+            "estimatedCzk": 0,
+            "inferred": true
           },
           {
             "key": "gpu",
@@ -8020,26 +8028,26 @@
           {
             "key": "ram",
             "label": "Operační paměť (RAM)",
-            "detectedName": "16GB DDR4",
+            "detectedName": "Neuvedená RAM (odhad 16GB)",
             "releaseYear": null,
-            "estimatedCzk": 620,
-            "inferred": false
+            "estimatedCzk": 500,
+            "inferred": true
           },
           {
             "key": "storage",
             "label": "Úložiště (SSD / HDD)",
-            "detectedName": "1TB SSD + 512GB NVMe SSD + 500GB NVMe SSD",
+            "detectedName": "1TB SSD",
             "releaseYear": null,
-            "estimatedCzk": 2350,
+            "estimatedCzk": 1050,
             "inferred": false
           },
           {
             "key": "motherboard",
             "label": "Základní deska",
-            "detectedName": "GIGABYTE AB350M-Gaming 3",
+            "detectedName": "Základní deska (běžná)",
             "releaseYear": null,
-            "estimatedCzk": 1100,
-            "inferred": false
+            "estimatedCzk": 700,
+            "inferred": true
           },
           {
             "key": "psu",
@@ -8052,22 +8060,22 @@
           {
             "key": "case",
             "label": "PC skříň",
-            "detectedName": "Zalman Z1",
+            "detectedName": "PC skříň (standardní odhad)",
             "releaseYear": null,
-            "estimatedCzk": 500,
-            "inferred": false
+            "estimatedCzk": 350,
+            "inferred": true
           }
         ],
-        "partsSumCzk": 8300,
-        "partsFeesCzk": 623,
-        "profitPartsCzk": -2322,
-        "netProfitCzk": -2322,
-        "quickSaleWholeCzk": 5450,
-        "quickSalePartsCzk": 6650,
-        "quickSalePriceCzk": 6650,
-        "quickSaleProfitWholeCzk": -4753,
-        "quickSaleProfitPartsCzk": -3972,
-        "quickSaleProfitCzk": -3972,
+        "partsSumCzk": 4930,
+        "partsFeesCzk": 370,
+        "profitPartsCzk": -5439,
+        "netProfitCzk": -5439,
+        "quickSaleWholeCzk": 3250,
+        "quickSalePartsCzk": 3950,
+        "quickSalePriceCzk": 3950,
+        "quickSaleProfitWholeCzk": -6949,
+        "quickSaleProfitPartsCzk": -6419,
+        "quickSaleProfitCzk": -6419,
         "marketComps": {
           "compsCount": 3,
           "rawCount": 3,
@@ -8105,10 +8113,10 @@
           ],
           "matchScopeLabel": "Podobné herní PC s NVIDIA GTX 1070 Ti"
         },
-        "roiPct": -23,
+        "roiPct": -54,
         "recommendation": "Nevýhodné",
         "score": 14,
-        "summaryReason": "Nevýhodné při ceně 9 999 Kč: 100% prodej (-20 %) cca 6 650 Kč (marže na trhu -2 322 Kč).",
+        "summaryReason": "Nevýhodné při ceně 9 999 Kč: 100% prodej (-20 %) cca 3 950 Kč (marže na trhu -5 439 Kč).",
         "analysisProvider": "catalog-offline"
       }
     },
@@ -8120,7 +8128,7 @@
       "watchlistName": "Levné PC & Herní sestavy",
       "mode": "pc_flip",
       "title": "HERNÍ PC,Ryzen 2600X,GTX1080,16GB,SSD+HDD",
-      "description": "Herní počítač po pro hraní ve FHD na vysoké/ultra. PC je nově sestavené z komponent již po záruce a důkladně vyzkoušené hraním her (viz obr.). Windows 11.\n\r\nCase: BitFenix CETO Premium, nastavitelné podsvícení, záruka 12/2028\n\r\nZdroj: OCZ-ZS650W-EU, 650W\n\r\nZákladní deska: Asus Rog Strix B450-F Gaming + PCIe zvuková karta\n\r\nCPU: Ryzen 2600X\n\r\nChladič CPU: Adata XPG MAESTRO 42SA, záruka 12/2028\n\r\nRAM: 16GB\n\r\nGrafická karta: Gigabyte GTX 1080 Windforce 3X OC\n\r\nDisky: SSD 256GB, HDD 1,0TB Seagate\n\r\nPouze předání v Praze. POŠTA NE!!!! Dva týdny osobní záruka na důkladné vyzkoušení.\n\r\n\n\r\nPLATÍ DO SMAZÁNÍ!!",
+      "description": "herní počítač po pro hraní ve FHD na vysoké/ultra. pc je nově sestavené z komponent již po záruce a důkladně vyzkoušené hraním her (viz obr.). Windows 11.\r\nCase: BitFenix CETO Premium, nastavitelné podsvícení, záruka 12/2028\r\nZdroj: ...",
       "url": "https://pc.bazos.cz/inzerat/228087773/herni-pcryzen-2600xgtx108016gbssdhdd.php",
       "location": "Praha 10, 100 00",
       "imageUrl": "https://www.bazos.cz/img/1t/773/228087773.jpg?t=1798017606",
@@ -8130,7 +8138,7 @@
       "originalAmount": 9990,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -8143,10 +8151,10 @@
         "gpuReleaseYear": 2016,
         "ageLabel": "cca 8 let (CPU 2018, GPU 2016)",
         "looksLikeCompletePc": true,
-        "explicitPartsCount": 7,
-        "wholePcEstimateCzk": 5400,
+        "explicitPartsCount": 5,
+        "wholePcEstimateCzk": 5200,
         "wholeFeesCzk": 200,
-        "profitWholeCzk": -4790,
+        "profitWholeCzk": -4990,
         "partsBreakdown": [
           {
             "key": "cpu",
@@ -8175,25 +8183,25 @@
           {
             "key": "storage",
             "label": "Úložiště (SSD / HDD)",
-            "detectedName": "256GB SSD",
+            "detectedName": "Neuvedený disk (odhad 500GB SSD)",
             "releaseYear": null,
-            "estimatedCzk": 340,
-            "inferred": false
+            "estimatedCzk": 450,
+            "inferred": true
           },
           {
             "key": "motherboard",
             "label": "Základní deska",
-            "detectedName": "Asus Rog Strix B450-F Gaming +",
+            "detectedName": "Základní deska (AM4 odhad)",
             "releaseYear": null,
-            "estimatedCzk": 1150,
-            "inferred": false
+            "estimatedCzk": 1100,
+            "inferred": true
           },
           {
             "key": "psu",
             "label": "Zdroj (PSU)",
-            "detectedName": "Zdroj 650W",
+            "detectedName": "Zdroj 550W",
             "releaseYear": null,
-            "estimatedCzk": 850,
+            "estimatedCzk": 600,
             "inferred": false
           },
           {
@@ -8205,21 +8213,50 @@
             "inferred": false
           }
         ],
-        "partsSumCzk": 6560,
-        "partsFeesCzk": 492,
-        "profitPartsCzk": -3922,
-        "netProfitCzk": -3922,
-        "quickSaleWholeCzk": 4300,
-        "quickSalePartsCzk": 5250,
-        "quickSalePriceCzk": 5250,
-        "quickSaleProfitWholeCzk": -5890,
-        "quickSaleProfitPartsCzk": -5232,
-        "quickSaleProfitCzk": -5232,
-        "marketComps": null,
-        "roiPct": -39,
+        "partsSumCzk": 6370,
+        "partsFeesCzk": 478,
+        "profitPartsCzk": -4098,
+        "netProfitCzk": -4098,
+        "quickSaleWholeCzk": 4150,
+        "quickSalePartsCzk": 5100,
+        "quickSalePriceCzk": 5100,
+        "quickSaleProfitWholeCzk": -6040,
+        "quickSaleProfitPartsCzk": -5368,
+        "quickSaleProfitCzk": -5368,
+        "marketComps": {
+          "compsCount": 2,
+          "rawCount": 2,
+          "medianCzk": 14900,
+          "p25Czk": 12400,
+          "minCzk": 12400,
+          "maxCzk": 19990,
+          "quickSalePriceCzk": 11900,
+          "discountPolicyPct": 20,
+          "sourceCounts": {
+            "bazos": 2
+          },
+          "samples": [
+            {
+              "title": "Ryzen5 5500,16GB,SSD 240GB,HDD 1TB,MSI GTX 1080 Gaming 8G",
+              "priceCzk": 12400,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/228121046/ryzen5-550016gbssd-240gbhdd-1tbmsi-gtx-1080-gaming-8g.php",
+              "year": null
+            },
+            {
+              "title": "Herní PC s GTX 1080",
+              "priceCzk": 19990,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/227255983/herni-pc-s-gtx-1080.php",
+              "year": null
+            }
+          ],
+          "matchScopeLabel": "Podobné herní PC s NVIDIA GTX 1080"
+        },
+        "roiPct": -41,
         "recommendation": "Nevýhodné",
         "score": 14,
-        "summaryReason": "Nevýhodné při ceně 9 990 Kč: 100% prodej (-20 %) cca 5 250 Kč (marže na trhu -3 922 Kč).",
+        "summaryReason": "Nevýhodné při ceně 9 990 Kč: 100% prodej (-20 %) cca 5 100 Kč (marže na trhu -4 098 Kč).",
         "analysisProvider": "catalog-offline"
       }
     },
@@ -8241,7 +8278,7 @@
       "originalAmount": 7200,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -8352,7 +8389,7 @@
       "originalAmount": 9999,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -8493,7 +8530,7 @@
       "originalAmount": 23990,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -8579,17 +8616,17 @@
         "quickSaleProfitPartsCzk": -16741,
         "quickSaleProfitCzk": -16098,
         "marketComps": {
-          "compsCount": 4,
-          "rawCount": 6,
-          "medianCzk": 20600,
-          "p25Czk": 19000,
+          "compsCount": 7,
+          "rawCount": 7,
+          "medianCzk": 22000,
+          "p25Czk": 19900,
           "minCzk": 19000,
-          "maxCzk": 22000,
-          "quickSalePriceCzk": 16500,
+          "maxCzk": 28990,
+          "quickSalePriceCzk": 17600,
           "discountPolicyPct": 20,
           "sourceCounts": {
-            "sbazar": 2,
-            "bazos": 2
+            "sbazar": 3,
+            "bazos": 4
           },
           "samples": [
             {
@@ -8614,10 +8651,17 @@
               "year": null
             },
             {
-              "title": "Gaming PC 32GB DDR5/R5 9600X/RX 6700XT",
+              "title": "[V REZERVACI] Gaming PC 32GB DDR5/R5 9600X/RX 6700XT",
               "priceCzk": 22000,
               "source": "bazos",
               "url": "https://pc.bazos.cz/inzerat/228120047/gaming-pc-32gb-ddr5r5-9600xrx-6700xt.php",
+              "year": null
+            },
+            {
+              "title": "HERNÍ PC RYZEN 7 5800X, RX6700XT 12GB, 32GB DDR4, 1TB SSD",
+              "priceCzk": 28990,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/227924578/herni-pc-ryzen-7-5800x-rx6700xt-12gb-32gb-ddr4-1tb-ssd.php",
               "year": null
             }
           ],
@@ -8648,7 +8692,7 @@
       "originalAmount": 19999,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -8795,7 +8839,7 @@
       "originalAmount": 22490,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -8881,16 +8925,16 @@
         "quickSaleProfitPartsCzk": -15105,
         "quickSaleProfitCzk": -14405,
         "marketComps": {
-          "compsCount": 6,
-          "rawCount": 6,
-          "medianCzk": 18900,
+          "compsCount": 7,
+          "rawCount": 7,
+          "medianCzk": 18000,
           "p25Czk": 16500,
           "minCzk": 16499,
           "maxCzk": 25000,
-          "quickSalePriceCzk": 15100,
+          "quickSalePriceCzk": 14400,
           "discountPolicyPct": 20,
           "sourceCounts": {
-            "bazos": 5,
+            "bazos": 6,
             "sbazar": 1
           },
           "samples": [
@@ -8909,17 +8953,17 @@
               "year": null
             },
             {
+              "title": "Výkonný herní pc i5 10400f RTX 3060Ti",
+              "priceCzk": 17999,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/228122519/vykonny-herni-pc-i5-10400f-rtx-3060ti.php",
+              "year": null
+            },
+            {
               "title": "HERNÍ PC RYZEN 5, RTX 3060Ti",
               "priceCzk": 18000,
               "source": "bazos",
               "url": "https://pc.bazos.cz/inzerat/228119858/herni-pc-ryzen-5-rtx-3060ti.php",
-              "year": null
-            },
-            {
-              "title": "Herní PC RTX 3060 Ti, Ryzen 5 4600G, 1TB NVMe, Win 11",
-              "priceCzk": 20890,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/228091320/herni-pc-rtx-3060-ti-ryzen-5-4600g-1tb-nvme-win-11.php",
               "year": null
             },
             {
@@ -8957,7 +9001,7 @@
       "originalAmount": 3990,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -9048,7 +9092,7 @@
           "medianCzk": 6300,
           "p25Czk": 6000,
           "minCzk": 6000,
-          "maxCzk": 11000,
+          "maxCzk": 9960,
           "quickSalePriceCzk": 5000,
           "discountPolicyPct": 20,
           "sourceCounts": {
@@ -9071,8 +9115,8 @@
               "year": null
             },
             {
-              "title": "Herní PC,8Gb Radeon Rx 570 series+příslušenství",
-              "priceCzk": 11000,
+              "title": "Herní PC-AMD Ryzen 5 4500 6core radeon rx 570 8Gb-16GB RAM",
+              "priceCzk": 9960,
               "source": "bazos",
               "url": "https://pc.bazos.cz/inzerat/227852317/herni-pc8gb-radeon-rx-570-seriesprislusenstvi.php",
               "year": null
@@ -9105,7 +9149,7 @@
       "originalAmount": 13999,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -9252,7 +9296,7 @@
       "originalAmount": 5990,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -9363,7 +9407,7 @@
       "originalAmount": 7990,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -9449,17 +9493,17 @@
         "quickSaleProfitPartsCzk": -3957,
         "quickSaleProfitCzk": -3957,
         "marketComps": {
-          "compsCount": 5,
-          "rawCount": 5,
-          "medianCzk": 14600,
-          "p25Czk": 12800,
+          "compsCount": 4,
+          "rawCount": 4,
+          "medianCzk": 15500,
+          "p25Czk": 8000,
           "minCzk": 7990,
           "maxCzk": 19990,
-          "quickSalePriceCzk": 11700,
+          "quickSalePriceCzk": 12400,
           "discountPolicyPct": 20,
           "sourceCounts": {
             "sbazar": 3,
-            "bazos": 2
+            "bazos": 1
           },
           "samples": [
             {
@@ -9470,17 +9514,17 @@
               "year": null
             },
             {
-              "title": "Herní PC RYZEN 1600 / RX 5700 XT / 16GB / 500GB / ZARUKA",
-              "priceCzk": 12800,
+              "title": "Herní počítač s RX 5700 XT, i7-8700",
+              "priceCzk": 15500,
               "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/227989375/herni-pc-ryzen-1600-rx-5700-xt-16gb-500gb-zaruka.php",
+              "url": "https://pc.bazos.cz/inzerat/228098462/herni-pocitac-s-rx-5700-xt-i7-8700.php",
               "year": null
             },
             {
               "title": "Herní počítač s RX 5700 XT, i7-8700",
               "priceCzk": 15500,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/228098462/herni-pocitac-s-rx-5700-xt-i7-8700.php",
+              "source": "sbazar",
+              "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237029806",
               "year": null
             },
             {
@@ -9518,7 +9562,7 @@
       "originalAmount": 9990,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -9680,7 +9724,7 @@
       "originalAmount": 7990,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -9766,19 +9810,26 @@
         "quickSaleProfitPartsCzk": -2509,
         "quickSaleProfitCzk": -2503,
         "marketComps": {
-          "compsCount": 5,
-          "rawCount": 6,
-          "medianCzk": 16300,
-          "p25Czk": 16000,
-          "minCzk": 15000,
+          "compsCount": 6,
+          "rawCount": 7,
+          "medianCzk": 16200,
+          "p25Czk": 15000,
+          "minCzk": 14500,
           "maxCzk": 18999,
           "quickSalePriceCzk": 13000,
           "discountPolicyPct": 20,
           "sourceCounts": {
-            "bazos": 4,
+            "bazos": 5,
             "sbazar": 1
           },
           "samples": [
+            {
+              "title": "Herní počítač s RTX 2070 GAMING X, Ryzen 5",
+              "priceCzk": 14500,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/228122535/herni-pocitac-s-rtx-2070-gaming-x-ryzen-5.php",
+              "year": null
+            },
             {
               "title": "HERNÍ PC | RTX 3060-Ti | RYZEN 7 | SSD 1TB",
               "priceCzk": 15000,
@@ -9835,7 +9886,7 @@
       "originalAmount": 17790,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -9982,7 +10033,7 @@
       "originalAmount": 22990,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -10144,7 +10195,7 @@
       "originalAmount": 19990,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -10229,11 +10280,460 @@
         "quickSaleProfitWholeCzk": -15390,
         "quickSaleProfitPartsCzk": -14689,
         "quickSaleProfitCzk": -14689,
-        "marketComps": null,
+        "marketComps": {
+          "compsCount": 2,
+          "rawCount": 2,
+          "medianCzk": 10800,
+          "p25Czk": 10000,
+          "minCzk": 9990,
+          "maxCzk": 12400,
+          "quickSalePriceCzk": 8600,
+          "discountPolicyPct": 20,
+          "sourceCounts": {
+            "bazos": 2
+          },
+          "samples": [
+            {
+              "title": "HERNÍ PC,Ryzen 2600X,GTX1080,16GB,SSD+HDD",
+              "priceCzk": 9990,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/228087773/herni-pcryzen-2600xgtx108016gbssdhdd.php",
+              "year": null
+            },
+            {
+              "title": "Ryzen5 5500,16GB,SSD 240GB,HDD 1TB,MSI GTX 1080 Gaming 8G",
+              "priceCzk": 12400,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/228121046/ryzen5-550016gbssd-240gbhdd-1tbmsi-gtx-1080-gaming-8g.php",
+              "year": null
+            }
+          ],
+          "matchScopeLabel": "Podobné herní PC s NVIDIA GTX 1080"
+        },
         "roiPct": -66,
         "recommendation": "Nevýhodné",
         "score": 14,
         "summaryReason": "Nevýhodné při ceně 19 990 Kč: 100% prodej (-20 %) cca 5 850 Kč (marže na trhu -13 219 Kč).",
+        "analysisProvider": "catalog-offline"
+      }
+    },
+    {
+      "id": "bazos:228122700",
+      "externalId": "228122700",
+      "source": "bazos",
+      "watchlistId": "pc-flip-gaming",
+      "watchlistName": "Levné PC & Herní sestavy",
+      "mode": "pc_flip",
+      "title": "Čtyřjadrový Počítač s LCD Monitorem na filmy hry internet at",
+      "description": "Prodám spolehlivý a svižný počítač s atraktivním RGB podsvícením které májí různé barvy atd Skřín má nalepenou folii na skle která se dá i sundat.Pc ideální na hraní starších her, kancelářské školní práci i multimédia atd. PC je plně funkční, vyčištěné od prachu a připravené k okamžitému používání (stačí jen zapojit) Viz foto k Počítači dávám jako dárek herní sluchátka s mikrofonem\n\r\n\n\r\nBez problémů zvládne i oblíbené hry jako Fortnite, Minecraft, CS2 nebo GTA V. Mafii. Euro Truck Simulator atd.\n\r\n\n\r\n\n\r\nParametry sestavy:\n\r\n\n\r\nČtyřjádrový Procesor Intel Core i5-4590 3.30ghz\n\r\n\n\r\nGrafická karta NVIDIA GeForce GTS 250\n\r\n\n\r\nOperační paměť (RAM) 12 GB\n\r\n\n\r\nÚložiště (SSD/HDD):\n\r\nSSD Systémový 128GB + Ukládací HDD 1000GB\n\r\n\n\r\nZákladní deska MSI\n\r\n\n\r\nZdroj 450W\n\r\n\n\r\n\n\r\nOperační systém: Windows 11]\n\r\n\n\r\nLCD Monitor LG 22 Palců\n\r\n\n\r\nNová Pc Skříň s prosklenou bočnicí a nastavitelným RGB podsvícením (barvy i efekty lze měnit/vypnout)\n\r\n\n\r\n\n\r\nStav a příslušenství:\n\r\nPočítač je ve skvělém stavu, tichý a nepřehřívá se.Nová teplovodivá pasta na procesoru].\n\r\n\n\r\nSoučástí prodeje je napájecí kabel lcd monitor herní sluchátka klávesnice myš\n\r\n\n\r\nOsobní odběr a vyzkoušení je samozřejmosti\n\r\n\n\r\nnebo mohu poslat přes Zásilkovnu / Balíkovnu po platbě předem.\n\r\n\n\r\nNa dobírku Neposílám\n\r\n\n\r\nPři odesláním bude pečlivě a dobře zabaleno aby nedošlo k poškození\n\r\n\n\r\nJméno: MSI",
+      "url": "https://pc.bazos.cz/inzerat/228122700/ctyrjadrovy-pocitac-s-lcd-monitorem-na-filmy-hry-internet-at.php",
+      "location": "Hodonín, 696 61",
+      "imageUrl": "https://www.bazos.cz/img/1t/700/228122700.jpg?t=1798143390",
+      "postedDateText": "24.12.2026",
+      "priceText": "5 000 Kč",
+      "currency": "CZK",
+      "originalAmount": 5000,
+      "shippingCzk": 0,
+      "firstSeenAt": "2026-12-24T21:07:10.886Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
+      "notifiedAt": null,
+      "evaluation": {
+        "filteredOut": false,
+        "filterReason": null,
+        "mode": "pc_flip",
+        "buyPriceCzk": 5000,
+        "ageYears": 12,
+        "releaseYear": 2014,
+        "cpuReleaseYear": 2014,
+        "gpuReleaseYear": null,
+        "ageLabel": "cca 12 let (2014)",
+        "looksLikeCompletePc": true,
+        "explicitPartsCount": 5,
+        "wholePcEstimateCzk": 2350,
+        "wholeFeesCzk": 200,
+        "profitWholeCzk": -2850,
+        "partsBreakdown": [
+          {
+            "key": "cpu",
+            "label": "Procesor (CPU)",
+            "detectedName": "Intel Core i5-4590",
+            "releaseYear": 2014,
+            "estimatedCzk": 320,
+            "inferred": false
+          },
+          {
+            "key": "gpu",
+            "label": "Grafická karta (GPU)",
+            "detectedName": "Bez uvedené dedikované GPU",
+            "releaseYear": 2014,
+            "estimatedCzk": 0,
+            "inferred": true
+          },
+          {
+            "key": "ram",
+            "label": "Operační paměť (RAM)",
+            "detectedName": "Neuvedená RAM (odhad 16GB)",
+            "releaseYear": null,
+            "estimatedCzk": 500,
+            "inferred": true
+          },
+          {
+            "key": "storage",
+            "label": "Úložiště (SSD / HDD)",
+            "detectedName": "128GB SSD + 1TB HDD",
+            "releaseYear": null,
+            "estimatedCzk": 690,
+            "inferred": false
+          },
+          {
+            "key": "motherboard",
+            "label": "Základní deska",
+            "detectedName": "MSI\n\r\n\n\r\nZdroj 450W\n\r\n\n\r\n\n\r\nOpera",
+            "releaseYear": null,
+            "estimatedCzk": 450,
+            "inferred": false
+          },
+          {
+            "key": "psu",
+            "label": "Zdroj (PSU)",
+            "detectedName": "Zdroj 450W",
+            "releaseYear": null,
+            "estimatedCzk": 420,
+            "inferred": false
+          },
+          {
+            "key": "case",
+            "label": "PC skříň",
+            "detectedName": "má nalepenou folii na skle která se dá i s",
+            "releaseYear": null,
+            "estimatedCzk": 500,
+            "inferred": false
+          }
+        ],
+        "partsSumCzk": 2880,
+        "partsFeesCzk": 350,
+        "profitPartsCzk": -2470,
+        "netProfitCzk": -2470,
+        "quickSaleWholeCzk": 1900,
+        "quickSalePartsCzk": 2300,
+        "quickSalePriceCzk": 2300,
+        "quickSaleProfitWholeCzk": -3300,
+        "quickSaleProfitPartsCzk": -3050,
+        "quickSaleProfitCzk": -3050,
+        "marketComps": null,
+        "roiPct": -49,
+        "recommendation": "Nevýhodné",
+        "score": 14,
+        "summaryReason": "Nevýhodné při ceně 5 000 Kč: 100% prodej (-20 %) cca 2 300 Kč (marže na trhu -2 470 Kč).",
+        "analysisProvider": "catalog-offline"
+      }
+    },
+    {
+      "id": "bazos:228122519",
+      "externalId": "228122519",
+      "source": "bazos",
+      "watchlistId": "pc-flip-gaming",
+      "watchlistName": "Levné PC & Herní sestavy",
+      "mode": "pc_flip",
+      "title": "Výkonný herní pc i5 10400f RTX 3060Ti",
+      "description": "Prodám svůj herní výkonný pc v nevšedním openair vzhledu s následujícími parametry:\n\r\n\n\r\nCPU:INTEL CORE I5 10400F 6/12 2,9GHZ S TURBOBOOSTEM NA 4,4GHZ\n\r\n\n\r\nRAM:2X8GB KINGSTONE HYPERX\n\r\n\n\r\nDESKA:ASUS tuf gaming B560M-plus WiFi\n\r\n\n\r\nGPU:NVIDIA RTX 3060TI 8GB GDDR6X ASUS TUF GAMING\n\r\n\n\r\nZDROJ: NOVÝ SE ZARUKOU ASUS 750W PRIME BRONZE BLACK\n\r\n\n\r\nSSD:256GB s legálním windows 11 64bit\n\r\n\n\r\nHDD:1TB\n\r\n\n\r\nSKŘÍŇ:THERMALTAKE OPENAIR\n\r\n\n\r\nPC je krásně tichý s teplotami do 60ti stupňů díky otevřené skříni\n\r\nNově nainstalovaný windows,Nově přepastované cpu takže připraveno pro nového majitele\n\r\n\n\r\nPc je vhodný k hraní náročnějších herních titulů\n\r\n\n\r\nPouze osobní odběr",
+      "url": "https://pc.bazos.cz/inzerat/228122519/vykonny-herni-pc-i5-10400f-rtx-3060ti.php",
+      "location": "Havlíčkův Brod, 582 91",
+      "imageUrl": "https://www.bazos.cz/img/1t/519/228122519.jpg",
+      "postedDateText": "24.12.2026",
+      "priceText": "17 999 Kč",
+      "currency": "CZK",
+      "originalAmount": 17999,
+      "shippingCzk": 0,
+      "firstSeenAt": "2026-12-24T21:07:10.886Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
+      "notifiedAt": null,
+      "evaluation": {
+        "filteredOut": false,
+        "filterReason": null,
+        "mode": "pc_flip",
+        "buyPriceCzk": 17999,
+        "ageYears": 6,
+        "releaseYear": 2020,
+        "cpuReleaseYear": 2020,
+        "gpuReleaseYear": 2020,
+        "ageLabel": "cca 6 let (2020)",
+        "looksLikeCompletePc": true,
+        "explicitPartsCount": 6,
+        "wholePcEstimateCzk": 10700,
+        "wholeFeesCzk": 321,
+        "profitWholeCzk": -7620,
+        "partsBreakdown": [
+          {
+            "key": "cpu",
+            "label": "Procesor (CPU)",
+            "detectedName": "Intel Core i5-10400F",
+            "releaseYear": 2020,
+            "estimatedCzk": 1350,
+            "inferred": false
+          },
+          {
+            "key": "gpu",
+            "label": "Grafická karta (GPU)",
+            "detectedName": "NVIDIA RTX 3060 Ti",
+            "releaseYear": 2020,
+            "estimatedCzk": 5100,
+            "inferred": false
+          },
+          {
+            "key": "ram",
+            "label": "Operační paměť (RAM)",
+            "detectedName": "Neuvedená RAM (odhad 16GB)",
+            "releaseYear": null,
+            "estimatedCzk": 500,
+            "inferred": true
+          },
+          {
+            "key": "storage",
+            "label": "Úložiště (SSD / HDD)",
+            "detectedName": "256GB SSD + 1TB HDD",
+            "releaseYear": null,
+            "estimatedCzk": 690,
+            "inferred": false
+          },
+          {
+            "key": "motherboard",
+            "label": "Základní deska",
+            "detectedName": "ASUS tuf gaming B560M-plus WiFi\n\r\n\n\r\nGPU",
+            "releaseYear": null,
+            "estimatedCzk": 1150,
+            "inferred": false
+          },
+          {
+            "key": "psu",
+            "label": "Zdroj (PSU)",
+            "detectedName": "Zdroj 750W",
+            "releaseYear": null,
+            "estimatedCzk": 1150,
+            "inferred": false
+          },
+          {
+            "key": "case",
+            "label": "PC skříň",
+            "detectedName": "THERMALTAKE OPENAIR",
+            "releaseYear": null,
+            "estimatedCzk": 500,
+            "inferred": false
+          }
+        ],
+        "partsSumCzk": 10440,
+        "partsFeesCzk": 783,
+        "profitPartsCzk": -8342,
+        "netProfitCzk": -7620,
+        "quickSaleWholeCzk": 8550,
+        "quickSalePartsCzk": 8350,
+        "quickSalePriceCzk": 8550,
+        "quickSaleProfitWholeCzk": -9770,
+        "quickSaleProfitPartsCzk": -10432,
+        "quickSaleProfitCzk": -9770,
+        "marketComps": {
+          "compsCount": 7,
+          "rawCount": 7,
+          "medianCzk": 19900,
+          "p25Czk": 16500,
+          "minCzk": 16499,
+          "maxCzk": 25000,
+          "quickSalePriceCzk": 15900,
+          "discountPolicyPct": 20,
+          "sourceCounts": {
+            "bazos": 6,
+            "sbazar": 1
+          },
+          "samples": [
+            {
+              "title": "(Záruka) Herní PC | RTX 3060 Ti, Ryzen 5 5500, 16 GB RAM",
+              "priceCzk": 16499,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/228103132/zaruka-herni-pc-rtx-3060-ti-ryzen-5-5500-16-gb-ram.php",
+              "year": null
+            },
+            {
+              "title": "Záruka) Herní PC | RTX 3060 Ti, Ryzen 5 5500",
+              "priceCzk": 16499,
+              "source": "sbazar",
+              "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237034732",
+              "year": null
+            },
+            {
+              "title": "HERNÍ PC RYZEN 5, RTX 3060Ti",
+              "priceCzk": 18000,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/228119858/herni-pc-ryzen-5-rtx-3060ti.php",
+              "year": null
+            },
+            {
+              "title": "Herní PC RTX 3060 Ti, Ryzen 5 4600G, 1TB NVMe, Win 11",
+              "priceCzk": 20890,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/228091320/herni-pc-rtx-3060-ti-ryzen-5-4600g-1tb-nvme-win-11.php",
+              "year": null
+            },
+            {
+              "title": "Prodám herní PC /64GB",
+              "priceCzk": 25000,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/228067077/prodam-herni-pc-64gb.php",
+              "year": null
+            }
+          ],
+          "matchScopeLabel": "Podobné herní PC s NVIDIA RTX 3060 Ti"
+        },
+        "roiPct": -42,
+        "recommendation": "Nevýhodné",
+        "score": 14,
+        "summaryReason": "Nevýhodné při ceně 17 999 Kč: 100% prodej (-20 %) cca 8 550 Kč (marže na trhu -7 620 Kč).",
+        "analysisProvider": "catalog-offline"
+      }
+    },
+    {
+      "id": "bazos:228122324",
+      "externalId": "228122324",
+      "source": "bazos",
+      "watchlistId": "pc-flip-gaming",
+      "watchlistName": "Levné PC & Herní sestavy",
+      "mode": "pc_flip",
+      "title": "Výkonný herní PC pro nejnovější hry se zárukou a servisem",
+      "description": "Konfigurace:\n\r\n\n\r\n🔹 Procesor: AMD Ryzen 7 5700X, 8 jader / 16 vláken, až 4,6 GHz\n\r\n🔹 Grafická karta: NVIDIA GeForce GTX 1080 Ti, 11 GB\n\r\n🔹 Základní deska: ASUS PRIME B550-PLUS\n\r\n🔹 RAM: 16 GB Patriot DDR4 3200 MHz (2× 8 GB)\n\r\n🔹 SSD: ADATA LEGEND 860, 1 TB NVMe M.2\n\r\n🔹 Chlazení: FSP NE5, 120mm ARGB\n\r\n🔹 Skříň: FSP M340-BA, prosklená bočnice\n\r\n🔹 Zdroj: XPG PROBE 700 W\n\r\n🔹 Operační systém: Windows 7 + Office 2024\n\r\n🔹 ARGB programovatelné osvětlení skříně",
+      "url": "https://pc.bazos.cz/inzerat/228122324/vykonny-herni-pc-pro-nejnovejsi-hry-se-zarukou-a-servisem.php",
+      "location": "Opava, 748 01",
+      "imageUrl": "https://www.bazos.cz/img/1t/324/228122324.jpg",
+      "postedDateText": "24.12.2026",
+      "priceText": "20 000 Kč",
+      "currency": "CZK",
+      "originalAmount": 20000,
+      "shippingCzk": 0,
+      "firstSeenAt": "2026-12-24T21:07:10.886Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
+      "notifiedAt": null,
+      "evaluation": {
+        "filteredOut": false,
+        "filterReason": null,
+        "mode": "pc_flip",
+        "buyPriceCzk": 20000,
+        "ageYears": 4,
+        "releaseYear": 2022,
+        "cpuReleaseYear": 2022,
+        "gpuReleaseYear": 2017,
+        "ageLabel": "cca 4 roky (CPU 2022, GPU 2017)",
+        "looksLikeCompletePc": true,
+        "explicitPartsCount": 7,
+        "wholePcEstimateCzk": 9100,
+        "wholeFeesCzk": 273,
+        "profitWholeCzk": -11173,
+        "partsBreakdown": [
+          {
+            "key": "cpu",
+            "label": "Procesor (CPU)",
+            "detectedName": "AMD Ryzen 7 5700X",
+            "releaseYear": 2022,
+            "estimatedCzk": 2900,
+            "inferred": false
+          },
+          {
+            "key": "gpu",
+            "label": "Grafická karta (GPU)",
+            "detectedName": "NVIDIA GTX 1080 Ti",
+            "releaseYear": 2017,
+            "estimatedCzk": 3400,
+            "inferred": false
+          },
+          {
+            "key": "ram",
+            "label": "Operační paměť (RAM)",
+            "detectedName": "16GB DDR4",
+            "releaseYear": null,
+            "estimatedCzk": 620,
+            "inferred": false
+          },
+          {
+            "key": "storage",
+            "label": "Úložiště (SSD / HDD)",
+            "detectedName": "1TB NVMe SSD",
+            "releaseYear": null,
+            "estimatedCzk": 1150,
+            "inferred": false
+          },
+          {
+            "key": "motherboard",
+            "label": "Základní deska",
+            "detectedName": "ASUS PRIME B550-PLUS",
+            "releaseYear": null,
+            "estimatedCzk": 1650,
+            "inferred": false
+          },
+          {
+            "key": "psu",
+            "label": "Zdroj (PSU)",
+            "detectedName": "Zdroj 700W",
+            "releaseYear": null,
+            "estimatedCzk": 850,
+            "inferred": false
+          },
+          {
+            "key": "case",
+            "label": "PC skříň",
+            "detectedName": "FSP M340-BA",
+            "releaseYear": null,
+            "estimatedCzk": 500,
+            "inferred": false
+          }
+        ],
+        "partsSumCzk": 11070,
+        "partsFeesCzk": 830,
+        "profitPartsCzk": -9760,
+        "netProfitCzk": -9760,
+        "quickSaleWholeCzk": 7300,
+        "quickSalePartsCzk": 8850,
+        "quickSalePriceCzk": 8850,
+        "quickSaleProfitWholeCzk": -12973,
+        "quickSaleProfitPartsCzk": -11980,
+        "quickSaleProfitCzk": -11980,
+        "marketComps": {
+          "compsCount": 3,
+          "rawCount": 3,
+          "medianCzk": 14600,
+          "p25Czk": 13900,
+          "minCzk": 13900,
+          "maxCzk": 19600,
+          "quickSalePriceCzk": 11700,
+          "discountPolicyPct": 20,
+          "sourceCounts": {
+            "bazos": 3
+          },
+          "samples": [
+            {
+              "title": "Herní PC Ryzen 7, GTX 1080 Ti, 16GB RAM, 750GB SSD",
+              "priceCzk": 13900,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/228113900/herni-pc-ryzen-7-gtx-1080-ti-16gb-ram-750gb-ssd.php",
+              "year": null
+            },
+            {
+              "title": "ZAMLUVENO16. i5-8700 16GB DDR4 SSD512GB GTX1080Ti 11GB",
+              "priceCzk": 14990,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/227878987/herni-pc-16-i5-8700k-16gb-ddr4-ssd512gb-gtx1080ti-11gb.php",
+              "year": null
+            },
+            {
+              "title": "Výkonné malé PC I7 10700/1080Ti 11G/3060Ti/32 GB RAM/1TB SSD",
+              "priceCzk": 19600,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/228040666/vykonne-male-pc-i7-107001080ti-11g3060ti32-gb-ram1tb-ssd.php",
+              "year": null
+            }
+          ],
+          "matchScopeLabel": "Podobné herní PC s NVIDIA GTX 1080 Ti"
+        },
+        "roiPct": -49,
+        "recommendation": "Nevýhodné",
+        "score": 14,
+        "summaryReason": "Nevýhodné při ceně 20 000 Kč: 100% prodej (-20 %) cca 8 850 Kč (marže na trhu -9 760 Kč).",
         "analysisProvider": "catalog-offline"
       }
     },
@@ -10255,7 +10755,7 @@
       "originalAmount": 18500,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -10366,7 +10866,7 @@
       "originalAmount": 18500,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -10452,38 +10952,24 @@
         "quickSaleProfitPartsCzk": -12384,
         "quickSaleProfitCzk": -11860,
         "marketComps": {
-          "compsCount": 9,
-          "rawCount": 9,
-          "medianCzk": 24300,
+          "compsCount": 10,
+          "rawCount": 11,
+          "medianCzk": 25200,
           "p25Czk": 23000,
-          "minCzk": 19000,
+          "minCzk": 20900,
           "maxCzk": 27990,
-          "quickSalePriceCzk": 19400,
+          "quickSalePriceCzk": 20200,
           "discountPolicyPct": 20,
           "sourceCounts": {
-            "bazos": 6,
+            "bazos": 7,
             "sbazar": 3
           },
           "samples": [
             {
-              "title": "Herní PC – Ryzen 7 3700X / RTX 3070 / 32 GB RAM",
-              "priceCzk": 19000,
+              "title": "Herní PC: RTX 3070, Ryzen 5500, 16GB RAM, 2x250GB SSD, RGB",
+              "priceCzk": 20900,
               "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/228074511/herni-pc-ryzen-7-3700x-rtx-3070-32-gb-ram.php",
-              "year": null
-            },
-            {
-              "title": "HERNÍ PC i5-14600K RTX 3070 VISION WHITE 32GB 1TB SSD",
-              "priceCzk": 22990,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/227855453/herni-pc-i5-14600k-rtx-3070-8gb-32gb-1tb-ssd.php",
-              "year": null
-            },
-            {
-              "title": "Herní PC - R7 5700 / 16GB RAM / 512GB SSD / RTX 3070 - 🎄🎄",
-              "priceCzk": 22999,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/228086827/herni-pc-r7-5700-16gb-ram-512gb-ssd-rtx-3070.php",
+              "url": "https://pc.bazos.cz/inzerat/228112988/herni-pc-rtx-3070-ryzen-5500-16gb-ram-2x250gb-ssd-rgb.php",
               "year": null
             },
             {
@@ -10491,6 +10977,20 @@
               "priceCzk": 24990,
               "source": "bazos",
               "url": "https://pc.bazos.cz/inzerat/227959695/herni-pc-13-i7-10700k-32gb-ddr4-nvme512gb1tb-rtx3070-8gb.php",
+              "year": null
+            },
+            {
+              "title": "HERNÍ PC SESTAVA R5 5600X/16GB RAM/RTX 3070/1TB SSD",
+              "priceCzk": 25000,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/228104117/herni-pc-sestava-r5-5600x16gb-ramrtx-30701tb-ssd.php",
+              "year": null
+            },
+            {
+              "title": "Ryzen 9 5900X,32GB,M.2 1TB,MSI RTX 3070 Ventus Plus 3X OC",
+              "priceCzk": 25600,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/228121121/ryzen-9-5900x32gbm2-1tbmsi-rtx-3070-ventus-plus-3x-oc.php",
               "year": null
             },
             {
@@ -10507,6 +11007,168 @@
         "recommendation": "Nevýhodné",
         "score": 14,
         "summaryReason": "Nevýhodné při ceně 18 500 Kč: 100% prodej (-20 %) cca 6 900 Kč (marže na trhu -10 110 Kč).",
+        "analysisProvider": "catalog-offline"
+      }
+    },
+    {
+      "id": "bazos:228121644",
+      "externalId": "228121644",
+      "source": "bazos",
+      "watchlistId": "pc-flip-gaming",
+      "watchlistName": "Levné PC & Herní sestavy",
+      "mode": "pc_flip",
+      "title": "Herní PC - RX 6700 xt",
+      "description": "Herní počítač s velmi dobrým poměrem cena/výkon vhodný na hraní moderních her, běžné používání i práci. Sestava nabízí solidní výkon za rozumnou cenu.\n\r\n\n\r\nZáruka 36 měsíců!\n\r\n\n\r\nMB: A520\n\r\nCPU: Ryzen 5 5500\n\r\nRAM: 16 GB\n\r\nSSD: 1 TB NVMe\n\r\nGPU: RX 6700 XT 12gb\n\r\nPSU: 650 W\n\r\nOS: Windows 11 Pro\n\r\n\n\r\nRyzen 5600 +1000 Kč\n\r\nRyzen 5700 +2000 Kč\n\r\ni5 14400f +3000 Kč\n\r\n32 GB RAM +3000 Kč\n\r\n\n\r\nPočítač je pečlivě sestavený, otestovaný a připravený k okamžitému používání.\n\r\n\n\r\nPoctivé jednání a faktura samozřejmostí.\n\r\n\n\r\nOsobní předání v Písku, možný dovoz do 150 km nebo zaslání přepravní společností s pojištěním proti poškození.",
+      "url": "https://pc.bazos.cz/inzerat/228121644/herni-pc-rx-6700-xt.php",
+      "location": "Písek, 397 01",
+      "imageUrl": "https://www.bazos.cz/img/1t/644/228121644.jpg",
+      "postedDateText": "24.12.2026",
+      "priceText": "24 990 Kč",
+      "currency": "CZK",
+      "originalAmount": 24990,
+      "shippingCzk": 0,
+      "firstSeenAt": "2026-12-24T21:07:10.886Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
+      "notifiedAt": null,
+      "evaluation": {
+        "filteredOut": false,
+        "filterReason": null,
+        "mode": "pc_flip",
+        "buyPriceCzk": 24990,
+        "ageYears": 4,
+        "releaseYear": 2022,
+        "cpuReleaseYear": 2022,
+        "gpuReleaseYear": 2021,
+        "ageLabel": "cca 4 roky (CPU 2022, GPU 2021)",
+        "looksLikeCompletePc": true,
+        "explicitPartsCount": 6,
+        "wholePcEstimateCzk": 12100,
+        "wholeFeesCzk": 363,
+        "profitWholeCzk": -13253,
+        "partsBreakdown": [
+          {
+            "key": "cpu",
+            "label": "Procesor (CPU)",
+            "detectedName": "AMD Ryzen 5 5500",
+            "releaseYear": 2022,
+            "estimatedCzk": 1450,
+            "inferred": false
+          },
+          {
+            "key": "gpu",
+            "label": "Grafická karta (GPU)",
+            "detectedName": "AMD Radeon RX 6700 XT",
+            "releaseYear": 2021,
+            "estimatedCzk": 5300,
+            "inferred": false
+          },
+          {
+            "key": "ram",
+            "label": "Operační paměť (RAM)",
+            "detectedName": "32GB DDR4",
+            "releaseYear": null,
+            "estimatedCzk": 1180,
+            "inferred": false
+          },
+          {
+            "key": "storage",
+            "label": "Úložiště (SSD / HDD)",
+            "detectedName": "1TB NVMe SSD",
+            "releaseYear": null,
+            "estimatedCzk": 1150,
+            "inferred": false
+          },
+          {
+            "key": "motherboard",
+            "label": "Základní deska",
+            "detectedName": "Deska A520 (AM4)",
+            "releaseYear": null,
+            "estimatedCzk": 950,
+            "inferred": false
+          },
+          {
+            "key": "psu",
+            "label": "Zdroj (PSU)",
+            "detectedName": "Zdroj 650W",
+            "releaseYear": null,
+            "estimatedCzk": 850,
+            "inferred": false
+          },
+          {
+            "key": "case",
+            "label": "PC skříň",
+            "detectedName": "PC skříň (standardní odhad)",
+            "releaseYear": null,
+            "estimatedCzk": 350,
+            "inferred": true
+          }
+        ],
+        "partsSumCzk": 11230,
+        "partsFeesCzk": 842,
+        "profitPartsCzk": -14602,
+        "netProfitCzk": -13253,
+        "quickSaleWholeCzk": 9700,
+        "quickSalePartsCzk": 9000,
+        "quickSalePriceCzk": 9700,
+        "quickSaleProfitWholeCzk": -15653,
+        "quickSaleProfitPartsCzk": -16832,
+        "quickSaleProfitCzk": -15653,
+        "marketComps": {
+          "compsCount": 7,
+          "rawCount": 7,
+          "medianCzk": 22000,
+          "p25Czk": 19900,
+          "minCzk": 19000,
+          "maxCzk": 28990,
+          "quickSalePriceCzk": 17600,
+          "discountPolicyPct": 20,
+          "sourceCounts": {
+            "sbazar": 3,
+            "bazos": 4
+          },
+          "samples": [
+            {
+              "title": "Herní počítač - R5 5600x/RX 6700XT",
+              "priceCzk": 19000,
+              "source": "sbazar",
+              "url": "https://www.sbazar.cz/68-pc-sestavy/detail/236225851",
+              "year": null
+            },
+            {
+              "title": "Herní počítač MARS (AMD|RADEON RX 6700 XT 12GB|16-32GB RAM)",
+              "priceCzk": 19900,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/227983101/herni-pocitac-mars-amdradeon-rx-6700-xt-12gb16-32gb-ram.php",
+              "year": null
+            },
+            {
+              "title": "Herní PC | Ryzen 7 5700x, RX 6700 XT, 16GB, 1TB SS",
+              "priceCzk": 21990,
+              "source": "sbazar",
+              "url": "https://www.sbazar.cz/68-pc-sestavy/detail/236940514",
+              "year": null
+            },
+            {
+              "title": "[V REZERVACI] Gaming PC 32GB DDR5/R5 9600X/RX 6700XT",
+              "priceCzk": 22000,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/228120047/gaming-pc-32gb-ddr5r5-9600xrx-6700xt.php",
+              "year": null
+            },
+            {
+              "title": "HERNÍ PC RYZEN 7 5800X, RX6700XT 12GB, 32GB DDR4, 1TB SSD",
+              "priceCzk": 28990,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/227924578/herni-pc-ryzen-7-5800x-rx6700xt-12gb-32gb-ddr4-1tb-ssd.php",
+              "year": null
+            }
+          ],
+          "matchScopeLabel": "Podobné herní PC s AMD Radeon RX 6700 XT"
+        },
+        "roiPct": -53,
+        "recommendation": "Nevýhodné",
+        "score": 14,
+        "summaryReason": "Nevýhodné při ceně 24 990 Kč: 100% prodej (-20 %) cca 9 700 Kč (marže na trhu -13 253 Kč).",
         "analysisProvider": "catalog-offline"
       }
     },
@@ -10528,7 +11190,7 @@
       "originalAmount": 25000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -10542,9 +11204,9 @@
         "ageLabel": "cca 7 let (CPU 2019, GPU 2020)",
         "looksLikeCompletePc": true,
         "explicitPartsCount": 4,
-        "wholePcEstimateCzk": 15750,
-        "wholeFeesCzk": 473,
-        "profitWholeCzk": -9723,
+        "wholePcEstimateCzk": 15800,
+        "wholeFeesCzk": 474,
+        "profitWholeCzk": -9674,
         "partsBreakdown": [
           {
             "key": "cpu",
@@ -10559,7 +11221,7 @@
             "label": "Grafická karta (GPU)",
             "detectedName": "NVIDIA RTX 3080",
             "releaseYear": 2020,
-            "estimatedCzk": 11500,
+            "estimatedCzk": 11600,
             "inferred": false
           },
           {
@@ -10603,42 +11265,35 @@
             "inferred": true
           }
         ],
-        "partsSumCzk": 16800,
-        "partsFeesCzk": 1260,
-        "profitPartsCzk": -9460,
-        "netProfitCzk": -9460,
-        "quickSaleWholeCzk": 12600,
-        "quickSalePartsCzk": 13450,
-        "quickSalePriceCzk": 13450,
-        "quickSaleProfitWholeCzk": -12873,
-        "quickSaleProfitPartsCzk": -12810,
-        "quickSaleProfitCzk": -12810,
+        "partsSumCzk": 16900,
+        "partsFeesCzk": 1268,
+        "profitPartsCzk": -9368,
+        "netProfitCzk": -9368,
+        "quickSaleWholeCzk": 12650,
+        "quickSalePartsCzk": 13500,
+        "quickSalePriceCzk": 13500,
+        "quickSaleProfitWholeCzk": -12824,
+        "quickSaleProfitPartsCzk": -12768,
+        "quickSaleProfitCzk": -12768,
         "marketComps": {
-          "compsCount": 12,
-          "rawCount": 12,
-          "medianCzk": 26000,
-          "p25Czk": 21500,
-          "minCzk": 12000,
-          "maxCzk": 37990,
-          "quickSalePriceCzk": 20800,
+          "compsCount": 10,
+          "rawCount": 13,
+          "medianCzk": 27000,
+          "p25Czk": 24500,
+          "minCzk": 21500,
+          "maxCzk": 34000,
+          "quickSalePriceCzk": 21600,
           "discountPolicyPct": 20,
           "sourceCounts": {
-            "bazos": 6,
-            "sbazar": 6
+            "bazos": 5,
+            "sbazar": 5
           },
           "samples": [
             {
-              "title": "MSI GeForce RTX 3080 SUPRIM X 10G",
-              "priceCzk": 12000,
+              "title": "PC - intel i3, 16GB RAM, 1TB M2 SSD, grafika RTX 3080",
+              "priceCzk": 21500,
               "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/228120927/msi-geforce-rtx-3080-suprim-x-10g.php",
-              "year": null
-            },
-            {
-              "title": "Herní PC: RTX 3080, Ryzen 5600X, 16GB RAM, M2 SSD 250GB,1TB",
-              "priceCzk": 24500,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/225556923/herni-pc-rtx-3080-ryzen-5600x-16gb-ram-m2-ssd-250gb1tb.php",
+              "url": "https://pc.bazos.cz/inzerat/227634764/pc-intel-i3-16gb-ram-1tb-m2-ssd-grafika-rtx-3080.php",
               "year": null
             },
             {
@@ -10656,19 +11311,166 @@
               "year": null
             },
             {
-              "title": "Herni PC 2. r5 7600X 32GBDDR5 NVMe1TB RTX3080 12GB",
-              "priceCzk": 37990,
+              "title": "Herní počítač RTX3080+I7 12700K",
+              "priceCzk": 27000,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/225991904/herni-pocitac-rtx3080i7-12700k.php",
+              "year": null
+            },
+            {
+              "title": "HERNÍ PC RYZEN 7 5800X3D RTX 3080 10GB 32GB RAM",
+              "priceCzk": 34000,
               "source": "sbazar",
-              "url": "https://www.sbazar.cz/68-pc-sestavy/detail/236625151",
+              "url": "https://www.sbazar.cz/68-pc-sestavy/detail/236094226",
               "year": null
             }
           ],
           "matchScopeLabel": "Podobné herní PC s NVIDIA RTX 3080"
         },
-        "roiPct": -38,
+        "roiPct": -37,
         "recommendation": "Nevýhodné",
         "score": 14,
-        "summaryReason": "Nevýhodné při ceně 25 000 Kč: 100% prodej (-20 %) cca 13 450 Kč (marže na trhu -9 460 Kč).",
+        "summaryReason": "Nevýhodné při ceně 25 000 Kč: 100% prodej (-20 %) cca 13 500 Kč (marže na trhu -9 368 Kč).",
+        "analysisProvider": "catalog-offline"
+      }
+    },
+    {
+      "id": "bazos:228121046",
+      "externalId": "228121046",
+      "source": "bazos",
+      "watchlistId": "pc-flip-gaming",
+      "watchlistName": "Levné PC & Herní sestavy",
+      "mode": "pc_flip",
+      "title": "Ryzen5 5500,16GB,SSD 240GB,HDD 1TB,MSI GTX 1080 Gaming 8G",
+      "description": "Dobrý den,\n\r\n\n\r\nprodám výkonný herní PC, který bez problémů zvládne všechny aktuální herní tituly ve FullHD.\n\r\nV pc je Win 11 Pro. PC je plně funkční a připravený k používání. Jen zapnou a bavit se.\n\r\n\n\r\n\n\r\nSkříň : One Gaming\n\r\nZdroj : Seasonic Core 500W\n\r\nProcesor : AMD Ryzen 5 5500\n\r\nChladič : Box - nepoužitý ( Nový )\n\r\nDeska : ASUS A320M-K\n\r\nPaměti : Corsair Vengeance LPX 16GB KIT 2x8DDR4 2666 MHz CL16\n\r\nM.2 SSD : Patriot Burst 240GB - Zdraví 99%\n\r\nHDD : Toshiba HDWD110 - 1TB/7200rpm\n\r\nGrafika : MSI GTX 1080 Gaming 8G\n\r\nSystém : Win 11 Home\n\r\n\n\r\nPOUZE OSOBNI VYZVEDNUTI, kde si můžete PC vyzkoušet ve hrách jako : Shadow of the Tomb Raider, Mafia The Old Country.",
+      "url": "https://pc.bazos.cz/inzerat/228121046/ryzen5-550016gbssd-240gbhdd-1tbmsi-gtx-1080-gaming-8g.php",
+      "location": "Uherské Hradiště, 686 03",
+      "imageUrl": "https://www.bazos.cz/img/1t/046/228121046.jpg",
+      "postedDateText": "24.12.2026",
+      "priceText": "12 400 Kč",
+      "currency": "CZK",
+      "originalAmount": 12400,
+      "shippingCzk": 0,
+      "firstSeenAt": "2026-12-24T21:07:10.886Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
+      "notifiedAt": null,
+      "evaluation": {
+        "filteredOut": false,
+        "filterReason": null,
+        "mode": "pc_flip",
+        "buyPriceCzk": 12400,
+        "ageYears": 4,
+        "releaseYear": 2022,
+        "cpuReleaseYear": 2022,
+        "gpuReleaseYear": 2016,
+        "ageLabel": "cca 4 roky (CPU 2022, GPU 2016)",
+        "looksLikeCompletePc": true,
+        "explicitPartsCount": 7,
+        "wholePcEstimateCzk": 5800,
+        "wholeFeesCzk": 200,
+        "profitWholeCzk": -6800,
+        "partsBreakdown": [
+          {
+            "key": "cpu",
+            "label": "Procesor (CPU)",
+            "detectedName": "AMD Ryzen 5 5500",
+            "releaseYear": 2022,
+            "estimatedCzk": 1450,
+            "inferred": false
+          },
+          {
+            "key": "gpu",
+            "label": "Grafická karta (GPU)",
+            "detectedName": "NVIDIA GTX 1080",
+            "releaseYear": 2016,
+            "estimatedCzk": 2200,
+            "inferred": false
+          },
+          {
+            "key": "ram",
+            "label": "Operační paměť (RAM)",
+            "detectedName": "16GB DDR4",
+            "releaseYear": null,
+            "estimatedCzk": 620,
+            "inferred": false
+          },
+          {
+            "key": "storage",
+            "label": "Úložiště (SSD / HDD)",
+            "detectedName": "240GB NVMe SSD + 1TB HDD",
+            "releaseYear": null,
+            "estimatedCzk": 690,
+            "inferred": false
+          },
+          {
+            "key": "motherboard",
+            "label": "Základní deska",
+            "detectedName": "ASUS A320M-K\n\r\nPam",
+            "releaseYear": null,
+            "estimatedCzk": 1100,
+            "inferred": false
+          },
+          {
+            "key": "psu",
+            "label": "Zdroj (PSU)",
+            "detectedName": "Seasonic 500W",
+            "releaseYear": null,
+            "estimatedCzk": 520,
+            "inferred": false
+          },
+          {
+            "key": "case",
+            "label": "PC skříň",
+            "detectedName": "One Gaming",
+            "releaseYear": null,
+            "estimatedCzk": 500,
+            "inferred": false
+          }
+        ],
+        "partsSumCzk": 7080,
+        "partsFeesCzk": 531,
+        "profitPartsCzk": -5851,
+        "netProfitCzk": -5851,
+        "quickSaleWholeCzk": 4650,
+        "quickSalePartsCzk": 5650,
+        "quickSalePriceCzk": 5650,
+        "quickSaleProfitWholeCzk": -7950,
+        "quickSaleProfitPartsCzk": -7281,
+        "quickSaleProfitCzk": -7281,
+        "marketComps": {
+          "compsCount": 2,
+          "rawCount": 2,
+          "medianCzk": 13200,
+          "p25Czk": 10000,
+          "minCzk": 9990,
+          "maxCzk": 19990,
+          "quickSalePriceCzk": 10600,
+          "discountPolicyPct": 20,
+          "sourceCounts": {
+            "bazos": 2
+          },
+          "samples": [
+            {
+              "title": "HERNÍ PC,Ryzen 2600X,GTX1080,16GB,SSD+HDD",
+              "priceCzk": 9990,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/228087773/herni-pcryzen-2600xgtx108016gbssdhdd.php",
+              "year": null
+            },
+            {
+              "title": "Herní PC s GTX 1080",
+              "priceCzk": 19990,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/227255983/herni-pc-s-gtx-1080.php",
+              "year": null
+            }
+          ],
+          "matchScopeLabel": "Podobné herní PC s NVIDIA GTX 1080"
+        },
+        "roiPct": -47,
+        "recommendation": "Nevýhodné",
+        "score": 14,
+        "summaryReason": "Nevýhodné při ceně 12 400 Kč: 100% prodej (-20 %) cca 5 650 Kč (marže na trhu -5 851 Kč).",
         "analysisProvider": "catalog-offline"
       }
     },
@@ -10690,7 +11492,7 @@
       "originalAmount": 8990,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -10837,7 +11639,7 @@
       "originalAmount": 4500,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -10948,7 +11750,7 @@
       "originalAmount": 19500,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -11059,7 +11861,7 @@
       "originalAmount": 7000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -11221,7 +12023,7 @@
       "originalAmount": 20900,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
+      "lastSeenAt": "2026-12-24T21:07:10.886Z",
       "notifiedAt": null,
       "evaluation": {
         "filteredOut": false,
@@ -11308,25 +12110,18 @@
         "quickSaleProfitCzk": -12333,
         "marketComps": {
           "compsCount": 9,
-          "rawCount": 9,
-          "medianCzk": 24300,
-          "p25Czk": 23000,
-          "minCzk": 18500,
+          "rawCount": 11,
+          "medianCzk": 25400,
+          "p25Czk": 25000,
+          "minCzk": 22990,
           "maxCzk": 27990,
-          "quickSalePriceCzk": 19400,
+          "quickSalePriceCzk": 20300,
           "discountPolicyPct": 20,
           "sourceCounts": {
             "bazos": 6,
             "sbazar": 3
           },
           "samples": [
-            {
-              "title": "HERNÍ PC ✅ RTX 3070, Ryzen 5600, 16gb RAM, 500GB SSD",
-              "priceCzk": 18500,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/227882645/herni-pc-rtx-3070-ryzen-5600-16gb-ram-500gb-ssd.php",
-              "year": null
-            },
             {
               "title": "HERNÍ PC i5-14600K RTX 3070 VISION WHITE 32GB 1TB SSD",
               "priceCzk": 22990,
@@ -11335,17 +12130,24 @@
               "year": null
             },
             {
-              "title": "Herní PC - R7 5700 / 16GB RAM / 512GB SSD / RTX 3070 - 🎄🎄",
-              "priceCzk": 22999,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/228086827/herni-pc-r7-5700-16gb-ram-512gb-ssd-rtx-3070.php",
-              "year": null
-            },
-            {
               "title": "Herni PC 13. i7-10700K 32GB DDR4 NVMe512GB+1TB RTX3070 8GB",
               "priceCzk": 24990,
               "source": "bazos",
               "url": "https://pc.bazos.cz/inzerat/227959695/herni-pc-13-i7-10700k-32gb-ddr4-nvme512gb1tb-rtx3070-8gb.php",
+              "year": null
+            },
+            {
+              "title": "HERNÍ PC SESTAVA R5 5600X/16GB RAM/RTX 3070/1TB SSD",
+              "priceCzk": 25000,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/228104117/herni-pc-sestava-r5-5600x16gb-ramrtx-30701tb-ssd.php",
+              "year": null
+            },
+            {
+              "title": "Ryzen 9 5900X,32GB,M.2 1TB,MSI RTX 3070 Ventus Plus 3X OC",
+              "priceCzk": 25600,
+              "source": "bazos",
+              "url": "https://pc.bazos.cz/inzerat/228121121/ryzen-9-5900x32gbm2-1tbmsi-rtx-3070-ventus-plus-3x-oc.php",
               "year": null
             },
             {
@@ -11362,722 +12164,6 @@
         "recommendation": "Nevýhodné",
         "score": 14,
         "summaryReason": "Nevýhodné při ceně 20 900 Kč: 100% prodej (-20 %) cca 8 900 Kč (marže na trhu -10 133 Kč).",
-        "analysisProvider": "catalog-offline"
-      }
-    },
-    {
-      "id": "bazos:228112722",
-      "externalId": "228112722",
-      "source": "bazos",
-      "watchlistId": "pc-flip-gaming",
-      "watchlistName": "Levné PC & Herní sestavy",
-      "mode": "pc_flip",
-      "title": "Herní PC Dell 7040 i7/16GB RAM/500GB SSD/GTX 1650/Win 11",
-      "description": "herní pc Dell 7040 i7 /16GB RAM/500GB SSD/GTX 1650/Win 11/ Záruka\r\n\r\nProdám tento repasovaný kvalitní herní počítač.\r\n\r\nZáruka 1 rok. Daňový doklad.\r\n\r\nJe vybavený rychlým pevným SSD diskem o velikosti 500GB , výrazně zrychlí chod počítače.\r\n\r\nV počí ...",
-      "url": "https://pc.bazos.cz/inzerat/228112722/herni-pc-dell-7040-i716gb-ram500gb-ssdgtx-1650win-11.php",
-      "location": "Pelhřimov, 396 01",
-      "imageUrl": "https://www.bazos.cz/img/1t/722/228112722.jpg",
-      "postedDateText": "24.12.2026",
-      "priceText": "7 999 Kč",
-      "currency": "CZK",
-      "originalAmount": 7999,
-      "shippingCzk": 0,
-      "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
-      "notifiedAt": null,
-      "evaluation": {
-        "filteredOut": false,
-        "filterReason": null,
-        "mode": "pc_flip",
-        "buyPriceCzk": 7999,
-        "ageYears": 7,
-        "releaseYear": 2019,
-        "cpuReleaseYear": null,
-        "gpuReleaseYear": 2019,
-        "ageLabel": "cca 7 let (2019)",
-        "looksLikeCompletePc": true,
-        "explicitPartsCount": 3,
-        "wholePcEstimateCzk": 3150,
-        "wholeFeesCzk": 200,
-        "profitWholeCzk": -5049,
-        "partsBreakdown": [
-          {
-            "key": "cpu",
-            "label": "Procesor (CPU)",
-            "detectedName": "Neidentifikovaný procesor",
-            "releaseYear": 2019,
-            "estimatedCzk": 0,
-            "inferred": true
-          },
-          {
-            "key": "gpu",
-            "label": "Grafická karta (GPU)",
-            "detectedName": "NVIDIA GTX 1650",
-            "releaseYear": 2019,
-            "estimatedCzk": 1250,
-            "inferred": false
-          },
-          {
-            "key": "ram",
-            "label": "Operační paměť (RAM)",
-            "detectedName": "16GB DDR4",
-            "releaseYear": null,
-            "estimatedCzk": 620,
-            "inferred": false
-          },
-          {
-            "key": "storage",
-            "label": "Úložiště (SSD / HDD)",
-            "detectedName": "500GB SSD",
-            "releaseYear": null,
-            "estimatedCzk": 550,
-            "inferred": false
-          },
-          {
-            "key": "motherboard",
-            "label": "Základní deska",
-            "detectedName": "Základní deska (běžná)",
-            "releaseYear": null,
-            "estimatedCzk": 700,
-            "inferred": true
-          },
-          {
-            "key": "psu",
-            "label": "Zdroj (PSU)",
-            "detectedName": "Zdroj (běžný 500W odhad)",
-            "releaseYear": null,
-            "estimatedCzk": 380,
-            "inferred": true
-          },
-          {
-            "key": "case",
-            "label": "PC skříň",
-            "detectedName": "PC skříň (standardní odhad)",
-            "releaseYear": null,
-            "estimatedCzk": 350,
-            "inferred": true
-          }
-        ],
-        "partsSumCzk": 3850,
-        "partsFeesCzk": 350,
-        "profitPartsCzk": -4499,
-        "netProfitCzk": -4499,
-        "quickSaleWholeCzk": 2500,
-        "quickSalePartsCzk": 3100,
-        "quickSalePriceCzk": 3100,
-        "quickSaleProfitWholeCzk": -5699,
-        "quickSaleProfitPartsCzk": -5249,
-        "quickSaleProfitCzk": -5249,
-        "marketComps": {
-          "compsCount": 2,
-          "rawCount": 2,
-          "medianCzk": 7800,
-          "p25Czk": 7500,
-          "minCzk": 7499,
-          "maxCzk": 8490,
-          "quickSalePriceCzk": 6200,
-          "discountPolicyPct": 20,
-          "sourceCounts": {
-            "sbazar": 1,
-            "bazos": 1
-          },
-          "samples": [
-            {
-              "title": "Herni PC HP ( Ryzen 5 5600G, GeForce GTX 1650 )",
-              "priceCzk": 7499,
-              "source": "sbazar",
-              "url": "https://www.sbazar.cz/68-pc-sestavy/detail/236201176",
-              "year": null
-            },
-            {
-              "title": "Herni PC 9. r5 1600 16GB DDR4 SSD256GB+HDD500GB GTX1650 4GB",
-              "priceCzk": 8490,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/227879064/herni-pc-9-r5-1600-16gb-ddr4-ssd256gbhdd500gb-gtx1650-4gb.php",
-              "year": null
-            }
-          ],
-          "matchScopeLabel": "Podobné herní PC s NVIDIA GTX 1650"
-        },
-        "roiPct": -56,
-        "recommendation": "Nevýhodné",
-        "score": 14,
-        "summaryReason": "Nevýhodné při ceně 7 999 Kč: 100% prodej (-20 %) cca 3 100 Kč (marže na trhu -4 499 Kč).",
-        "analysisProvider": "catalog-offline"
-      }
-    },
-    {
-      "id": "bazos:228112021",
-      "externalId": "228112021",
-      "source": "bazos",
-      "watchlistId": "pc-flip-gaming",
-      "watchlistName": "Levné PC & Herní sestavy",
-      "mode": "pc_flip",
-      "title": "Herní počítač LUNA (AMD|GEFORCE RTX 3050|WIFI+BT)",
-      "description": "Dobrý den, nabízím k prodeji herní počítač s grafickou kartou Gainward GeForce RTX 3050 Pegasus. Sestava je vhodná na 2K (Full HD) hraní v různém rozlišení detailů jednotlivých her.\r\n\r\nZahrajete si oblíbené hry jako Counter-Strike 2, PUBG, Minecraft, ...",
-      "url": "https://pc.bazos.cz/inzerat/228112021/herni-pocitac-luna-amdgeforce-rtx-3050wifibt.php",
-      "location": "Praha 8, 180 00",
-      "imageUrl": "https://www.bazos.cz/img/1t/021/228112021.jpg",
-      "postedDateText": "24.12.2026",
-      "priceText": "11 800 Kč",
-      "currency": "CZK",
-      "originalAmount": 11800,
-      "shippingCzk": 0,
-      "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
-      "notifiedAt": null,
-      "evaluation": {
-        "filteredOut": false,
-        "filterReason": null,
-        "mode": "pc_flip",
-        "buyPriceCzk": 11800,
-        "ageYears": 4,
-        "releaseYear": 2022,
-        "cpuReleaseYear": null,
-        "gpuReleaseYear": 2022,
-        "ageLabel": "cca 4 roky (2022)",
-        "looksLikeCompletePc": false,
-        "explicitPartsCount": 1,
-        "wholePcEstimateCzk": 2950,
-        "wholeFeesCzk": 200,
-        "profitWholeCzk": -9050,
-        "partsBreakdown": [
-          {
-            "key": "cpu",
-            "label": "Procesor (CPU)",
-            "detectedName": "Neidentifikovaný procesor",
-            "releaseYear": 2022,
-            "estimatedCzk": 0,
-            "inferred": true
-          },
-          {
-            "key": "gpu",
-            "label": "Grafická karta (GPU)",
-            "detectedName": "NVIDIA RTX 3050",
-            "releaseYear": 2022,
-            "estimatedCzk": 2900,
-            "inferred": false
-          },
-          {
-            "key": "ram",
-            "label": "Operační paměť (RAM)",
-            "detectedName": "Neuvedeno",
-            "releaseYear": null,
-            "estimatedCzk": 0,
-            "inferred": true
-          },
-          {
-            "key": "storage",
-            "label": "Úložiště (SSD / HDD)",
-            "detectedName": "Neuvedeno",
-            "releaseYear": null,
-            "estimatedCzk": 0,
-            "inferred": true
-          },
-          {
-            "key": "motherboard",
-            "label": "Základní deska",
-            "detectedName": "Neuvedeno",
-            "releaseYear": null,
-            "estimatedCzk": 0,
-            "inferred": true
-          },
-          {
-            "key": "psu",
-            "label": "Zdroj (PSU)",
-            "detectedName": "Neuvedeno",
-            "releaseYear": null,
-            "estimatedCzk": 0,
-            "inferred": true
-          },
-          {
-            "key": "case",
-            "label": "PC skříň",
-            "detectedName": "Neuvedeno",
-            "releaseYear": null,
-            "estimatedCzk": 0,
-            "inferred": true
-          }
-        ],
-        "partsSumCzk": 2900,
-        "partsFeesCzk": 350,
-        "profitPartsCzk": -9250,
-        "netProfitCzk": -9050,
-        "quickSaleWholeCzk": 2350,
-        "quickSalePartsCzk": 2300,
-        "quickSalePriceCzk": 2350,
-        "quickSaleProfitWholeCzk": -9650,
-        "quickSaleProfitPartsCzk": -9850,
-        "quickSaleProfitCzk": -9650,
-        "marketComps": {
-          "compsCount": 5,
-          "rawCount": 5,
-          "medianCzk": 13600,
-          "p25Czk": 12000,
-          "minCzk": 11000,
-          "maxCzk": 26999,
-          "quickSalePriceCzk": 10900,
-          "discountPolicyPct": 20,
-          "sourceCounts": {
-            "bazos": 5
-          },
-          "samples": [
-            {
-              "title": "Herní PC - i3 10100|PRO W5700|240GB SSD & 1TB HDD|16GB|WIN11",
-              "priceCzk": 11000,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/228069053/herni-pc-i3-10100pro-w5700240gb-ssd-1tb-hdd16gbwin11.php",
-              "year": null
-            },
-            {
-              "title": "Herni PC 8. r5 2600 16GB DDR4 Disky570GB RTX3050 6GB",
-              "priceCzk": 11990,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/227879039/herni-pc-8-r5-2600-16gb-ddr4-disky570gb-rtx3050-6gb.php",
-              "year": null
-            },
-            {
-              "title": "Herni PC10. r5 3600 16GBDDR4 Disky750GB RTX3050 6GB",
-              "priceCzk": 14490,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/227879000/herni-pc10-r5-3600-16gbddr4-disky750gb-rtx3050-6gb.php",
-              "year": null
-            },
-            {
-              "title": "Nový herní PC SET Ryzen,16GB,NVME 1TB,RTX3050 6GB,zár.3 roky",
-              "priceCzk": 26999,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/228046714/novy-herni-pc-set-ryzen16gbnvme-1tbrtx3050-6gbzar3-roky.php",
-              "year": null
-            }
-          ],
-          "matchScopeLabel": "Podobné herní PC s NVIDIA RTX 3050"
-        },
-        "roiPct": -77,
-        "recommendation": "Nevýhodné",
-        "score": 14,
-        "summaryReason": "Nevýhodné při ceně 11 800 Kč: 100% prodej (-20 %) cca 2 350 Kč (marže na trhu -9 050 Kč).",
-        "analysisProvider": "catalog-offline"
-      }
-    },
-    {
-      "id": "bazos:228111928",
-      "externalId": "228111928",
-      "source": "bazos",
-      "watchlistId": "pc-flip-gaming",
-      "watchlistName": "Levné PC & Herní sestavy",
-      "mode": "pc_flip",
-      "title": "Herní počítač PROTON (AMD|GEFORCE RTX 5050|WIFI+BT|ZÁRUKA)",
-      "description": "Dobrý den, nabízím k prodeji herní počítač s grafickou kartou GIGABYTE GeForce RTX 5050 WINDFORCE OC, který je vhodný na 2K (Full HD) hraní v solidním rozlišení detailů. \r\n\r\nZahrajete si oblíbené hry jako Counter-Strike 2, Fortnite, PUBG, Minecraft, ...",
-      "url": "https://pc.bazos.cz/inzerat/228111928/herni-pocitac-proton-amdgeforce-rtx-5050wifibtzaruka.php",
-      "location": "Praha 8, 180 00",
-      "imageUrl": "https://www.bazos.cz/img/1t/928/228111928.jpg",
-      "postedDateText": "24.12.2026",
-      "priceText": "17 800 Kč",
-      "currency": "CZK",
-      "originalAmount": 17800,
-      "shippingCzk": 0,
-      "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
-      "notifiedAt": null,
-      "evaluation": {
-        "filteredOut": false,
-        "filterReason": null,
-        "mode": "pc_flip",
-        "buyPriceCzk": 17800,
-        "ageYears": 1,
-        "releaseYear": 2025,
-        "cpuReleaseYear": null,
-        "gpuReleaseYear": 2025,
-        "ageLabel": "cca 1 rok (2025)",
-        "looksLikeCompletePc": false,
-        "explicitPartsCount": 1,
-        "wholePcEstimateCzk": 5500,
-        "wholeFeesCzk": 200,
-        "profitWholeCzk": -12500,
-        "partsBreakdown": [
-          {
-            "key": "cpu",
-            "label": "Procesor (CPU)",
-            "detectedName": "Neidentifikovaný procesor",
-            "releaseYear": 2025,
-            "estimatedCzk": 0,
-            "inferred": true
-          },
-          {
-            "key": "gpu",
-            "label": "Grafická karta (GPU)",
-            "detectedName": "NVIDIA RTX 5050",
-            "releaseYear": 2025,
-            "estimatedCzk": 5400,
-            "inferred": false
-          },
-          {
-            "key": "ram",
-            "label": "Operační paměť (RAM)",
-            "detectedName": "Neuvedeno",
-            "releaseYear": null,
-            "estimatedCzk": 0,
-            "inferred": true
-          },
-          {
-            "key": "storage",
-            "label": "Úložiště (SSD / HDD)",
-            "detectedName": "Neuvedeno",
-            "releaseYear": null,
-            "estimatedCzk": 0,
-            "inferred": true
-          },
-          {
-            "key": "motherboard",
-            "label": "Základní deska",
-            "detectedName": "Neuvedeno",
-            "releaseYear": null,
-            "estimatedCzk": 0,
-            "inferred": true
-          },
-          {
-            "key": "psu",
-            "label": "Zdroj (PSU)",
-            "detectedName": "Neuvedeno",
-            "releaseYear": null,
-            "estimatedCzk": 0,
-            "inferred": true
-          },
-          {
-            "key": "case",
-            "label": "PC skříň",
-            "detectedName": "Neuvedeno",
-            "releaseYear": null,
-            "estimatedCzk": 0,
-            "inferred": true
-          }
-        ],
-        "partsSumCzk": 5400,
-        "partsFeesCzk": 405,
-        "profitPartsCzk": -12805,
-        "netProfitCzk": -12500,
-        "quickSaleWholeCzk": 4400,
-        "quickSalePartsCzk": 4300,
-        "quickSalePriceCzk": 4400,
-        "quickSaleProfitWholeCzk": -13600,
-        "quickSaleProfitPartsCzk": -13905,
-        "quickSaleProfitCzk": -13600,
-        "marketComps": {
-          "compsCount": 5,
-          "rawCount": 5,
-          "medianCzk": 20000,
-          "p25Czk": 19900,
-          "minCzk": 17800,
-          "maxCzk": 24000,
-          "quickSalePriceCzk": 16000,
-          "discountPolicyPct": 20,
-          "sourceCounts": {
-            "bazos": 4,
-            "sbazar": 1
-          },
-          "samples": [
-            {
-              "title": "Herní počítač APOLLO (AMD|GEFORCE RTX 5050|WIFI+BT|ZÁRUKA)",
-              "priceCzk": 17800,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/228111850/herni-pocitac-apollo-amdgeforce-rtx-5050wifibtzaruka.php",
-              "year": null
-            },
-            {
-              "title": "Herní pc RTX 5050 (Záruka) Ryzen 5600",
-              "priceCzk": 19900,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/227995799/herni-pc-rtx-5050-zaruka-do-092028.php",
-              "year": null
-            },
-            {
-              "title": "Herní PC i5 14400F + NVIDIA RTX 5050",
-              "priceCzk": 19999,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/227993297/herni-pc-i5nvidia-rtx-5050.php",
-              "year": null
-            },
-            {
-              "title": "Herní PC počítač R7 5800x/RTX5050 tich,pros-záruka",
-              "priceCzk": 24000,
-              "source": "sbazar",
-              "url": "https://www.sbazar.cz/68-pc-sestavy/detail/234625146",
-              "year": null
-            }
-          ],
-          "matchScopeLabel": "Podobné herní PC s NVIDIA RTX 5050"
-        },
-        "roiPct": -70,
-        "recommendation": "Nevýhodné",
-        "score": 14,
-        "summaryReason": "Nevýhodné při ceně 17 800 Kč: 100% prodej (-20 %) cca 4 400 Kč (marže na trhu -12 500 Kč).",
-        "analysisProvider": "catalog-offline"
-      }
-    },
-    {
-      "id": "bazos:228111895",
-      "externalId": "228111895",
-      "source": "bazos",
-      "watchlistId": "pc-flip-gaming",
-      "watchlistName": "Levné PC & Herní sestavy",
-      "mode": "pc_flip",
-      "title": "Herní počítač NOX (AMD|RADEON RX 7600|16-32GB RAM|ZÁRUKA)",
-      "description": "Dobrý den, nabízím k prodeji herní počítač postavený na platformě AMD s grafickou kartou GIGABYTE Radeon RX 7600 GAMING OC. Sestava rozběhne všechny hry a je ideální na 2K (Full HD / QHD) hraní v solidním rozlišení detailů (vyšší / vysoké / ultra). \r ...",
-      "url": "https://pc.bazos.cz/inzerat/228111895/herni-pocitac-nox-amdradeon-rx-760016-32gb-ramzaruka.php",
-      "location": "Praha 8, 180 00",
-      "imageUrl": "https://www.bazos.cz/img/1t/895/228111895.jpg",
-      "postedDateText": "24.12.2026",
-      "priceText": "18 800 Kč",
-      "currency": "CZK",
-      "originalAmount": 18800,
-      "shippingCzk": 0,
-      "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
-      "notifiedAt": null,
-      "evaluation": {
-        "filteredOut": false,
-        "filterReason": null,
-        "mode": "pc_flip",
-        "buyPriceCzk": 18800,
-        "ageYears": 3,
-        "releaseYear": 2023,
-        "cpuReleaseYear": null,
-        "gpuReleaseYear": 2023,
-        "ageLabel": "cca 3 roky (2023)",
-        "looksLikeCompletePc": true,
-        "explicitPartsCount": 2,
-        "wholePcEstimateCzk": 7950,
-        "wholeFeesCzk": 239,
-        "profitWholeCzk": -11089,
-        "partsBreakdown": [
-          {
-            "key": "cpu",
-            "label": "Procesor (CPU)",
-            "detectedName": "Neidentifikovaný procesor",
-            "releaseYear": 2023,
-            "estimatedCzk": 0,
-            "inferred": true
-          },
-          {
-            "key": "gpu",
-            "label": "Grafická karta (GPU)",
-            "detectedName": "AMD Radeon RX 7600",
-            "releaseYear": 2023,
-            "estimatedCzk": 4600,
-            "inferred": false
-          },
-          {
-            "key": "ram",
-            "label": "Operační paměť (RAM)",
-            "detectedName": "32GB DDR4",
-            "releaseYear": null,
-            "estimatedCzk": 1180,
-            "inferred": false
-          },
-          {
-            "key": "storage",
-            "label": "Úložiště (SSD / HDD)",
-            "detectedName": "Neuvedený disk (odhad 500GB SSD)",
-            "releaseYear": null,
-            "estimatedCzk": 450,
-            "inferred": true
-          },
-          {
-            "key": "motherboard",
-            "label": "Základní deska",
-            "detectedName": "Základní deska (běžná)",
-            "releaseYear": null,
-            "estimatedCzk": 700,
-            "inferred": true
-          },
-          {
-            "key": "psu",
-            "label": "Zdroj (PSU)",
-            "detectedName": "Zdroj (běžný 500W odhad)",
-            "releaseYear": null,
-            "estimatedCzk": 380,
-            "inferred": true
-          },
-          {
-            "key": "case",
-            "label": "PC skříň",
-            "detectedName": "PC skříň (standardní odhad)",
-            "releaseYear": null,
-            "estimatedCzk": 350,
-            "inferred": true
-          }
-        ],
-        "partsSumCzk": 7660,
-        "partsFeesCzk": 575,
-        "profitPartsCzk": -11715,
-        "netProfitCzk": -11089,
-        "quickSaleWholeCzk": 6350,
-        "quickSalePartsCzk": 6150,
-        "quickSalePriceCzk": 6350,
-        "quickSaleProfitWholeCzk": -12689,
-        "quickSaleProfitPartsCzk": -13225,
-        "quickSaleProfitCzk": -12689,
-        "marketComps": null,
-        "roiPct": -59,
-        "recommendation": "Nevýhodné",
-        "score": 14,
-        "summaryReason": "Nevýhodné při ceně 18 800 Kč: 100% prodej (-20 %) cca 6 350 Kč (marže na trhu -11 089 Kč).",
-        "analysisProvider": "catalog-offline"
-      }
-    },
-    {
-      "id": "bazos:228111850",
-      "externalId": "228111850",
-      "source": "bazos",
-      "watchlistId": "pc-flip-gaming",
-      "watchlistName": "Levné PC & Herní sestavy",
-      "mode": "pc_flip",
-      "title": "Herní počítač APOLLO (AMD|GEFORCE RTX 5050|WIFI+BT|ZÁRUKA)",
-      "description": "Dobrý den, nabízím k prodeji herní počítač s grafickou kartou GIGABYTE GeForce RTX 5050 WINDFORCE OC, který je vhodný na 2K (Full HD) hraní v solidním rozlišení detailů. \r\n\r\nZahrajete si oblíbené hry jako Counter-Strike 2, Fortnite, PUBG, Minecraft, ...",
-      "url": "https://pc.bazos.cz/inzerat/228111850/herni-pocitac-apollo-amdgeforce-rtx-5050wifibtzaruka.php",
-      "location": "Praha 8, 180 00",
-      "imageUrl": "https://www.bazos.cz/img/1t/850/228111850.jpg",
-      "postedDateText": "24.12.2026",
-      "priceText": "17 800 Kč",
-      "currency": "CZK",
-      "originalAmount": 17800,
-      "shippingCzk": 0,
-      "firstSeenAt": "2026-12-24T16:14:50.133Z",
-      "lastSeenAt": "2026-12-24T16:14:50.133Z",
-      "notifiedAt": null,
-      "evaluation": {
-        "filteredOut": false,
-        "filterReason": null,
-        "mode": "pc_flip",
-        "buyPriceCzk": 17800,
-        "ageYears": 1,
-        "releaseYear": 2025,
-        "cpuReleaseYear": null,
-        "gpuReleaseYear": 2025,
-        "ageLabel": "cca 1 rok (2025)",
-        "looksLikeCompletePc": false,
-        "explicitPartsCount": 1,
-        "wholePcEstimateCzk": 5500,
-        "wholeFeesCzk": 200,
-        "profitWholeCzk": -12500,
-        "partsBreakdown": [
-          {
-            "key": "cpu",
-            "label": "Procesor (CPU)",
-            "detectedName": "Neidentifikovaný procesor",
-            "releaseYear": 2025,
-            "estimatedCzk": 0,
-            "inferred": true
-          },
-          {
-            "key": "gpu",
-            "label": "Grafická karta (GPU)",
-            "detectedName": "NVIDIA RTX 5050",
-            "releaseYear": 2025,
-            "estimatedCzk": 5400,
-            "inferred": false
-          },
-          {
-            "key": "ram",
-            "label": "Operační paměť (RAM)",
-            "detectedName": "Neuvedeno",
-            "releaseYear": null,
-            "estimatedCzk": 0,
-            "inferred": true
-          },
-          {
-            "key": "storage",
-            "label": "Úložiště (SSD / HDD)",
-            "detectedName": "Neuvedeno",
-            "releaseYear": null,
-            "estimatedCzk": 0,
-            "inferred": true
-          },
-          {
-            "key": "motherboard",
-            "label": "Základní deska",
-            "detectedName": "Neuvedeno",
-            "releaseYear": null,
-            "estimatedCzk": 0,
-            "inferred": true
-          },
-          {
-            "key": "psu",
-            "label": "Zdroj (PSU)",
-            "detectedName": "Neuvedeno",
-            "releaseYear": null,
-            "estimatedCzk": 0,
-            "inferred": true
-          },
-          {
-            "key": "case",
-            "label": "PC skříň",
-            "detectedName": "Neuvedeno",
-            "releaseYear": null,
-            "estimatedCzk": 0,
-            "inferred": true
-          }
-        ],
-        "partsSumCzk": 5400,
-        "partsFeesCzk": 405,
-        "profitPartsCzk": -12805,
-        "netProfitCzk": -12500,
-        "quickSaleWholeCzk": 4400,
-        "quickSalePartsCzk": 4300,
-        "quickSalePriceCzk": 4400,
-        "quickSaleProfitWholeCzk": -13600,
-        "quickSaleProfitPartsCzk": -13905,
-        "quickSaleProfitCzk": -13600,
-        "marketComps": {
-          "compsCount": 5,
-          "rawCount": 5,
-          "medianCzk": 20000,
-          "p25Czk": 19900,
-          "minCzk": 17800,
-          "maxCzk": 24000,
-          "quickSalePriceCzk": 16000,
-          "discountPolicyPct": 20,
-          "sourceCounts": {
-            "bazos": 4,
-            "sbazar": 1
-          },
-          "samples": [
-            {
-              "title": "Herní počítač PROTON (AMD|GEFORCE RTX 5050|WIFI+BT|ZÁRUKA)",
-              "priceCzk": 17800,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/228111928/herni-pocitac-proton-amdgeforce-rtx-5050wifibtzaruka.php",
-              "year": null
-            },
-            {
-              "title": "Herní pc RTX 5050 (Záruka) Ryzen 5600",
-              "priceCzk": 19900,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/227995799/herni-pc-rtx-5050-zaruka-do-092028.php",
-              "year": null
-            },
-            {
-              "title": "Herní PC i5 14400F + NVIDIA RTX 5050",
-              "priceCzk": 19999,
-              "source": "bazos",
-              "url": "https://pc.bazos.cz/inzerat/227993297/herni-pc-i5nvidia-rtx-5050.php",
-              "year": null
-            },
-            {
-              "title": "Herní PC počítač R7 5800x/RTX5050 tich,pros-záruka",
-              "priceCzk": 24000,
-              "source": "sbazar",
-              "url": "https://www.sbazar.cz/68-pc-sestavy/detail/234625146",
-              "year": null
-            }
-          ],
-          "matchScopeLabel": "Podobné herní PC s NVIDIA RTX 5050"
-        },
-        "roiPct": -70,
-        "recommendation": "Nevýhodné",
-        "score": 14,
-        "summaryReason": "Nevýhodné při ceně 17 800 Kč: 100% prodej (-20 %) cca 4 400 Kč (marže na trhu -12 500 Kč).",
         "analysisProvider": "catalog-offline"
       }
     }
