@@ -1,7 +1,6 @@
 {
   "lastRunAt": "2026-12-24T15:44:08.326Z",
   "durationMs": 22864,
-  "isDemoSeed": false,
   "trigger": "workflow_dispatch",
   "repository": "petrkrtek81-byte/tracker-",
   "aiProvider": "catalog-offline",

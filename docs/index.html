@@ -47,13 +47,6 @@
   </header>
 
   <main class="main-wrap">
-    <div class="notice-banner hidden" id="demo-seed-banner">
-      <div>
-        <strong>Ukázková data:</strong> Zobrazují se ukázkové inzeráty pro vyzkoušení rozpisu PC dílů a KTM filtru. Po prvním běhu GitHub Actions (<em>Scan Deals</em>) se automaticky nahradí živými nabídkami.
-      </div>
-      <button type="button" class="btn btn-ghost btn-xs" id="dismiss-demo-btn">Skrýt</button>
-    </div>
-
     <!-- 1. NABÍDKY (FEED) -->
     <section id="tab-feed" class="tab-panel active">
       <div class="kpi-strip" id="feed-kpis"></div>
@@ -229,15 +222,6 @@
 
       <div class="analyzer-layout">
         <div class="surface-card">
-          <div class="analyzer-samples">
-            <span class="muted small">Ukázky jedním klikem:</span>
-            <button type="button" class="chip" data-sample="pc-parts">PC (na díly)</button>
-            <button type="button" class="chip" data-sample="pc-whole">PC (v celku)</button>
-            <button type="button" class="chip" data-sample="pc-bad">PC (nevýhodné)</button>
-            <button type="button" class="chip" data-sample="moto-ktm">KTM EXC 300</button>
-            <button type="button" class="chip" data-sample="moto-noise">Šum (Výfuk/Pitbike)</button>
-          </div>
-
           <div class="form-grid">
             <div class="field-row-3">
               <label class="field">
@@ -282,7 +266,7 @@
         <div class="surface-card" id="az-result-box">
           <div class="empty-state">
             <h3>Výsledek analýzy</h3>
-            <p class="muted">Vlož text inzerátu vlevo nebo klikni na některou z ukázek.</p>
+            <p class="muted">Vlož text inzerátu vlevo pro okamžitý výpočet.</p>
           </div>
         </div>
       </div>

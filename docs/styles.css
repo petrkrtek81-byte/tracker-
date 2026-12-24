@@ -470,7 +470,7 @@ code {
 .badge-facebook { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
 .badge-manual { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
 .badge-mode { background: var(--surface-3); color: var(--text-sec); }
-.badge-demo { background: var(--surface-3); color: var(--amber); border: 1px dashed rgba(245, 158, 11, 0.4); }
+.badge-paused { background: var(--surface-3); color: var(--amber); border: 1px dashed rgba(245, 158, 11, 0.4); }
 
 .score-pill {
   font-family: var(--font-mono);
@@ -804,14 +804,6 @@ code {
   grid-template-columns: 1fr 1fr;
   gap: 18px;
   align-items: start;
-}
-
-.analyzer-samples {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
-  margin-bottom: 14px;
 }
 
 /* Parts breakdown table */

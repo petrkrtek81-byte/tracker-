@@ -19,39 +19,6 @@ const SOURCE_LABELS = {
   manual: 'Ruční nález'
 };
 
-const SAMPLES = {
-  'pc-parts': {
-    mode: 'pc_flip',
-    price: 8900,
-    currency: 'CZK',
-    text: 'Herní počítač i7-8700K / GTX 1080 Ti 11GB / 32GB DDR4\nProdám herní PC: Intel Core i7-8700K, ASUS ROG Z370, GTX 1080 Ti 11GB, 32GB DDR4 3200MHz, 1TB NVMe SSD + 2TB HDD, zdroj Corsair 750W 80+ Gold, skříň Fractal Design Meshify C. Vše plně funkční.'
-  },
-  'pc-whole': {
-    mode: 'pc_flip',
-    price: 11200,
-    currency: 'CZK',
-    text: 'Herní PC Ryzen 5 5600 / RTX 3060 Ti / 16GB RAM / 1TB NVMe\nSestava stará cca 3 roky: AMD Ryzen 5 5600, NVIDIA RTX 3060 Ti 8GB, 16GB DDR4 3200MHz, SSD 1TB NVMe, MSI B550 Tomahawk, Seasonic 650W Gold, SilentiumPC Ventum.'
-  },
-  'pc-bad': {
-    mode: 'pc_flip',
-    price: 14500,
-    currency: 'CZK',
-    text: 'Herní PC Intel i5-9400F, GTX 1660 Super, 16GB DDR4, 512GB SSD\nSkvělý stav, hraný občas, přidám napájecí kabel.'
-  },
-  'moto-ktm': {
-    mode: 'moto_cross',
-    price: 114000,
-    currency: 'CZK',
-    text: 'KTM EXC 300 TPI 2020 TP SPZ\nProdám enduro KTM EXC 300 r.v. 2020 s TP a SPZ, najeto celkem 94 mth. Píst měněn před 18 mth. Výfuk FMF, přidám náhradní plasty a nové pneu.'
-  },
-  'moto-noise': {
-    mode: 'moto_cross',
-    price: 7500,
-    currency: 'CZK',
-    text: 'Výfuk Akrapovič + sada plastů KTM EXC 300 / Pitbike Kayo 140\nProdám samostatný laděný výfuk a sadu plastů na KTM.'
-  }
-};
-
 const state = {
   deals: [],
   localDeals: loadJsonStorage(LOCAL_DEALS_KEY, []),
@@ -179,21 +146,10 @@ function getDealGainMetric(deal) {
 
 function renderHeaderMeta() {
   const el = document.getElementById('header-scan-meta');
-  const demoBanner = document.getElementById('demo-seed-banner');
-  const isDemo = Boolean(state.status?.isDemoSeed);
-
   if (state.status?.lastRunAt) {
     el.textContent = `Poslední sken: ${formatRelativeTime(state.status.lastRunAt)} · ${state.deals.length} nabídek`;
-  } else if (isDemo) {
-    el.textContent = `Ukázkový režim · připraveno pro GitHub Actions`;
   } else {
     el.textContent = `${state.deals.length} nabídek`;
-  }
-
-  if (isDemo && !sessionStorage.getItem('hideDemoBanner')) {
-    demoBanner.classList.remove('hidden');
-  } else {
-    demoBanner.classList.add('hidden');
   }
 }
 
@@ -264,7 +220,6 @@ function renderDealCard(deal) {
   const scoreClass = score >= 75 ? 'score-high' : score >= 55 ? 'score-mid' : 'score-low';
   const sourceBadge = `<span class="badge badge-${escapeHtml(deal.source)}">${escapeHtml(SOURCE_LABELS[deal.source] || deal.source)}</span>`;
   const modeBadge = `<span class="badge badge-mode">${escapeHtml(MODE_LABELS[deal.mode] || deal.mode)}</span>`;
-  const demoBadge = deal.isDemo ? `<span class="badge badge-demo">Ukázka</span>` : '';
   const manualBadge = deal.isManual ? `<span class="badge badge-manual">Ruční</span>` : '';
 
   const buyPriceStr = e.buyPriceCzk !== null && e.buyPriceCzk !== undefined ? formatCzk(e.buyPriceCzk) : 'Cena v textu';
@@ -354,7 +309,7 @@ function renderDealCard(deal) {
   return `
     <article class="deal-card" data-deal-id="${escapeHtml(deal.id)}">
       <div class="deal-top">
-        <div class="badges-row">${sourceBadge}${modeBadge}${demoBadge}${manualBadge}</div>
+        <div class="badges-row">${sourceBadge}${modeBadge}${manualBadge}</div>
         <span class="score-pill ${scoreClass}">${score}/100</span>
       </div>
       <div>
@@ -539,7 +494,7 @@ function renderWatchlists() {
           <div>
             <div class="badges-row" style="margin-bottom:6px">
               <span class="badge badge-mode">${escapeHtml(MODE_LABELS[wl.mode] || wl.mode)}</span>
-              ${wl.enabled === false ? '<span class="badge badge-demo">Pozastaveno</span>' : '<span class="badge badge-manual">Aktivní</span>'}
+              ${wl.enabled === false ? '<span class="badge badge-paused">Pozastaveno</span>' : '<span class="badge badge-manual">Aktivní</span>'}
             </div>
             <h3 class="wl-title">${escapeHtml(wl.name)}</h3>
           </div>
@@ -952,12 +907,6 @@ function setupEventListeners() {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
 
-  // Dismiss demo banner
-  document.getElementById('dismiss-demo-btn').addEventListener('click', () => {
-    sessionStorage.setItem('hideDemoBanner', '1');
-    document.getElementById('demo-seed-banner').classList.add('hidden');
-  });
-
   // Refresh data
   document.getElementById('refresh-data-btn').addEventListener('click', fetchInitialData);
 
@@ -1144,19 +1093,6 @@ function setupEventListeners() {
     document.getElementById('az-price').value = '';
     document.getElementById('az-shipping').value = '';
     runQuickAnalyzer();
-  });
-
-  document.querySelectorAll('[data-sample]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const sample = SAMPLES[btn.dataset.sample];
-      if (!sample) return;
-      document.getElementById('az-mode').value = sample.mode;
-      document.getElementById('az-price').value = sample.price;
-      document.getElementById('az-currency').value = sample.currency;
-      document.getElementById('az-shipping').value = '';
-      document.getElementById('az-text').value = sample.text;
-      runQuickAnalyzer();
-    });
   });
 
   document.getElementById('az-save-local-btn').addEventListener('click', () => {

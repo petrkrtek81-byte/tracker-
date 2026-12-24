@@ -39,7 +39,7 @@ export async function runScanner(options = {}) {
   await syncWatchlistsToDocs(config, docsWatchlistsPath);
 
   const existingDealsPayload = await readJsonSafe(dealsPath, { deals: [] });
-  const existingRealDeals = (existingDealsPayload.deals || []).filter((d) => !d.isDemo);
+  const existingRealDeals = existingDealsPayload.deals || [];
   const existingById = new Map(existingRealDeals.map((d) => [d.id, d]));
   const seenIds = new Set(existingRealDeals.map((d) => d.id));
 
@@ -201,7 +201,6 @@ export async function runScanner(options = {}) {
 
   const dealsOutput = {
     generatedAt: nowIso,
-    isDemoSeed: false,
     count: finalDeals.length,
     deals: finalDeals
   };
@@ -209,7 +208,6 @@ export async function runScanner(options = {}) {
   const statusOutput = {
     lastRunAt: nowIso,
     durationMs,
-    isDemoSeed: false,
     trigger: process.env.GITHUB_EVENT_NAME || (dryRun ? 'dry_run' : 'local'),
     repository: process.env.GITHUB_REPOSITORY || null,
     aiProvider: llmAnalyzer.getProviderName(),

@@ -104,7 +104,7 @@ describe('Scanner end-to-end integration', () => {
         notifier: new Notifier({ fetch: mockFetch, ntfyTopic: 'test-topic' })
       });
 
-      assert.equal(run1.dealsOutput.isDemoSeed, false);
+      assert.ok(Array.isArray(run1.dealsOutput.deals));
       assert.ok(run1.dealsOutput.deals.length >= 3);
       // eBay nesmí dostat dotaz pro moto_cross!
       assert.equal(ebayQueriesSeen.length, 1);
