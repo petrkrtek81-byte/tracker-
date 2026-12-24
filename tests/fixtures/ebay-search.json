@@ -1,0 +1,31 @@
+{
+  "total": 2,
+  "itemSummaries": [
+    {
+      "itemId": "v1|395001111|0",
+      "title": "Gaming PC Intel i5-12400F, RTX 3070 8GB, 16GB DDR4, 1TB NVMe SSD",
+      "shortDescription": "B560/B660 Mainboard, Seasonic 650W Gold PSU, NZXT H510 Case",
+      "price": { "value": "410.00", "currency": "EUR" },
+      "shippingOptions": [
+        { "shippingCost": { "value": "25.00", "currency": "EUR" } }
+      ],
+      "itemWebUrl": "https://www.ebay.de/itm/395001111",
+      "itemLocation": { "city": "Berlin", "country": "DE" },
+      "condition": "Used",
+      "itemCreationDate": "2026-12-24T09:00:00.000Z",
+      "seller": { "username": "berlin_hw", "feedbackPercentage": "99.8" }
+    },
+    {
+      "itemId": "v1|395002222|0",
+      "title": "NVIDIA RTX 3080 10GB Founders Edition",
+      "shortDescription": "Top condition GPU, tested",
+      "price": { "value": "270.00", "currency": "GBP" },
+      "shippingOptions": [
+        { "shippingCost": { "value": "15.00", "currency": "GBP" } }
+      ],
+      "itemWebUrl": "https://www.ebay.co.uk/itm/395002222",
+      "itemLocation": { "city": "Manchester", "country": "GB" },
+      "condition": "Used"
+    }
+  ]
+}

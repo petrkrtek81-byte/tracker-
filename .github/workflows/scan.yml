@@ -1,0 +1,74 @@
+name: Scan Deals
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+    inputs:
+      watchlist_id:
+        description: 'Volitelně ID konkrétního hlídacího psa (prázdné = všechny)'
+        required: false
+        default: ''
+      force_notify:
+        description: 'Vynutit odeslání notifikací i pro dříve viděné top nabídky'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deal-radar-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    name: Skenovat inzeráty a aktualizovat PWA
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repozitáře
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Nastavit Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Spustit skener nabídek
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          APIFY_ACTOR_ID: ${{ secrets.APIFY_ACTOR_ID }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY_SERVER: ${{ secrets.NTFY_SERVER }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          WATCHLIST_ID: ${{ inputs.watchlist_id }}
+          FORCE_NOTIFY: ${{ inputs.force_notify && '1' || '' }}
+        run: node scanner/run.js
+
+      - name: Commit a push aktualizovaných dat do docs/data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/data/deals.json docs/data/status.json docs/data/watchlists.json
+          if git diff --cached --quiet; then
+            echo "Žádné změny k uložení."
+            exit 0
+          fi
+          git commit -m "chore(data): aktualizace nabídek [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push && exit 0
+            sleep 3
+          done
+          echo "Push selhal po 3 pokusech."
+          exit 1

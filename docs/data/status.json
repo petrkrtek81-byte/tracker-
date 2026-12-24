@@ -1,0 +1,115 @@
+{
+  "lastRunAt": null,
+  "durationMs": 0,
+  "isDemoSeed": true,
+  "trigger": "seed",
+  "repository": null,
+  "aiProvider": "catalog-offline",
+  "notificationChannels": [],
+  "exchangeRates": {
+    "rates": {
+      "CZK": 1,
+      "EUR": 25.2,
+      "USD": 23.5,
+      "GBP": 29.8,
+      "PLN": 5.9,
+      "CHF": 26.6
+    },
+    "source": "fallback",
+    "fetchedAt": "2026-12-24T15:23:58.463Z"
+  },
+  "stats": {
+    "activeWatchlists": 3,
+    "rawFetched": 0,
+    "filteredOut": 0,
+    "newDeals": 0,
+    "totalStored": 4,
+    "notified": 0,
+    "aiEvaluationsUsed": 0,
+    "bazosDetailFetches": 0
+  },
+  "sources": {
+    "bazos": {
+      "status": "ready",
+      "fetched": 0,
+      "warnings": []
+    },
+    "ebay": {
+      "status": "skipped_no_credentials",
+      "fetched": 0,
+      "warnings": []
+    },
+    "facebook": {
+      "status": "skipped_no_token",
+      "fetched": 0,
+      "warnings": []
+    }
+  },
+  "facebookSearchLinks": [
+    {
+      "watchlistId": "pc-flip-gaming",
+      "watchlistName": "Levné PC & Herní sestavy",
+      "mode": "pc_flip",
+      "query": "herní pc",
+      "city": "prague",
+      "url": "https://www.facebook.com/marketplace/prague/search/?query=hern%C3%AD+pc&minPrice=2500&maxPrice=25000&sortBy=creation_time_descend&exact=false"
+    },
+    {
+      "watchlistId": "pc-flip-gaming",
+      "watchlistName": "Levné PC & Herní sestavy",
+      "mode": "pc_flip",
+      "query": "pc rtx",
+      "city": "prague",
+      "url": "https://www.facebook.com/marketplace/prague/search/?query=pc+rtx&minPrice=2500&maxPrice=25000&sortBy=creation_time_descend&exact=false"
+    },
+    {
+      "watchlistId": "pc-flip-gaming",
+      "watchlistName": "Levné PC & Herní sestavy",
+      "mode": "pc_flip",
+      "query": "počítač ryzen",
+      "city": "prague",
+      "url": "https://www.facebook.com/marketplace/prague/search/?query=po%C4%8D%C3%ADta%C4%8D+ryzen&minPrice=2500&maxPrice=25000&sortBy=creation_time_descend&exact=false"
+    },
+    {
+      "watchlistId": "moto-cross-ktm",
+      "watchlistName": "Cross Motorky (KTM / Enduro)",
+      "mode": "moto_cross",
+      "query": "ktm sx",
+      "city": "prague",
+      "url": "https://www.facebook.com/marketplace/prague/search/?query=ktm+sx&minPrice=25000&maxPrice=165000&sortBy=creation_time_descend&exact=false"
+    },
+    {
+      "watchlistId": "moto-cross-ktm",
+      "watchlistName": "Cross Motorky (KTM / Enduro)",
+      "mode": "moto_cross",
+      "query": "ktm exc",
+      "city": "prague",
+      "url": "https://www.facebook.com/marketplace/prague/search/?query=ktm+exc&minPrice=25000&maxPrice=165000&sortBy=creation_time_descend&exact=false"
+    },
+    {
+      "watchlistId": "moto-cross-ktm",
+      "watchlistName": "Cross Motorky (KTM / Enduro)",
+      "mode": "moto_cross",
+      "query": "husqvarna te",
+      "city": "prague",
+      "url": "https://www.facebook.com/marketplace/prague/search/?query=husqvarna+te&minPrice=25000&maxPrice=165000&sortBy=creation_time_descend&exact=false"
+    },
+    {
+      "watchlistId": "general-deals",
+      "watchlistName": "Obecné hledání (GPU / Monitory / Elektronika)",
+      "mode": "general",
+      "query": "rtx 3080",
+      "city": "prague",
+      "url": "https://www.facebook.com/marketplace/prague/search/?query=rtx+3080&minPrice=1500&maxPrice=18000&sortBy=creation_time_descend&exact=false"
+    },
+    {
+      "watchlistId": "general-deals",
+      "watchlistName": "Obecné hledání (GPU / Monitory / Elektronika)",
+      "mode": "general",
+      "query": "oled monitor",
+      "city": "prague",
+      "url": "https://www.facebook.com/marketplace/prague/search/?query=oled+monitor&minPrice=1500&maxPrice=18000&sortBy=creation_time_descend&exact=false"
+    }
+  ],
+  "warnings": []
+}

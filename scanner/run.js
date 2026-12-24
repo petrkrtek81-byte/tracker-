@@ -1,0 +1,250 @@
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { CONFIG_PATH, DOCS_WATCHLISTS_PATH, ROOT_DIR, loadConfig, syncWatchlistsToDocs } from './config.js';
+import { fetchExchangeRates } from './exchangeRates.js';
+import { BazosAdapter } from './adapters/bazos.js';
+import { EbayAdapter } from './adapters/ebay.js';
+import { FacebookMarketplaceAdapter } from './adapters/facebook.js';
+import { LlmAnalyzer } from './ai/llmAnalyzer.js';
+import { Notifier } from './notify/notifier.js';
+import { evaluateListing } from '../docs/shared/valuation.js';
+import { generateFacebookSearchLinks } from '../docs/shared/fbLinks.js';
+
+export const DEALS_PATH = resolve(ROOT_DIR, 'docs/data/deals.json');
+export const STATUS_PATH = resolve(ROOT_DIR, 'docs/data/status.json');
+
+async function readJsonSafe(filePath, fallback) {
+  try {
+    const raw = await readFile(filePath, 'utf8');
+    return JSON.parse(raw);
+  } catch {
+    return fallback;
+  }
+}
+
+export async function runScanner(options = {}) {
+  const startedAt = Date.now();
+  const nowIso = new Date(startedAt).toISOString();
+
+  const configPath = options.configPath || CONFIG_PATH;
+  const docsWatchlistsPath = options.docsWatchlistsPath || DOCS_WATCHLISTS_PATH;
+  const dealsPath = options.dealsPath || DEALS_PATH;
+  const statusPath = options.statusPath || STATUS_PATH;
+  const dryRun = options.dryRun ?? process.env.DRY_RUN === '1';
+  const forceNotify = options.forceNotify ?? process.env.FORCE_NOTIFY === '1';
+  const onlyWatchlistId = options.watchlistId ?? (process.env.WATCHLIST_ID || null);
+
+  const config = await loadConfig(configPath);
+  await syncWatchlistsToDocs(config, docsWatchlistsPath);
+
+  const existingDealsPayload = await readJsonSafe(dealsPath, { deals: [] });
+  const existingRealDeals = (existingDealsPayload.deals || []).filter((d) => !d.isDemo);
+  const existingById = new Map(existingRealDeals.map((d) => [d.id, d]));
+  const seenIds = new Set(existingRealDeals.map((d) => d.id));
+
+  const fetchImpl = options.fetch || globalThis.fetch;
+  const fx = options.ratesResult || await fetchExchangeRates(fetchImpl);
+
+  const bazosAdapter = options.bazosAdapter || new BazosAdapter({
+    fetch: fetchImpl,
+    delayMs: config.settings.bazosDelayMs,
+    maxDetailFetchesPerRun: config.settings.bazosMaxDetailFetchesPerRun
+  });
+  const ebayAdapter = options.ebayAdapter || new EbayAdapter({ fetch: fetchImpl });
+  const fbAdapter = options.fbAdapter || new FacebookMarketplaceAdapter({
+    fetch: fetchImpl,
+    city: config.settings.defaultCityFb
+  });
+  const llmAnalyzer = options.llmAnalyzer || new LlmAnalyzer({ fetch: fetchImpl });
+  const notifier = options.notifier || new Notifier({ fetch: fetchImpl });
+
+  const adaptersBySource = {
+    bazos: bazosAdapter,
+    ebay: ebayAdapter,
+    facebook: fbAdapter
+  };
+
+  const sourceStats = {
+    bazos: { status: 'idle', fetched: 0, warnings: [] },
+    ebay: { status: ebayAdapter.hasCredentials() ? 'idle' : 'skipped_no_credentials', fetched: 0, warnings: [] },
+    facebook: { status: fbAdapter.hasCredentials() ? 'idle' : 'skipped_no_token', fetched: 0, warnings: [] }
+  };
+
+  let rawFetchedCount = 0;
+  let filteredOutCount = 0;
+  let newDealsCount = 0;
+  let notifiedCount = 0;
+  let aiEvaluationsUsed = 0;
+  const runWarnings = [];
+  const processedDealsMap = new Map();
+
+  const activeWatchlists = config.watchlists.filter((wl) => {
+    if (!wl.enabled) return false;
+    if (onlyWatchlistId && wl.id !== onlyWatchlistId) return false;
+    return true;
+  });
+
+  for (const wl of activeWatchlists) {
+    for (const sourceName of wl.sources) {
+      const adapter = adaptersBySource[sourceName];
+      if (!adapter) continue;
+
+      const res = await adapter.searchWatchlist(wl, {
+        seenIds,
+        rates: fx.rates,
+        city: config.settings.defaultCityFb
+      });
+
+      sourceStats[sourceName].status = res.status;
+      sourceStats[sourceName].fetched += res.items.length;
+      if (res.warnings?.length) {
+        sourceStats[sourceName].warnings.push(...res.warnings);
+        runWarnings.push(...res.warnings);
+      }
+
+      for (const rawItem of res.items) {
+        rawFetchedCount++;
+        const prevDeal = existingById.get(rawItem.id);
+
+        // Vyhodnoť deterministicky + přísné filtry
+        let evaluation = evaluateListing(rawItem, wl, {
+          rates: fx.rates,
+          pcFlipConfig: config.settings.pcFlipConfig,
+          currentYear: options.currentYear
+        });
+
+        if (evaluation.filteredOut) {
+          filteredOutCount++;
+          continue;
+        }
+
+        const isNew = !prevDeal;
+        const maxAi = config.settings.maxAiEvaluationsPerRun ?? 8;
+        if (isNew && llmAnalyzer.getProviderName() !== 'catalog-offline' && evaluation.score >= 55 && aiEvaluationsUsed < maxAi) {
+          aiEvaluationsUsed++;
+          evaluation = await llmAnalyzer.analyze(rawItem, wl.mode, evaluation);
+          if (evaluation.filteredOut) {
+            filteredOutCount++;
+            continue;
+          }
+        } else {
+          evaluation.analysisProvider = evaluation.analysisProvider || 'catalog-offline';
+        }
+
+        const dealRecord = {
+          id: rawItem.id,
+          externalId: rawItem.externalId,
+          source: rawItem.source,
+          watchlistId: wl.id,
+          watchlistName: wl.name,
+          mode: wl.mode,
+          title: rawItem.title,
+          description: rawItem.description || '',
+          url: rawItem.url,
+          location: rawItem.location || 'ČR',
+          imageUrl: rawItem.imageUrl || null,
+          postedDateText: rawItem.postedDateText || '',
+          priceText: rawItem.priceText || '',
+          currency: rawItem.currency || 'CZK',
+          originalAmount: rawItem.originalAmount ?? null,
+          shippingCzk: rawItem.shippingCzk ?? 0,
+          firstSeenAt: prevDeal?.firstSeenAt || nowIso,
+          lastSeenAt: nowIso,
+          notifiedAt: prevDeal?.notifiedAt || null,
+          evaluation
+        };
+
+        const minScore = wl.notifyMinScore ?? config.settings.defaultNotifyMinScore ?? 72;
+        if ((isNew || forceNotify) && !dealRecord.notifiedAt && evaluation.score >= minScore) {
+          if (!dryRun) {
+            const notifyRes = await notifier.notifyDeal(dealRecord);
+            if (notifyRes.sent.length > 0) {
+              dealRecord.notifiedAt = nowIso;
+              notifiedCount++;
+            }
+            if (notifyRes.errors.length > 0) {
+              runWarnings.push(...notifyRes.errors);
+            }
+          }
+        }
+
+        if (isNew) newDealsCount++;
+
+        // Při shodném ID napříč watchlists ponech variantu s vyšším skóre
+        const existingInRun = processedDealsMap.get(dealRecord.id);
+        if (!existingInRun || (dealRecord.evaluation?.score ?? 0) > (existingInRun.evaluation?.score ?? 0)) {
+          processedDealsMap.set(dealRecord.id, dealRecord);
+        }
+      }
+    }
+  }
+
+  // Sloučit nové/aktualizované nabídky s předchozími reálnými nabídkami
+  for (const prev of existingRealDeals) {
+    if (!processedDealsMap.has(prev.id)) {
+      processedDealsMap.set(prev.id, prev);
+    }
+  }
+
+  const maxRetained = config.settings.maxDealsRetained || 120;
+  const finalDeals = [...processedDealsMap.values()]
+    .sort((a, b) => {
+      const scoreDiff = (b.evaluation?.score ?? 0) - (a.evaluation?.score ?? 0);
+      if (scoreDiff !== 0) return scoreDiff;
+      return String(b.lastSeenAt || '').localeCompare(String(a.lastSeenAt || ''));
+    })
+    .slice(0, maxRetained);
+
+  const durationMs = Date.now() - startedAt;
+  const fbSearchLinks = generateFacebookSearchLinks(config.watchlists, config.settings.defaultCityFb);
+
+  const dealsOutput = {
+    generatedAt: nowIso,
+    isDemoSeed: false,
+    count: finalDeals.length,
+    deals: finalDeals
+  };
+
+  const statusOutput = {
+    lastRunAt: nowIso,
+    durationMs,
+    isDemoSeed: false,
+    trigger: process.env.GITHUB_EVENT_NAME || (dryRun ? 'dry_run' : 'local'),
+    repository: process.env.GITHUB_REPOSITORY || null,
+    aiProvider: llmAnalyzer.getProviderName(),
+    notificationChannels: notifier.getConfiguredChannels(),
+    exchangeRates: fx,
+    stats: {
+      activeWatchlists: activeWatchlists.length,
+      rawFetched: rawFetchedCount,
+      filteredOut: filteredOutCount,
+      newDeals: newDealsCount,
+      totalStored: finalDeals.length,
+      notified: notifiedCount,
+      aiEvaluationsUsed,
+      bazosDetailFetches: bazosAdapter.detailFetchesUsed ?? 0
+    },
+    sources: sourceStats,
+    facebookSearchLinks: fbSearchLinks,
+    warnings: runWarnings
+  };
+
+  await mkdir(dirname(dealsPath), { recursive: true });
+  await mkdir(dirname(statusPath), { recursive: true });
+  await writeFile(dealsPath, `${JSON.stringify(dealsOutput, null, 2)}\n`, 'utf8');
+  await writeFile(statusPath, `${JSON.stringify(statusOutput, null, 2)}\n`, 'utf8');
+
+  return { dealsOutput, statusOutput };
+}
+
+const isCli = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isCli) {
+  const { statusOutput } = await runScanner();
+  console.log(
+    `[DealRadar] Dokončeno za ${statusOutput.durationMs} ms | Nalezeno nových: ${statusOutput.stats.newDeals} | Vyřazeno filtrem: ${statusOutput.stats.filteredOut} | Uloženo: ${statusOutput.stats.totalStored} | Notifikací: ${statusOutput.stats.notified}`
+  );
+  if (statusOutput.warnings.length) {
+    console.warn('[DealRadar] Varování:', statusOutput.warnings.join(' | '));
+  }
+}

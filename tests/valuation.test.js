@@ -1,0 +1,171 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  evaluateListing,
+  evaluateMotoCross,
+  evaluatePcFlip,
+  extractMotoSpecs,
+  extractPcComponents
+} from '../docs/shared/valuation.js';
+import { filterMotoCrossListing } from '../docs/shared/filters.js';
+import { parsePriceFromText, convertToCzk, DEFAULT_RATES } from '../docs/shared/currency.js';
+
+describe('Currency parsing & CZK conversion', () => {
+  it('parsuje CZK, EUR, USD a GBP a správně přepočítává na Kč', () => {
+    const cz = parsePriceFromText('12 500 Kč');
+    assert.equal(cz.amountCzk, 12500);
+    assert.equal(cz.currency, 'CZK');
+
+    const eur = parsePriceFromText('€ 400,50', 'EUR', { ...DEFAULT_RATES, EUR: 25.0 });
+    assert.equal(eur.currency, 'EUR');
+    assert.equal(eur.amountCzk, 10013);
+
+    const gbp = convertToCzk(200, 'GBP', { ...DEFAULT_RATES, GBP: 30.0 });
+    assert.equal(gbp, 6000);
+
+    const usd = convertToCzk(100, 'USD', { ...DEFAULT_RATES, USD: 23.5 });
+    assert.equal(usd, 2350);
+
+    const vTextu = parsePriceFromText('V textu');
+    assert.equal(vTextu.isUnknown, true);
+    assert.equal(vTextu.amountCzk, null);
+  });
+});
+
+describe('PC Flip valuation (extractPcComponents & evaluatePcFlip)', () => {
+  it('vytáhne všech 7 komponent bez záměny VRAM za RAM a určí stáří PC', () => {
+    const text = `
+      Herní PC Ryzen 5 5600 / RTX 3060 Ti 8GB / 16GB RAM / 1TB NVMe
+      CPU: AMD Ryzen 5 5600
+      GPU: NVIDIA RTX 3060 Ti 8GB
+      RAM: 16GB DDR4 3200MHz
+      SSD: 1TB NVMe M.2 + 2TB HDD
+      Základní deska: MSI B550 Tomahawk
+      Zdroj: Seasonic 650W 80+ Gold
+      Skříň: SilentiumPC Ventum VT4V
+    `;
+    const comp = extractPcComponents(text, { currentYear: 2026 });
+    assert.equal(comp.cpu?.detectedName, 'AMD Ryzen 5 5600');
+    assert.equal(comp.gpu?.detectedName, 'NVIDIA RTX 3060 Ti');
+    assert.equal(comp.ram?.gb, 16);
+    assert.equal(comp.ram?.ddrGen, 'DDR4');
+    assert.match(comp.storage?.detectedName || '', /1TB NVMe SSD/);
+    assert.match(comp.storage?.detectedName || '', /2TB HDD/);
+    assert.equal(comp.motherboard?.chipset, 'B550');
+    assert.equal(comp.psu?.watts, 650);
+    assert.ok(comp.case);
+    assert.equal(comp.releaseYear, 2022);
+    assert.equal(comp.ageYears, 4);
+    assert.match(comp.ageLabel, /4 roky/);
+
+    const comp2 = extractPcComponents('Gaming PC i7-8700K, 1TB SSD\nASUS Z370, GTX 1080 Ti, 32GB DDR4, 1TB NVMe SSD + 2TB HDD, Corsair 750W Gold, Fractal Design Meshify C. Vše plně funkční.', { currentYear: 2026 });
+    assert.equal(comp2.motherboard?.detectedName, 'ASUS Z370');
+    assert.equal(comp2.psu?.detectedName, 'Corsair 750W 80+ Gold');
+    assert.equal(comp2.case?.detectedName, 'Fractal Design Meshify C');
+    assert.equal(comp2.storage?.detectedName, '1TB NVMe SSD + 2TB HDD');
+  });
+
+  it('doporučí "Prodat v celku" pro levně koupenou moderní vyváženou sestavu', () => {
+    const res = evaluatePcFlip({
+      title: 'Herní PC Ryzen 5 5600 / RTX 3060 Ti',
+      description: 'AMD Ryzen 5 5600, NVIDIA RTX 3060 Ti, 16GB DDR4, 1TB NVMe SSD, MSI B550, Seasonic 650W Gold, SilentiumPC',
+      priceCzk: 9500
+    }, { currentYear: 2026 });
+
+    assert.equal(res.partsBreakdown.length, 7);
+    assert.equal(res.recommendation, 'Prodat v celku');
+    assert.ok(res.wholePcEstimateCzk > res.partsSumCzk);
+    assert.ok(res.netProfitCzk > 3000);
+    assert.ok(res.score >= 75);
+  });
+
+  it('doporučí "Rozprodat na díly" u starší nevyvážené sestavy s hodnotnou GPU', () => {
+    const res = evaluatePcFlip({
+      title: 'Starší PC i7-7700K / GTX 1080 Ti / 32GB DDR4',
+      description: 'Intel Core i7-7700K, ASUS Z270, GTX 1080 Ti 11GB, 32GB DDR4, 1TB NVMe SSD, Corsair 750W Gold, Fractal Design',
+      priceCzk: 6200
+    }, { currentYear: 2026 });
+
+    assert.equal(res.recommendation, 'Rozprodat na díly');
+    assert.ok(res.partsSumCzk > res.wholePcEstimateCzk);
+    assert.ok(res.profitPartsCzk > res.profitWholeCzk);
+    assert.ok(res.netProfitCzk > 2000);
+  });
+
+  it('doporučí "Nevýhodné" u předražené sestavy', () => {
+    const res = evaluatePcFlip({
+      title: 'Herní PC i5-9400F GTX 1660 Super',
+      description: 'Intel i5-9400F, GTX 1660 Super, 16GB DDR4, 512GB SSD',
+      priceCzk: 15900
+    }, { currentYear: 2026 });
+
+    assert.equal(res.recommendation, 'Nevýhodné');
+    assert.ok(res.netProfitCzk < 0);
+  });
+});
+
+describe('Moto Cross filter & valuation', () => {
+  it('zachová reálnou motorku KTM EXC 300 i když popis zmiňuje výfuk FMF a náhradní plasty', () => {
+    const listing = {
+      title: 'KTM EXC 300 TPI 2020 TP SPZ',
+      description: 'Prodám enduro KTM EXC 300 r.v. 2020, najeto 92 mth. Píst měněn před 18 mth. Výfuk FMF, přidám náhradní plasty a nové pneu.',
+      priceCzk: 114000
+    };
+    const res = evaluateMotoCross(listing);
+    assert.equal(res.filteredOut, false);
+    assert.equal(res.brand, 'KTM');
+    assert.equal(res.modelLine, 'EXC');
+    assert.equal(res.displacementCc, 300);
+    assert.equal(res.year, 2020);
+    assert.equal(res.mth, 92);
+    assert.equal(res.rebuiltMthAgo, 18);
+    assert.ok(res.marketAvgCzk > 125000);
+    assert.ok(res.savingsCzk > 10000);
+    assert.ok(res.score >= 70);
+  });
+
+  it('přísně vyřadí díly, výfuky, plasty, helmy, boty, pitbiky, čínské dětské, skútry a silniční motorky', () => {
+    const noiseAds = [
+      { title: 'Výfuk Akrapovič KTM EXC 300', description: 'Koncovka výfuku.', priceCzk: 9500 },
+      { title: 'Sada plastů KTM SX-F 250', description: 'Nové plasty a polepy.', priceCzk: 2200 },
+      { title: 'Náhradní díly KTM SX 125 rozprodám', description: 'Rozprodám na díly.', priceCzk: null },
+      { title: 'Helma Fox + boty Alpinestars Tech 7', description: 'Výbava na motokros KTM.', priceCzk: 6500 },
+      { title: 'Pitbike Kayo 140 cross', description: 'Čínská motorka.', priceCzk: 18500 },
+      { title: 'Čínská dětská crosska 49cc', description: 'Minicross pro děti.', priceCzk: 6900 },
+      { title: 'Skútr Honda PCX 125', description: 'Skútr do města.', priceCzk: 52000 },
+      { title: 'KTM Duke 390 2021', description: 'Silniční naked motorka.', priceCzk: 95000 },
+      { title: 'Koupím KTM EXC 300', description: 'Sháním enduro KTM.', priceCzk: 120000 }
+    ];
+
+    for (const ad of noiseAds) {
+      const check = filterMotoCrossListing(ad);
+      assert.equal(check.accepted, false, `Inzerát "${ad.title}" měl být vyřazen, ale prošel!`);
+    }
+  });
+
+  it('extrahuje kubaturu, ročník a mth pro Yamaha YZ 250F a Honda CRF 450R', () => {
+    const specs = extractMotoSpecs('Honda CRF 450R ročník 2021, najeto 65 mth, top stav');
+    assert.equal(specs.brand, 'Honda');
+    assert.equal(specs.displacementCc, 450);
+    assert.equal(specs.year, 2021);
+    assert.equal(specs.mth, 65);
+  });
+});
+
+describe('General mode evaluation', () => {
+  it('vyhodnotí shodu dotazu a cenový rozdíl vůči cílové ceně', () => {
+    const res = evaluateListing(
+      { title: 'MSI GeForce RTX 3080 10GB', description: 'Plně funkční karta.', priceCzk: 8200 },
+      { mode: 'general', queries: ['rtx 3080'], maxPriceCzk: 18000, targetPriceCzk: 10500, excludeKeywords: ['krabice'] }
+    );
+    assert.equal(res.filteredOut, false);
+    assert.equal(res.recommendation, 'Výhodná cena');
+    assert.ok(res.score >= 80);
+
+    const rejected = evaluateListing(
+      { title: 'Prázdná krabice RTX 3080', description: 'Jen krabice.', priceCzk: 500 },
+      { mode: 'general', queries: ['rtx 3080'], excludeKeywords: ['krabice'] }
+    );
+    assert.equal(rejected.filteredOut, true);
+  });
+});

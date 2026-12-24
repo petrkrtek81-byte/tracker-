@@ -1,0 +1,1219 @@
+import { DEFAULT_RATES, formatCzk, parsePriceFromText } from './shared/currency.js';
+import { evaluateListing } from './shared/valuation.js';
+import { FB_CITIES, generateFacebookSearchLinks } from './shared/fbLinks.js';
+
+const LOCAL_DEALS_KEY = 'dealradar_local_deals_v1';
+const WATCHLISTS_OVERRIDE_KEY = 'dealradar_watchlists_override_v1';
+const GH_SETTINGS_KEY = 'dealradar_gh_settings_v1';
+
+const MODE_LABELS = {
+  pc_flip: 'Levné PC',
+  moto_cross: 'Cross KTM',
+  general: 'Obecné'
+};
+
+const SOURCE_LABELS = {
+  bazos: 'Bazoš',
+  ebay: 'eBay',
+  facebook: 'Facebook',
+  manual: 'Ruční nález'
+};
+
+const SAMPLES = {
+  'pc-parts': {
+    mode: 'pc_flip',
+    price: 8900,
+    currency: 'CZK',
+    text: 'Herní počítač i7-8700K / GTX 1080 Ti 11GB / 32GB DDR4\nProdám herní PC: Intel Core i7-8700K, ASUS ROG Z370, GTX 1080 Ti 11GB, 32GB DDR4 3200MHz, 1TB NVMe SSD + 2TB HDD, zdroj Corsair 750W 80+ Gold, skříň Fractal Design Meshify C. Vše plně funkční.'
+  },
+  'pc-whole': {
+    mode: 'pc_flip',
+    price: 11200,
+    currency: 'CZK',
+    text: 'Herní PC Ryzen 5 5600 / RTX 3060 Ti / 16GB RAM / 1TB NVMe\nSestava stará cca 3 roky: AMD Ryzen 5 5600, NVIDIA RTX 3060 Ti 8GB, 16GB DDR4 3200MHz, SSD 1TB NVMe, MSI B550 Tomahawk, Seasonic 650W Gold, SilentiumPC Ventum.'
+  },
+  'pc-bad': {
+    mode: 'pc_flip',
+    price: 14500,
+    currency: 'CZK',
+    text: 'Herní PC Intel i5-9400F, GTX 1660 Super, 16GB DDR4, 512GB SSD\nSkvělý stav, hraný občas, přidám napájecí kabel.'
+  },
+  'moto-ktm': {
+    mode: 'moto_cross',
+    price: 114000,
+    currency: 'CZK',
+    text: 'KTM EXC 300 TPI 2020 TP SPZ\nProdám enduro KTM EXC 300 r.v. 2020 s TP a SPZ, najeto celkem 94 mth. Píst měněn před 18 mth. Výfuk FMF, přidám náhradní plasty a nové pneu.'
+  },
+  'moto-noise': {
+    mode: 'moto_cross',
+    price: 7500,
+    currency: 'CZK',
+    text: 'Výfuk Akrapovič + sada plastů KTM EXC 300 / Pitbike Kayo 140\nProdám samostatný laděný výfuk a sadu plastů na KTM.'
+  }
+};
+
+const state = {
+  deals: [],
+  localDeals: loadJsonStorage(LOCAL_DEALS_KEY, []),
+  status: null,
+  watchlistsConfig: null,
+  activeTab: 'feed',
+  modeFilter: 'all',
+  sourceFilter: 'all',
+  searchQuery: '',
+  sortBy: 'score',
+  onlyGood: false,
+  fbCity: 'prague',
+  deferredInstallPrompt: null,
+  lastAnalyzerResult: null
+};
+
+function loadJsonStorage(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function saveJsonStorage(key, val) {
+  try {
+    localStorage.setItem(key, JSON.stringify(val));
+  } catch {
+    // Ignorovat v případě plného úložiště
+  }
+}
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function safeExternalUrl(url) {
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : '#';
+  } catch {
+    return '#';
+  }
+}
+
+function formatRelativeTime(iso) {
+  if (!iso) return 'zatím neproběhl';
+  const ts = new Date(iso).getTime();
+  if (!Number.isFinite(ts)) return iso;
+  const diffMin = Math.round((Date.now() - ts) / 60000);
+  if (diffMin < 1) return 'právě teď';
+  if (diffMin < 60) return `před ${diffMin} min`;
+  const diffHrs = Math.round(diffMin / 60);
+  if (diffHrs < 24) return `před ${diffHrs} h`;
+  return new Date(ts).toLocaleString('cs-CZ');
+}
+
+function inferRepoFromLocation() {
+  const host = window.location.hostname;
+  const pathParts = window.location.pathname.split('/').filter(Boolean);
+  if (host.endsWith('.github.io')) {
+    const owner = host.replace('.github.io', '');
+    const repo = pathParts[0] || `${owner}.github.io`;
+    return `${owner}/${repo}`;
+  }
+  return '';
+}
+
+function getRates() {
+  return state.status?.exchangeRates?.rates || DEFAULT_RATES;
+}
+
+async function fetchInitialData() {
+  const opts = { cache: 'no-cache' };
+  const [dealsRes, statusRes, wlRes] = await Promise.allSettled([
+    fetch('./data/deals.json', opts).then((r) => (r.ok ? r.json() : null)),
+    fetch('./data/status.json', opts).then((r) => (r.ok ? r.json() : null)),
+    fetch('./data/watchlists.json', opts).then((r) => (r.ok ? r.json() : null))
+  ]);
+
+  if (dealsRes.status === 'fulfilled' && dealsRes.value) {
+    state.deals = dealsRes.value.deals || [];
+  }
+  if (statusRes.status === 'fulfilled' && statusRes.value) {
+    state.status = statusRes.value;
+    state.fbCity = statusRes.value.exchangeRates ? (state.watchlistsConfig?.settings?.defaultCityFb || state.fbCity) : state.fbCity;
+  }
+
+  const localOverride = loadJsonStorage(WATCHLISTS_OVERRIDE_KEY, null);
+  if (localOverride) {
+    state.watchlistsConfig = localOverride;
+  } else if (wlRes.status === 'fulfilled' && wlRes.value) {
+    state.watchlistsConfig = wlRes.value;
+  }
+
+  if (state.watchlistsConfig?.settings?.defaultCityFb) {
+    state.fbCity = state.watchlistsConfig.settings.defaultCityFb;
+  }
+
+  renderAll();
+}
+
+function getCombinedDeals() {
+  const merged = [...state.localDeals, ...state.deals];
+  const seen = new Set();
+  return merged.filter((d) => {
+    if (seen.has(d.id)) return false;
+    seen.add(d.id);
+    return true;
+  });
+}
+
+function getDealGainMetric(deal) {
+  const e = deal.evaluation || {};
+  if (deal.mode === 'pc_flip') return Number.isFinite(e.netProfitCzk) ? e.netProfitCzk : -999999;
+  if (Number.isFinite(e.savingsCzk)) return e.savingsCzk;
+  return -999999;
+}
+
+function renderHeaderMeta() {
+  const el = document.getElementById('header-scan-meta');
+  const demoBanner = document.getElementById('demo-seed-banner');
+  const isDemo = Boolean(state.status?.isDemoSeed);
+
+  if (state.status?.lastRunAt) {
+    el.textContent = `Poslední sken: ${formatRelativeTime(state.status.lastRunAt)} · ${state.deals.length} nabídek`;
+  } else if (isDemo) {
+    el.textContent = `Ukázkový režim · připraveno pro GitHub Actions`;
+  } else {
+    el.textContent = `${state.deals.length} nabídek`;
+  }
+
+  if (isDemo && !sessionStorage.getItem('hideDemoBanner')) {
+    demoBanner.classList.remove('hidden');
+  } else {
+    demoBanner.classList.add('hidden');
+  }
+}
+
+function renderFeed() {
+  const allDeals = getCombinedDeals();
+  const goodDeals = allDeals.filter((d) => (d.evaluation?.score ?? 0) >= 70);
+  const topPcProfit = allDeals
+    .filter((d) => d.mode === 'pc_flip' && Number.isFinite(d.evaluation?.netProfitCzk))
+    .reduce((max, d) => Math.max(max, d.evaluation.netProfitCzk), 0);
+
+  const activeSourcesCount = Object.values(state.status?.sources || {}).filter((s) => s.status === 'ok' || s.status === 'ready').length || 1;
+  const sourcesWord = activeSourcesCount === 1 ? 'zdroj' : activeSourcesCount <= 4 ? 'zdroje' : 'zdrojů';
+
+  document.getElementById('feed-kpis').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">Výhodné nabídky (≥70 b.)</div>
+      <div class="kpi-val">${goodDeals.length} <span class="muted small">/ ${allDeals.length}</span></div>
+      <div class="kpi-sub">Po přísném odfiltrování šumu</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Nejvyšší PC flip zisk</div>
+      <div class="kpi-val" style="color:var(--emerald)">${topPcProfit > 0 ? `+${formatCzk(topPcProfit)}` : '—'}</div>
+      <div class="kpi-sub">Po odečtení ceny a poplatků</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Aktivní zdroje &amp; AI</div>
+      <div class="kpi-val">${activeSourcesCount} ${sourcesWord} · ${escapeHtml(state.status?.aiProvider || 'offline')}</div>
+      <div class="kpi-sub">Kurz EUR: ${getRates().EUR} Kč · USD: ${getRates().USD} Kč</div>
+    </div>
+  `;
+
+  const q = state.searchQuery.trim().toLowerCase();
+  const filtered = allDeals.filter((deal) => {
+    if (state.modeFilter !== 'all' && deal.mode !== state.modeFilter) return false;
+    if (state.sourceFilter !== 'all' && deal.source !== state.sourceFilter) return false;
+    if (state.onlyGood && (deal.evaluation?.score ?? 0) < 70) return false;
+    if (q) {
+      const hay = `${deal.title} ${deal.description} ${deal.location} ${deal.evaluation?.model || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  filtered.sort((a, b) => {
+    if (state.sortBy === 'profit') return getDealGainMetric(b) - getDealGainMetric(a);
+    if (state.sortBy === 'price_asc') return (a.evaluation?.buyPriceCzk ?? 9e9) - (b.evaluation?.buyPriceCzk ?? 9e9);
+    if (state.sortBy === 'newest') return String(b.lastSeenAt || '').localeCompare(String(a.lastSeenAt || ''));
+    return (b.evaluation?.score ?? 0) - (a.evaluation?.score ?? 0);
+  });
+
+  const grid = document.getElementById('deals-grid');
+  if (filtered.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        <h3>Žádné nabídky neodpovídají filtru</h3>
+        <p class="muted">Zkus změnit filtry, nebo vlož vlastní inzerát do <strong>Rychlého analyzátoru</strong>.</p>
+      </div>
+    `;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(renderDealCard).join('');
+}
+
+function renderDealCard(deal) {
+  const e = deal.evaluation || {};
+  const score = e.score ?? 0;
+  const scoreClass = score >= 75 ? 'score-high' : score >= 55 ? 'score-mid' : 'score-low';
+  const sourceBadge = `<span class="badge badge-${escapeHtml(deal.source)}">${escapeHtml(SOURCE_LABELS[deal.source] || deal.source)}</span>`;
+  const modeBadge = `<span class="badge badge-mode">${escapeHtml(MODE_LABELS[deal.mode] || deal.mode)}</span>`;
+  const demoBadge = deal.isDemo ? `<span class="badge badge-demo">Ukázka</span>` : '';
+  const manualBadge = deal.isManual ? `<span class="badge badge-manual">Ruční</span>` : '';
+
+  const buyPriceStr = e.buyPriceCzk !== null && e.buyPriceCzk !== undefined ? formatCzk(e.buyPriceCzk) : 'Cena v textu';
+  const foreignHint = deal.currency && deal.currency !== 'CZK' && deal.originalAmount
+    ? `<span class="price-foreign">${escapeHtml(deal.originalAmount)} ${escapeHtml(deal.currency)}${deal.shippingCzk ? ` (+${formatCzk(deal.shippingCzk)} doprava)` : ''}</span>`
+    : '';
+
+  let bodyHtml = '';
+
+  if (deal.mode === 'pc_flip') {
+    const cpu = e.partsBreakdown?.find((p) => p.key === 'cpu')?.detectedName || '—';
+    const gpu = e.partsBreakdown?.find((p) => p.key === 'gpu')?.detectedName || '—';
+    const ram = e.partsBreakdown?.find((p) => p.key === 'ram')?.detectedName || '—';
+    const ssd = e.partsBreakdown?.find((p) => p.key === 'storage')?.detectedName || '—';
+
+    const recClass = e.recommendation === 'Nevýhodné' ? 'bad' : e.recommendation === 'Ověřit cenu' ? 'warn' : 'good';
+    const profitText = Number.isFinite(e.netProfitCzk)
+      ? `${e.netProfitCzk >= 0 ? '+' : ''}${formatCzk(e.netProfitCzk)}${Number.isFinite(e.roiPct) ? ` (${e.roiPct}%)` : ''}`
+      : 'Doplnit cenu';
+
+    bodyHtml = `
+      <div class="specs-chips">
+        <span class="spec-chip"><strong>Stáří:</strong> ${escapeHtml(e.ageLabel || 'neznámé')}</span>
+        <span class="spec-chip"><strong>CPU:</strong> ${escapeHtml(cpu)}</span>
+        <span class="spec-chip"><strong>GPU:</strong> ${escapeHtml(gpu)}</span>
+        <span class="spec-chip"><strong>RAM:</strong> ${escapeHtml(ram)}</span>
+        <span class="spec-chip"><strong>Disk:</strong> ${escapeHtml(ssd)}</span>
+      </div>
+      <div class="pc-compare-mini">
+        <div class="pc-compare-cell">
+          <span>Odhad v celku</span>
+          <strong>${formatCzk(e.wholePcEstimateCzk)}</strong>
+        </div>
+        <div class="pc-compare-cell">
+          <span>Součet po dílech</span>
+          <strong>${formatCzk(e.partsSumCzk)}</strong>
+        </div>
+      </div>
+      <div class="verdict-box ${recClass}">
+        <span class="verdict-label">${escapeHtml(e.recommendation || '—')}</span>
+        <span class="verdict-profit">${escapeHtml(profitText)}</span>
+      </div>
+    `;
+  } else if (deal.mode === 'moto_cross') {
+    const recClass = e.recommendation === 'Výhodná koupě' || e.recommendation === 'Dobrá cena' ? 'good' : e.recommendation === 'Předražené' ? 'bad' : 'warn';
+    const diffStr = Number.isFinite(e.savingsCzk)
+      ? `${e.savingsCzk >= 0 ? `Úspora +${formatCzk(e.savingsCzk)}` : `Nad průměr ${formatCzk(Math.abs(e.savingsCzk))}`}`
+      : '—';
+
+    bodyHtml = `
+      <div class="specs-chips">
+        <span class="spec-chip"><strong>Model:</strong> ${escapeHtml(e.model || deal.brand || 'Cross/Enduro')}</span>
+        <span class="spec-chip"><strong>Objem:</strong> ${e.displacementCc ? `${e.displacementCc} ccm` : '—'}</span>
+        <span class="spec-chip"><strong>Ročník:</strong> ${e.year || '—'}</span>
+        <span class="spec-chip"><strong>Nájezd:</strong> ${e.mth ? `${e.mth} mth` : 'neuvedeno'}</span>
+      </div>
+      <div class="pc-compare-mini">
+        <div class="pc-compare-cell">
+          <span>Tržní průměr ČR</span>
+          <strong>${formatCzk(e.marketAvgCzk)}</strong>
+        </div>
+        <div class="pc-compare-cell">
+          <span>Odchylka</span>
+          <strong>${Number.isFinite(e.discountPct) ? `${e.discountPct > 0 ? '-' : '+'}${Math.abs(e.discountPct)} %` : '—'}</strong>
+        </div>
+      </div>
+      <div class="verdict-box ${recClass}">
+        <span class="verdict-label">${escapeHtml(e.recommendation || '—')}</span>
+        <span class="verdict-profit">${escapeHtml(diffStr)}</span>
+      </div>
+    `;
+  } else {
+    const recClass = score >= 72 ? 'good' : score >= 50 ? 'warn' : 'bad';
+    bodyHtml = `
+      <p class="muted small" style="margin:0">${escapeHtml(e.summaryReason || deal.description?.slice(0, 140) || '')}</p>
+      <div class="verdict-box ${recClass}">
+        <span class="verdict-label">${escapeHtml(e.recommendation || 'Obecný nález')}</span>
+        <span class="verdict-profit">${e.targetPriceCzk ? `Cíl: ${formatCzk(e.targetPriceCzk)}` : ''}</span>
+      </div>
+    `;
+  }
+
+  const linkBtn = deal.url && deal.url !== '#'
+    ? `<a href="${escapeHtml(safeExternalUrl(deal.url))}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Inzerát ↗</a>`
+    : '';
+
+  return `
+    <article class="deal-card" data-deal-id="${escapeHtml(deal.id)}">
+      <div class="deal-top">
+        <div class="badges-row">${sourceBadge}${modeBadge}${demoBadge}${manualBadge}</div>
+        <span class="score-pill ${scoreClass}">${score}/100</span>
+      </div>
+      <div>
+        <h3 class="deal-title">${escapeHtml(deal.title)}</h3>
+        <div class="deal-meta">
+          <span>📍 ${escapeHtml(deal.location || 'ČR')}</span>
+          ${deal.postedDateText ? `<span>🕒 ${escapeHtml(deal.postedDateText)}</span>` : ''}
+        </div>
+      </div>
+      <div class="price-row">
+        <span class="price-main">${escapeHtml(buyPriceStr)}</span>
+        ${foreignHint}
+      </div>
+      ${bodyHtml}
+      <div class="deal-actions">
+        <button type="button" class="btn btn-primary btn-sm open-detail-btn" data-deal-id="${escapeHtml(deal.id)}">Detail rozpisu</button>
+        ${linkBtn}
+      </div>
+    </article>
+  `;
+}
+
+function renderPcBreakdownHtml(e) {
+  const rows = (e.partsBreakdown || []).map((part) => `
+    <tr>
+      <td><strong>${escapeHtml(part.label)}</strong></td>
+      <td>
+        ${escapeHtml(part.detectedName)}
+        ${part.inferred ? '<span class="inferred-tag">odhad</span>' : ''}
+      </td>
+      <td class="num">${part.releaseYear || '—'}</td>
+      <td class="num">${formatCzk(part.estimatedCzk)}</td>
+    </tr>
+  `).join('');
+
+  return `
+    <div class="specs-chips">
+      <span class="spec-chip"><strong>Stáří PC:</strong> ${escapeHtml(e.ageLabel || 'neuvedeno')}</span>
+      <span class="spec-chip"><strong>Doporučení:</strong> ${escapeHtml(e.recommendation || '—')}</span>
+      <span class="spec-chip"><strong>ROI:</strong> ${Number.isFinite(e.roiPct) ? `${e.roiPct} %` : '—'}</span>
+    </div>
+    <div class="parts-table-wrap">
+      <table class="parts-table">
+        <thead>
+          <tr>
+            <th>Součástka</th>
+            <th>Detekovaný model</th>
+            <th class="num">Rok</th>
+            <th class="num">Bazarová cena</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="3"><strong>Součet jednotlivých dílů</strong></td>
+            <td class="num"><strong>${formatCzk(e.partsSumCzk)}</strong></td>
+          </tr>
+          <tr>
+            <td colspan="3">Odhad prodejní ceny v celku</td>
+            <td class="num">${formatCzk(e.wholePcEstimateCzk)}</td>
+          </tr>
+          <tr>
+            <td colspan="3">Odhadované poplatky / doprava (v celku vs. po dílech)</td>
+            <td class="num">${formatCzk(e.wholeFeesCzk)} / ${formatCzk(e.partsFeesCzk)}</td>
+          </tr>
+          <tr>
+            <td colspan="3"><strong>Čistý zisk (V celku / Na díly)</strong></td>
+            <td class="num"><strong>${Number.isFinite(e.profitWholeCzk) ? `${formatCzk(e.profitWholeCzk)} / ${formatCzk(e.profitPartsCzk)}` : '—'}</strong></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  `;
+}
+
+function openDealModal(dealId) {
+  const deal = getCombinedDeals().find((d) => d.id === dealId);
+  if (!deal) return;
+  const e = deal.evaluation || {};
+
+  document.getElementById('modal-badges').innerHTML = `
+    <span class="badge badge-${escapeHtml(deal.source)}">${escapeHtml(SOURCE_LABELS[deal.source] || deal.source)}</span>
+    <span class="badge badge-mode">${escapeHtml(MODE_LABELS[deal.mode] || deal.mode)}</span>
+    <span class="score-pill ${e.score >= 75 ? 'score-high' : e.score >= 55 ? 'score-mid' : 'score-low'}">${e.score ?? 0}/100</span>
+  `;
+  document.getElementById('modal-title').textContent = deal.title;
+
+  let evalBlock = '';
+  if (deal.mode === 'pc_flip') {
+    evalBlock = renderPcBreakdownHtml(e);
+  } else if (deal.mode === 'moto_cross') {
+    evalBlock = `
+      <div class="parts-table-wrap">
+        <table class="parts-table">
+          <tbody>
+            <tr><td>Značka / Model</td><td class="num"><strong>${escapeHtml(e.model || e.brand || '—')}</strong></td></tr>
+            <tr><td>Kubatura</td><td class="num">${e.displacementCc ? `${e.displacementCc} ccm` : '—'}</td></tr>
+            <tr><td>Ročník</td><td class="num">${e.year || '—'}</td></tr>
+            <tr><td>Motohodiny</td><td class="num">${e.mth ? `${e.mth} mth` : 'neuvedeno'}${e.rebuiltMthAgo ? ` (GO před ${e.rebuiltMthAgo} mth)` : ''}</td></tr>
+            <tr><td>Cena v inzerátu</td><td class="num"><strong>${formatCzk(e.buyPriceCzk)}</strong></td></tr>
+            <tr><td>Tržní průměr v ČR</td><td class="num">${formatCzk(e.marketAvgCzk)}</td></tr>
+            <tr><td>Verdikt</td><td class="num"><strong>${escapeHtml(e.recommendation || '—')}</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    `;
+  } else {
+    evalBlock = `<p>${escapeHtml(e.summaryReason || '')}</p>`;
+  }
+
+  document.getElementById('modal-body').innerHTML = `
+    <div class="price-row">
+      <span class="price-main">${e.buyPriceCzk ? formatCzk(e.buyPriceCzk) : 'Cena neuvedena'}</span>
+      <span class="muted small">📍 ${escapeHtml(deal.location || 'ČR')} · ${escapeHtml(e.analysisProvider || 'offline')}</span>
+    </div>
+    <p class="small" style="margin:0">${escapeHtml(e.summaryReason || '')}</p>
+    ${evalBlock}
+    <div>
+      <strong class="small">Text inzerátu:</strong>
+      <div class="modal-desc">${escapeHtml(deal.description || 'Bez podrobného popisu.')}</div>
+    </div>
+  `;
+
+  const foot = document.getElementById('modal-foot');
+  foot.innerHTML = `
+    ${deal.isManual ? `<button type="button" class="btn btn-danger btn-sm" id="modal-delete-local">Smazat z mých nálezů</button>` : ''}
+    <button type="button" class="btn btn-secondary btn-sm" id="modal-to-analyzer">Upravit v analyzátoru</button>
+    ${deal.url && deal.url !== '#' ? `<a href="${escapeHtml(safeExternalUrl(deal.url))}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Otevřít inzerát ↗</a>` : ''}
+  `;
+
+  document.getElementById('modal-to-analyzer').onclick = () => {
+    closeModal();
+    document.getElementById('az-mode').value = deal.mode;
+    document.getElementById('az-price').value = deal.originalAmount || e.buyPriceCzk || '';
+    document.getElementById('az-currency').value = deal.currency || 'CZK';
+    document.getElementById('az-text').value = `${deal.title}\n${deal.description || ''}`.trim();
+    switchTab('analyzer');
+    runQuickAnalyzer();
+  };
+
+  const delBtn = document.getElementById('modal-delete-local');
+  if (delBtn) {
+    delBtn.onclick = () => {
+      state.localDeals = state.localDeals.filter((d) => d.id !== deal.id);
+      saveJsonStorage(LOCAL_DEALS_KEY, state.localDeals);
+      closeModal();
+      renderFeed();
+    };
+  }
+
+  document.getElementById('deal-modal').classList.remove('hidden');
+}
+
+function closeModal() {
+  document.getElementById('deal-modal').classList.add('hidden');
+}
+
+// ---------- WATCHLISTS TAB ----------
+function saveWatchlistsLocally() {
+  saveJsonStorage(WATCHLISTS_OVERRIDE_KEY, state.watchlistsConfig);
+}
+
+function renderWatchlists() {
+  const container = document.getElementById('watchlists-container');
+  const wls = state.watchlistsConfig?.watchlists || [];
+
+  if (wls.length === 0) {
+    container.innerHTML = `<div class="empty-state"><h3>Zatím nemáš žádného hlídacího psa</h3></div>`;
+    return;
+  }
+
+  container.innerHTML = wls.map((wl) => {
+    const isMoto = wl.mode === 'moto_cross';
+    const sources = Array.isArray(wl.sources) ? wl.sources : [];
+    const queries = Array.isArray(wl.queries) ? wl.queries : [];
+
+    return `
+      <div class="wl-card ${wl.enabled === false ? 'paused' : ''}" data-wl-id="${escapeHtml(wl.id)}">
+        <div class="wl-head">
+          <div>
+            <div class="badges-row" style="margin-bottom:6px">
+              <span class="badge badge-mode">${escapeHtml(MODE_LABELS[wl.mode] || wl.mode)}</span>
+              ${wl.enabled === false ? '<span class="badge badge-demo">Pozastaveno</span>' : '<span class="badge badge-manual">Aktivní</span>'}
+            </div>
+            <h3 class="wl-title">${escapeHtml(wl.name)}</h3>
+          </div>
+          <div class="wl-controls">
+            <button type="button" class="btn btn-ghost btn-xs wl-toggle-btn" data-id="${escapeHtml(wl.id)}">${wl.enabled === false ? 'Zapnout' : 'Pozastavit'}</button>
+            <button type="button" class="btn btn-secondary btn-xs wl-edit-btn" data-id="${escapeHtml(wl.id)}">Upravit</button>
+            <button type="button" class="btn btn-danger btn-xs wl-del-btn" data-id="${escapeHtml(wl.id)}">Smazat</button>
+          </div>
+        </div>
+
+        <div class="specs-chips">
+          ${queries.map((q) => `<span class="spec-chip">🔍 <strong>${escapeHtml(q)}</strong></span>`).join('')}
+          ${wl.maxPriceCzk ? `<span class="spec-chip">Max: <strong>${formatCzk(wl.maxPriceCzk)}</strong></span>` : ''}
+          <span class="spec-chip">Notifikace od: <strong>${wl.notifyMinScore ?? 72} b.</strong></span>
+        </div>
+
+        <div class="checkbox-row">
+          <label class="check-pill">
+            <input type="checkbox" class="wl-quick-src" data-id="${escapeHtml(wl.id)}" data-src="bazos" ${sources.includes('bazos') ? 'checked' : ''}> Bazoš
+          </label>
+          <label class="check-pill ${isMoto ? 'disabled' : ''}" title="${isMoto ? 'Cross motorky nikdy neprohledávají eBay' : ''}">
+            <input type="checkbox" class="wl-quick-src" data-id="${escapeHtml(wl.id)}" data-src="ebay" ${!isMoto && sources.includes('ebay') ? 'checked' : ''} ${isMoto ? 'disabled' : ''}> eBay ${isMoto ? '(zakázáno)' : ''}
+          </label>
+          <label class="check-pill">
+            <input type="checkbox" class="wl-quick-src" data-id="${escapeHtml(wl.id)}" data-src="facebook" ${sources.includes('facebook') ? 'checked' : ''}> Facebook
+          </label>
+        </div>
+
+        ${wl.excludeKeywords?.length ? `<div class="muted small">Vyloučeno: ${escapeHtml(wl.excludeKeywords.slice(0, 8).join(', '))}${wl.excludeKeywords.length > 8 ? '…' : ''}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function updateEditorModeConstraints() {
+  const mode = document.getElementById('wl-mode').value;
+  const ebayCb = document.getElementById('wl-src-ebay');
+  const ebayLabel = document.getElementById('wl-src-ebay-label');
+  const motoNote = document.getElementById('wl-moto-ebay-note');
+  const targetWrap = document.getElementById('wl-target-wrap');
+
+  if (mode === 'moto_cross') {
+    ebayCb.checked = false;
+    ebayCb.disabled = true;
+    ebayLabel.classList.add('disabled');
+    motoNote.classList.remove('hidden');
+  } else {
+    ebayCb.disabled = false;
+    ebayLabel.classList.remove('disabled');
+    motoNote.classList.add('hidden');
+  }
+
+  targetWrap.classList.toggle('hidden', mode !== 'general');
+}
+
+function openWatchlistEditor(wl = null) {
+  const card = document.getElementById('watchlist-editor-card');
+  card.classList.remove('hidden');
+  document.getElementById('editor-title').textContent = wl ? `Upravit: ${wl.name}` : 'Nový hlídací pes';
+  document.getElementById('wl-edit-id').value = wl?.id || '';
+  document.getElementById('wl-name').value = wl?.name || '';
+  document.getElementById('wl-mode').value = wl?.mode || 'general';
+  document.getElementById('wl-queries').value = (wl?.queries || []).join(', ');
+  document.getElementById('wl-exclude').value = (wl?.excludeKeywords || []).join(', ');
+  document.getElementById('wl-min-price').value = wl?.minPriceCzk || '';
+  document.getElementById('wl-max-price').value = wl?.maxPriceCzk || '';
+  document.getElementById('wl-target-price').value = wl?.targetPriceCzk || '';
+  document.getElementById('wl-notify-score').value = wl?.notifyMinScore ?? 72;
+
+  const sources = wl?.sources || ['bazos', 'facebook'];
+  document.getElementById('wl-src-bazos').checked = sources.includes('bazos');
+  document.getElementById('wl-src-ebay').checked = wl?.mode !== 'moto_cross' && sources.includes('ebay');
+  document.getElementById('wl-src-facebook').checked = sources.includes('facebook');
+
+  const subs = wl?.bazosSubdomains || (wl?.mode === 'moto_cross' ? ['motorky'] : ['pc']);
+  document.querySelectorAll('.wl-bazos-sub').forEach((cb) => {
+    cb.checked = subs.includes(cb.value);
+  });
+
+  updateEditorModeConstraints();
+  card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// GitHub API atomic commit for config/watchlists.json + docs/data/watchlists.json
+async function saveWatchlistsToGitHub() {
+  const statusEl = document.getElementById('gh-sync-status');
+  const repo = document.getElementById('gh-repo').value.trim();
+  const branch = document.getElementById('gh-branch').value.trim() || 'main';
+  const token = document.getElementById('gh-token').value.trim();
+
+  if (!repo || !repo.includes('/') || !token) {
+    statusEl.className = 'status-msg small error';
+    statusEl.textContent = 'Vyplň repozitář (owner/repo) i GitHub PAT token.';
+    return;
+  }
+
+  saveJsonStorage(GH_SETTINGS_KEY, { repo, branch, token });
+  statusEl.className = 'status-msg small';
+  statusEl.textContent = 'Ukládám watchlists.json na GitHub…';
+
+  const contentStr = `${JSON.stringify(state.watchlistsConfig, null, 2)}\n`;
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    Accept: 'application/vnd.github+json',
+    'Content-Type': 'application/json'
+  };
+  const apiBase = `https://api.github.com/repos/${repo}`;
+
+  try {
+    const refRes = await fetch(`${apiBase}/git/ref/heads/${encodeURIComponent(branch)}`, { headers });
+    if (!refRes.ok) throw new Error(`Větev "${branch}" nenalezena (HTTP ${refRes.status})`);
+    const refData = await refRes.json();
+    const headSha = refData.object.sha;
+
+    const commitRes = await fetch(`${apiBase}/git/commits/${headSha}`, { headers });
+    const commitData = await commitRes.json();
+    const baseTreeSha = commitData.tree.sha;
+
+    const treeRes = await fetch(`${apiBase}/git/trees`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        base_tree: baseTreeSha,
+        tree: [
+          { path: 'config/watchlists.json', mode: '100644', type: 'blob', content: contentStr },
+          { path: 'docs/data/watchlists.json', mode: '100644', type: 'blob', content: contentStr }
+        ]
+      })
+    });
+    if (!treeRes.ok) throw new Error(`Chyba tvorby Git tree (${treeRes.status})`);
+    const treeData = await treeRes.json();
+
+    const newCommitRes = await fetch(`${apiBase}/git/commits`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        message: 'chore(config): aktualizace watchlists z PWA [skip ci]',
+        tree: treeData.sha,
+        parents: [headSha]
+      })
+    });
+    if (!newCommitRes.ok) throw new Error(`Chyba commitu (${newCommitRes.status})`);
+    const newCommit = await newCommitRes.json();
+
+    const updateRefRes = await fetch(`${apiBase}/git/refs/heads/${encodeURIComponent(branch)}`, {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify({ sha: newCommit.sha })
+    });
+    if (!updateRefRes.ok) throw new Error(`Chyba aktualizace větve (${updateRefRes.status})`);
+
+    localStorage.removeItem(WATCHLISTS_OVERRIDE_KEY);
+    statusEl.className = 'status-msg small';
+    statusEl.textContent = `Uloženo do ${repo} (${newCommit.sha.slice(0, 7)}).`;
+  } catch (err) {
+    statusEl.className = 'status-msg small error';
+    statusEl.textContent = `Chyba GitHub API: ${err.message}`;
+  }
+}
+
+async function triggerGitHubScan() {
+  const statusEl = document.getElementById('gh-sync-status');
+  const repo = document.getElementById('gh-repo').value.trim();
+  const branch = document.getElementById('gh-branch').value.trim() || 'main';
+  const token = document.getElementById('gh-token').value.trim();
+
+  if (!repo || !token) {
+    statusEl.className = 'status-msg small error';
+    statusEl.textContent = 'Pro spuštění skenu vyplň repozitář a GitHub PAT token.';
+    return;
+  }
+
+  statusEl.className = 'status-msg small';
+  statusEl.textContent = 'Spouštím GitHub Actions workflow…';
+
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/scan.yml/dispatches`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ ref: branch })
+    });
+    if (res.status !== 204) throw new Error(`HTTP ${res.status}`);
+    statusEl.className = 'status-msg small';
+    statusEl.textContent = 'Sken spuštěn! Za cca 25–40 s klikni na „Obnovit“.';
+  } catch (err) {
+    statusEl.className = 'status-msg small error';
+    statusEl.textContent = `Nepodařilo se spustit sken: ${err.message}`;
+  }
+}
+
+// ---------- QUICK ANALYZER TAB ----------
+function runQuickAnalyzer() {
+  const mode = document.getElementById('az-mode').value;
+  const rawPrice = document.getElementById('az-price').value.trim();
+  const currency = document.getElementById('az-currency').value;
+  const shippingRaw = Number.parseFloat(document.getElementById('az-shipping').value) || 0;
+  const text = document.getElementById('az-text').value.trim();
+  const resultBox = document.getElementById('az-result-box');
+  const saveBtn = document.getElementById('az-save-local-btn');
+
+  if (!text) {
+    saveBtn.classList.add('hidden');
+    resultBox.innerHTML = `<div class="empty-state"><h3>Výsledek analýzy</h3><p class="muted">Vlož text inzerátu vlevo.</p></div>`;
+    return;
+  }
+
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const title = lines[0] || 'Ruční analýza inzerátu';
+  const description = lines.slice(1).join('\n') || text;
+  const rates = getRates();
+
+  let priceCzk = null;
+  let originalAmount = null;
+  if (rawPrice !== '') {
+    const parsed = parsePriceFromText(`${rawPrice} ${currency}`, currency, rates);
+    priceCzk = parsed.amountCzk;
+    originalAmount = parsed.amount;
+  }
+
+  const listing = {
+    id: `manual:${Date.now()}`,
+    externalId: String(Date.now()),
+    source: 'facebook',
+    isManual: true,
+    title,
+    description,
+    priceText: rawPrice ? `${rawPrice} ${currency}` : '',
+    priceCzk,
+    currency,
+    originalAmount,
+    shippingCzk: shippingRaw,
+    location: 'FB / Ruční vstup',
+    url: '#'
+  };
+
+  const evalRes = evaluateListing(listing, { mode }, {
+    rates,
+    pcFlipConfig: state.watchlistsConfig?.settings?.pcFlipConfig
+  });
+
+  state.lastAnalyzerResult = { listing, evalRes, mode };
+  saveBtn.classList.toggle('hidden', Boolean(evalRes.filteredOut));
+
+  if (evalRes.filteredOut) {
+    resultBox.innerHTML = `
+      <div class="verdict-box bad">
+        <span class="verdict-label">Vyřazeno filtrem</span>
+        <span class="verdict-profit">0/100</span>
+      </div>
+      <p style="margin-top:12px"><strong>Důvod:</strong> ${escapeHtml(evalRes.filterReason)}</p>
+    `;
+    return;
+  }
+
+  const scoreCls = evalRes.score >= 75 ? 'score-high' : evalRes.score >= 55 ? 'score-mid' : 'score-low';
+
+  if (mode === 'pc_flip') {
+    const recCls = evalRes.recommendation === 'Nevýhodné' ? 'bad' : evalRes.recommendation === 'Ověřit cenu' ? 'warn' : 'good';
+    const profitLine = Number.isFinite(evalRes.netProfitCzk)
+      ? `${evalRes.netProfitCzk >= 0 ? '+' : ''}${formatCzk(evalRes.netProfitCzk)} (ROI ${evalRes.roiPct}%)`
+      : 'Doplň nákupní cenu';
+
+    resultBox.innerHTML = `
+      <div class="card-head-row">
+        <div>
+          <h3>Verdikt pro PC Flip</h3>
+          <p class="muted small">${escapeHtml(evalRes.summaryReason)}</p>
+        </div>
+        <span class="score-pill ${scoreCls}">${evalRes.score}/100</span>
+      </div>
+      <div class="verdict-box ${recCls}">
+        <span class="verdict-label">${escapeHtml(evalRes.recommendation)}</span>
+        <span class="verdict-profit">${escapeHtml(profitLine)}</span>
+      </div>
+      <div style="margin-top:12px">${renderPcBreakdownHtml(evalRes)}</div>
+    `;
+    return;
+  }
+
+  if (mode === 'moto_cross') {
+    const recCls = evalRes.recommendation === 'Výhodná koupě' || evalRes.recommendation === 'Dobrá cena' ? 'good' : evalRes.recommendation === 'Předražené' ? 'bad' : 'warn';
+    resultBox.innerHTML = `
+      <div class="card-head-row">
+        <div>
+          <h3>Verdikt pro Cross Motorku</h3>
+          <p class="muted small">${escapeHtml(evalRes.summaryReason)}</p>
+        </div>
+        <span class="score-pill ${scoreCls}">${evalRes.score}/100</span>
+      </div>
+      <div class="verdict-box ${recCls}">
+        <span class="verdict-label">${escapeHtml(evalRes.recommendation)}</span>
+        <span class="verdict-profit">${Number.isFinite(evalRes.savingsCzk) ? `${evalRes.savingsCzk >= 0 ? `Úspora +${formatCzk(evalRes.savingsCzk)}` : formatCzk(evalRes.savingsCzk)}` : '—'}</span>
+      </div>
+      <div class="parts-table-wrap">
+        <table class="parts-table">
+          <tbody>
+            <tr><td>Značka / Model</td><td class="num"><strong>${escapeHtml(evalRes.model || evalRes.brand || '—')}</strong></td></tr>
+            <tr><td>Kubatura</td><td class="num">${evalRes.displacementCc ? `${evalRes.displacementCc} ccm` : '—'}</td></tr>
+            <tr><td>Ročník</td><td class="num">${evalRes.year || '—'}</td></tr>
+            <tr><td>Motohodiny</td><td class="num">${evalRes.mth ? `${evalRes.mth} mth` : 'neuvedeno'}</td></tr>
+            <tr><td>Cena v inzerátu</td><td class="num"><strong>${formatCzk(evalRes.buyPriceCzk)}</strong></td></tr>
+            <tr><td>Odhadovaný trh ČR</td><td class="num">${formatCzk(evalRes.marketAvgCzk)}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    `;
+    return;
+  }
+
+  resultBox.innerHTML = `
+    <div class="card-head-row">
+      <h3>Obecné vyhodnocení</h3>
+      <span class="score-pill ${scoreCls}">${evalRes.score}/100</span>
+    </div>
+    <p>${escapeHtml(evalRes.summaryReason)}</p>
+  `;
+}
+
+// ---------- STATUS & FB LINKS TAB ----------
+function renderStatusTab() {
+  const st = state.status;
+  const stats = st?.stats || {};
+  const rates = getRates();
+
+  const sourceCards = [
+    { key: 'bazos', label: 'Bazoš.cz (PC, Motorky, Vše)' },
+    { key: 'ebay', label: 'eBay Browse API (EBAY_DE)' },
+    { key: 'facebook', label: 'Facebook Marketplace (Apify)' }
+  ].map(({ key, label }) => {
+    const src = st?.sources?.[key] || { status: 'unknown', fetched: 0 };
+    const statusMap = {
+      ok: 'Aktivní ✓',
+      ready: 'Připraveno',
+      partial: 'Částečný výsledek',
+      skipped_no_credentials: 'Přeskočeno (chybí EBAY klíče)',
+      skipped_no_token: 'Přeskočeno (chybí APIFY_TOKEN → použij odkazy níže)',
+      error: 'Chyba spojení'
+    };
+    return `
+      <div class="surface-card">
+        <div class="kpi-label">${escapeHtml(label)}</div>
+        <div class="kpi-val" style="font-size:1.05rem">${escapeHtml(statusMap[src.status] || src.status)}</div>
+        <div class="kpi-sub">Staženo v běhu: ${src.fetched ?? 0} inzerátů</div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('status-cards').innerHTML = `
+    <div class="surface-card">
+      <div class="kpi-label">Poslední GitHub Actions sken</div>
+      <div class="kpi-val" style="font-size:1.05rem">${st?.lastRunAt ? escapeHtml(new Date(st.lastRunAt).toLocaleString('cs-CZ')) : 'Zatím nespuštěno'}</div>
+      <div class="kpi-sub">Spouštěč: ${escapeHtml(st?.trigger || '—')} · Doba: ${st?.durationMs ?? 0} ms</div>
+    </div>
+    <div class="surface-card">
+      <div class="kpi-label">Statistika posledního běhu</div>
+      <div class="kpi-val" style="font-size:1.05rem">${stats.newDeals ?? 0} nových · ${stats.filteredOut ?? 0} odfiltrováno</div>
+      <div class="kpi-sub">Celkem uloženo: ${stats.totalStored ?? state.deals.length} · Notifikací: ${stats.notified ?? 0}</div>
+    </div>
+    <div class="surface-card">
+      <div class="kpi-label">Kurzy &amp; AI / Notifikace</div>
+      <div class="kpi-val" style="font-size:1.05rem">1€=${rates.EUR} Kč · 1$=${rates.USD} Kč</div>
+      <div class="kpi-sub">AI: ${escapeHtml(st?.aiProvider || 'catalog-offline')} · Kanály: ${escapeHtml((st?.notificationChannels || []).join(', ') || 'nenastaveno')}</div>
+    </div>
+    ${sourceCards}
+  `;
+
+  const citySelect = document.getElementById('fb-city-select');
+  if (!citySelect.options.length) {
+    citySelect.innerHTML = FB_CITIES.map((c) => `<option value="${c.id}">${escapeHtml(c.label)}</option>`).join('');
+  }
+  citySelect.value = state.fbCity;
+
+  const links = generateFacebookSearchLinks(state.watchlistsConfig?.watchlists || [], state.fbCity);
+  const linksGrid = document.getElementById('fb-links-grid');
+  if (links.length === 0) {
+    linksGrid.innerHTML = `<p class="muted small">Žádný aktivní hlídací pes nemá povolený zdroj Facebook.</p>`;
+  } else {
+    linksGrid.innerHTML = links.map((lnk) => `
+      <a href="${escapeHtml(lnk.url)}" target="_blank" rel="noopener noreferrer" class="fb-link-card">
+        <div>
+          <strong>${escapeHtml(lnk.query)}</strong>
+          <div class="muted small">${escapeHtml(lnk.watchlistName)}</div>
+        </div>
+        <span class="badge badge-facebook">Otevřít FB ↗</span>
+      </a>
+    `).join('');
+  }
+}
+
+function renderAll() {
+  renderHeaderMeta();
+  renderFeed();
+  renderWatchlists();
+  renderStatusTab();
+}
+
+function switchTab(tabName) {
+  state.activeTab = tabName;
+  document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${tabName}`));
+  document.querySelectorAll('.nav-btn, .mnav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+}
+
+function setupEventListeners() {
+  // Tab navigation
+  document.querySelectorAll('.nav-btn, .mnav-btn').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  // Dismiss demo banner
+  document.getElementById('dismiss-demo-btn').addEventListener('click', () => {
+    sessionStorage.setItem('hideDemoBanner', '1');
+    document.getElementById('demo-seed-banner').classList.add('hidden');
+  });
+
+  // Refresh data
+  document.getElementById('refresh-data-btn').addEventListener('click', fetchInitialData);
+
+  // Feed filters
+  document.getElementById('mode-filter-group').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-mode]');
+    if (!btn) return;
+    state.modeFilter = btn.dataset.mode;
+    document.querySelectorAll('#mode-filter-group .chip').forEach((c) => c.classList.toggle('active', c === btn));
+    renderFeed();
+  });
+
+  document.getElementById('source-filter-group').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-source]');
+    if (!btn) return;
+    state.sourceFilter = btn.dataset.source;
+    document.querySelectorAll('#source-filter-group .chip').forEach((c) => c.classList.toggle('active', c === btn));
+    renderFeed();
+  });
+
+  document.getElementById('feed-search').addEventListener('input', (e) => {
+    state.searchQuery = e.target.value;
+    renderFeed();
+  });
+
+  document.getElementById('feed-sort').addEventListener('change', (e) => {
+    state.sortBy = e.target.value;
+    renderFeed();
+  });
+
+  document.getElementById('feed-only-good').addEventListener('change', (e) => {
+    state.onlyGood = e.target.checked;
+    renderFeed();
+  });
+
+  document.getElementById('deals-grid').addEventListener('click', (e) => {
+    const btn = e.target.closest('.open-detail-btn');
+    if (btn) openDealModal(btn.dataset.dealId);
+  });
+
+  // Modal close
+  document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+  document.getElementById('modal-backdrop').addEventListener('click', closeModal);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  // Watchlists handlers
+  document.getElementById('new-watchlist-btn').addEventListener('click', () => openWatchlistEditor(null));
+  document.getElementById('close-editor-btn').addEventListener('click', () => document.getElementById('watchlist-editor-card').classList.add('hidden'));
+  document.getElementById('cancel-editor-btn').addEventListener('click', () => document.getElementById('watchlist-editor-card').classList.add('hidden'));
+  document.getElementById('wl-mode').addEventListener('change', updateEditorModeConstraints);
+
+  document.getElementById('watchlists-container').addEventListener('click', (e) => {
+    const toggleBtn = e.target.closest('.wl-toggle-btn');
+    const editBtn = e.target.closest('.wl-edit-btn');
+    const delBtn = e.target.closest('.wl-del-btn');
+    const wls = state.watchlistsConfig?.watchlists || [];
+
+    if (toggleBtn) {
+      const wl = wls.find((w) => w.id === toggleBtn.dataset.id);
+      if (wl) {
+        wl.enabled = wl.enabled === false;
+        saveWatchlistsLocally();
+        renderWatchlists();
+        renderStatusTab();
+      }
+    } else if (editBtn) {
+      const wl = wls.find((w) => w.id === editBtn.dataset.id);
+      if (wl) openWatchlistEditor(wl);
+    } else if (delBtn) {
+      state.watchlistsConfig.watchlists = wls.filter((w) => w.id !== delBtn.dataset.id);
+      saveWatchlistsLocally();
+      renderWatchlists();
+      renderStatusTab();
+    }
+  });
+
+  document.getElementById('watchlists-container').addEventListener('change', (e) => {
+    const cb = e.target.closest('.wl-quick-src');
+    if (!cb) return;
+    const wl = (state.watchlistsConfig?.watchlists || []).find((w) => w.id === cb.dataset.id);
+    if (!wl) return;
+    const src = cb.dataset.src;
+    if (wl.mode === 'moto_cross' && src === 'ebay') {
+      cb.checked = false;
+      return;
+    }
+    const next = new Set(wl.sources || []);
+    if (cb.checked) next.add(src);
+    else next.delete(src);
+    wl.sources = [...next];
+    saveWatchlistsLocally();
+    renderStatusTab();
+  });
+
+  document.getElementById('watchlist-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const editId = document.getElementById('wl-edit-id').value.trim();
+    const mode = document.getElementById('wl-mode').value;
+    const queries = document.getElementById('wl-queries').value.split(',').map((s) => s.trim()).filter(Boolean);
+    const excludeKeywords = document.getElementById('wl-exclude').value.split(',').map((s) => s.trim()).filter(Boolean);
+    const minPriceCzk = Number.parseInt(document.getElementById('wl-min-price').value, 10) || null;
+    const maxPriceCzk = Number.parseInt(document.getElementById('wl-max-price').value, 10) || null;
+    const targetPriceCzk = Number.parseInt(document.getElementById('wl-target-price').value, 10) || null;
+    const notifyMinScore = Number.parseInt(document.getElementById('wl-notify-score').value, 10) || 72;
+
+    const sources = [];
+    if (document.getElementById('wl-src-bazos').checked) sources.push('bazos');
+    if (mode !== 'moto_cross' && document.getElementById('wl-src-ebay').checked) sources.push('ebay');
+    if (document.getElementById('wl-src-facebook').checked) sources.push('facebook');
+
+    const bazosSubdomains = [...document.querySelectorAll('.wl-bazos-sub:checked')].map((el) => el.value);
+
+    const payload = {
+      id: editId || `${mode.replace('_', '-')}-${Date.now()}`,
+      name: document.getElementById('wl-name').value.trim(),
+      mode,
+      enabled: true,
+      sources: sources.length ? sources : ['bazos'],
+      queries,
+      bazosSubdomains: bazosSubdomains.length ? bazosSubdomains : [mode === 'moto_cross' ? 'motorky' : 'pc'],
+      ebayMarketplace: mode === 'moto_cross' ? null : 'EBAY_DE',
+      minPriceCzk,
+      maxPriceCzk,
+      ...(mode === 'general' && targetPriceCzk ? { targetPriceCzk } : {}),
+      excludeKeywords,
+      notifyMinScore
+    };
+
+    if (!state.watchlistsConfig) state.watchlistsConfig = { version: 1, settings: {}, watchlists: [] };
+    const idx = state.watchlistsConfig.watchlists.findIndex((w) => w.id === editId);
+    if (idx >= 0) {
+      state.watchlistsConfig.watchlists[idx] = { ...state.watchlistsConfig.watchlists[idx], ...payload };
+    } else {
+      state.watchlistsConfig.watchlists.push(payload);
+    }
+
+    saveWatchlistsLocally();
+    document.getElementById('watchlist-editor-card').classList.add('hidden');
+    renderWatchlists();
+    renderStatusTab();
+  });
+
+  document.getElementById('download-watchlists-btn').addEventListener('click', () => {
+    const blob = new Blob([`${JSON.stringify(state.watchlistsConfig, null, 2)}\n`], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'watchlists.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('copy-watchlists-btn').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(`${JSON.stringify(state.watchlistsConfig, null, 2)}\n`);
+      const st = document.getElementById('gh-sync-status');
+      st.className = 'status-msg small';
+      st.textContent = 'JSON zkopírován do schránky.';
+    } catch {
+      // ignore
+    }
+  });
+
+  // Restore saved GitHub settings
+  const ghSaved = loadJsonStorage(GH_SETTINGS_KEY, {});
+  document.getElementById('gh-repo').value = ghSaved.repo || inferRepoFromLocation();
+  document.getElementById('gh-branch').value = ghSaved.branch || 'main';
+  document.getElementById('gh-token').value = ghSaved.token || '';
+  document.getElementById('gh-save-btn').addEventListener('click', saveWatchlistsToGitHub);
+  document.getElementById('gh-trigger-scan-btn').addEventListener('click', triggerGitHubScan);
+
+  // Quick Analyzer
+  document.getElementById('az-run-btn').addEventListener('click', runQuickAnalyzer);
+  document.getElementById('az-text').addEventListener('input', runQuickAnalyzer);
+  document.getElementById('az-mode').addEventListener('change', runQuickAnalyzer);
+  document.getElementById('az-price').addEventListener('input', runQuickAnalyzer);
+  document.getElementById('az-currency').addEventListener('change', runQuickAnalyzer);
+  document.getElementById('az-shipping').addEventListener('input', runQuickAnalyzer);
+
+  document.getElementById('az-clear-btn').addEventListener('click', () => {
+    document.getElementById('az-text').value = '';
+    document.getElementById('az-price').value = '';
+    document.getElementById('az-shipping').value = '';
+    runQuickAnalyzer();
+  });
+
+  document.querySelectorAll('[data-sample]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sample = SAMPLES[btn.dataset.sample];
+      if (!sample) return;
+      document.getElementById('az-mode').value = sample.mode;
+      document.getElementById('az-price').value = sample.price;
+      document.getElementById('az-currency').value = sample.currency;
+      document.getElementById('az-shipping').value = '';
+      document.getElementById('az-text').value = sample.text;
+      runQuickAnalyzer();
+    });
+  });
+
+  document.getElementById('az-save-local-btn').addEventListener('click', () => {
+    if (!state.lastAnalyzerResult || state.lastAnalyzerResult.evalRes.filteredOut) return;
+    const { listing, evalRes, mode } = state.lastAnalyzerResult;
+    const savedDeal = {
+      ...listing,
+      mode,
+      watchlistName: 'Rychlý analyzátor',
+      firstSeenAt: new Date().toISOString(),
+      lastSeenAt: new Date().toISOString(),
+      evaluation: { ...evalRes, analysisProvider: 'pwa-offline' }
+    };
+    state.localDeals.unshift(savedDeal);
+    saveJsonStorage(LOCAL_DEALS_KEY, state.localDeals.slice(0, 40));
+    renderFeed();
+    switchTab('feed');
+  });
+
+  // FB City selector
+  document.getElementById('fb-city-select').addEventListener('change', (e) => {
+    state.fbCity = e.target.value;
+    renderStatusTab();
+  });
+
+  // Offline indicator
+  const updateOnlineState = () => {
+    document.getElementById('offline-indicator').classList.toggle('hidden', navigator.onLine);
+  };
+  window.addEventListener('online', updateOnlineState);
+  window.addEventListener('offline', updateOnlineState);
+  updateOnlineState();
+
+  // PWA install prompt
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    state.deferredInstallPrompt = e;
+    document.getElementById('install-pwa-btn').classList.remove('hidden');
+  });
+
+  document.getElementById('install-pwa-btn').addEventListener('click', async () => {
+    if (!state.deferredInstallPrompt) return;
+    state.deferredInstallPrompt.prompt();
+    await state.deferredInstallPrompt.userChoice;
+    state.deferredInstallPrompt = null;
+    document.getElementById('install-pwa-btn').classList.add('hidden');
+  });
+}
+
+function registerServiceWorker() {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {
+      // Service worker registrace selhala (např. file://)
+    });
+  }
+}
+
+setupEventListeners();
+registerServiceWorker();
+fetchInitialData();

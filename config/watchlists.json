@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "settings": {
+    "currency": "CZK",
+    "defaultCityFb": "prague",
+    "defaultNotifyMinScore": 72,
+    "maxDealsRetained": 120,
+    "bazosDelayMs": 750,
+    "bazosMaxDetailFetchesPerRun": 12,
+    "maxAiEvaluationsPerRun": 8,
+    "pcFlipConfig": {
+      "wholeFeeRate": 0.03,
+      "wholeMinFeeCzk": 200,
+      "partsFeeRate": 0.075,
+      "partsMinFeeCzk": 350,
+      "minProfitCzk": 800,
+      "minRoiPct": 8
+    }
+  },
+  "watchlists": [
+    {
+      "id": "pc-flip-gaming",
+      "name": "Levné PC & Herní sestavy",
+      "mode": "pc_flip",
+      "enabled": true,
+      "sources": [
+        "bazos",
+        "ebay",
+        "facebook"
+      ],
+      "queries": [
+        "herní pc",
+        "pc rtx",
+        "počítač ryzen"
+      ],
+      "bazosSubdomains": [
+        "pc"
+      ],
+      "ebayMarketplace": "EBAY_DE",
+      "ebayCategoryIds": [
+        "179"
+      ],
+      "minPriceCzk": 2500,
+      "maxPriceCzk": 25000,
+      "excludeKeywords": [
+        "notebook",
+        "macbook",
+        "ultrabook",
+        "thinkpad",
+        "elitebook",
+        "probook",
+        "ipad",
+        "tablet",
+        "koupím",
+        "sháním",
+        "prázdná skříň",
+        "jen skříň",
+        "nefunkční na díly",
+        "vadná deska",
+        "bez záruky rozbitý"
+      ],
+      "notifyMinScore": 72
+    },
+    {
+      "id": "moto-cross-ktm",
+      "name": "Cross Motorky (KTM / Enduro)",
+      "mode": "moto_cross",
+      "enabled": true,
+      "sources": [
+        "bazos",
+        "facebook"
+      ],
+      "queries": [
+        "ktm sx",
+        "ktm exc",
+        "husqvarna te"
+      ],
+      "bazosSubdomains": [
+        "motorky"
+      ],
+      "preferredBrands": [
+        "KTM",
+        "Husqvarna",
+        "GasGas",
+        "Honda",
+        "Yamaha"
+      ],
+      "minPriceCzk": 25000,
+      "maxPriceCzk": 165000,
+      "excludeKeywords": [
+        "koupím",
+        "sháním"
+      ],
+      "notifyMinScore": 74
+    },
+    {
+      "id": "general-deals",
+      "name": "Obecné hledání (GPU / Monitory / Elektronika)",
+      "mode": "general",
+      "enabled": true,
+      "sources": [
+        "bazos",
+        "ebay",
+        "facebook"
+      ],
+      "queries": [
+        "rtx 3080",
+        "oled monitor"
+      ],
+      "bazosSubdomains": [
+        "pc",
+        "www"
+      ],
+      "ebayMarketplace": "EBAY_DE",
+      "minPriceCzk": 1500,
+      "maxPriceCzk": 18000,
+      "targetPriceCzk": 10500,
+      "excludeKeywords": [
+        "koupím",
+        "krabice",
+        "prázdná krabice",
+        "rozbitý",
+        "na náhradní díly"
+      ],
+      "notifyMinScore": 75
+    }
+  ]
+}

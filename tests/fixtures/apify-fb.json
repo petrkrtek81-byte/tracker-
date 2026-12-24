@@ -1,0 +1,10 @@
+[
+  {
+    "id": "9911223344",
+    "marketplace_listing_title": "Herní PC Ryzen 7 5700X, RTX 3060, 16GB DDR4, 1TB SSD",
+    "listing_price": { "amount": "11500", "currency": "CZK", "formatted_amount": "11 500 Kč" },
+    "redacted_description": { "text": "Deska ASUS B550, zdroj 650W Corsair, skříň Endorfy." },
+    "location": { "reverse_geocode": { "city": "Praha" } },
+    "listingUrl": "https://www.facebook.com/marketplace/item/9911223344/"
+  }
+]

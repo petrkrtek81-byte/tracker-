@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0e14">
+  <meta name="description" content="DealRadar CZ — hlídač výhodných PC sestav, cross motorek KTM a bazarových nabídek pro Bazoš, eBay a Facebook Marketplace.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DealRadar CZ">
+  <title>DealRadar CZ — Hlídač bazarových nabídek</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="./icons/icon.svg" alt="" class="brand-logo" width="34" height="34">
+        <div>
+          <h1 class="brand-title">DealRadar <span class="accent">CZ</span></h1>
+          <p class="brand-sub" id="header-scan-meta">Načítání stavu skeneru…</p>
+        </div>
+      </div>
+
+      <nav class="desktop-nav" aria-label="Hlavní navigace">
+        <button type="button" class="nav-btn active" data-tab="feed">Nabídky</button>
+        <button type="button" class="nav-btn" data-tab="watchlists">Hlídací psi</button>
+        <button type="button" class="nav-btn" data-tab="analyzer">Rychlý analyzátor</button>
+        <button type="button" class="nav-btn" data-tab="status">Stav &amp; Návod</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <span class="offline-pill hidden" id="offline-indicator" title="Aplikace běží z offline cache">Offline</span>
+        <button type="button" class="btn btn-ghost btn-sm hidden" id="install-pwa-btn">Nainstalovat</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="refresh-data-btn" title="Načíst nejnovější data">↻ Obnovit</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <div class="notice-banner hidden" id="demo-seed-banner">
+      <div>
+        <strong>Ukázková data:</strong> Zobrazují se ukázkové inzeráty pro vyzkoušení rozpisu PC dílů a KTM filtru. Po prvním běhu GitHub Actions (<em>Scan Deals</em>) se automaticky nahradí živými nabídkami.
+      </div>
+      <button type="button" class="btn btn-ghost btn-xs" id="dismiss-demo-btn">Skrýt</button>
+    </div>
+
+    <!-- 1. NABÍDKY (FEED) -->
+    <section id="tab-feed" class="tab-panel active">
+      <div class="kpi-strip" id="feed-kpis"></div>
+
+      <div class="filter-panel">
+        <div class="filter-row">
+          <div class="chip-group" id="mode-filter-group" role="group" aria-label="Filtr režimu">
+            <button type="button" class="chip active" data-mode="all">Vše</button>
+            <button type="button" class="chip" data-mode="pc_flip">Levné PC</button>
+            <button type="button" class="chip" data-mode="moto_cross">Cross KTM</button>
+            <button type="button" class="chip" data-mode="general">Obecné</button>
+          </div>
+
+          <div class="chip-group" id="source-filter-group" role="group" aria-label="Filtr zdroje">
+            <button type="button" class="chip active" data-source="all">Všechny zdroje</button>
+            <button type="button" class="chip" data-source="bazos">Bazoš</button>
+            <button type="button" class="chip" data-source="ebay">eBay</button>
+            <button type="button" class="chip" data-source="facebook">Facebook</button>
+          </div>
+        </div>
+
+        <div class="filter-controls">
+          <input type="search" id="feed-search" class="input" placeholder="Hledat CPU, GPU, KTM, město, název…">
+          <select id="feed-sort" class="select" aria-label="Řazení nabídek">
+            <option value="score">Nejvyšší skóre</option>
+            <option value="profit">Nejvyšší zisk / úspora</option>
+            <option value="price_asc">Nejnižší cena</option>
+            <option value="newest">Nejnovější</option>
+          </select>
+          <label class="toggle-inline">
+            <input type="checkbox" id="feed-only-good">
+            <span>Jen výhodné (skóre ≥ 70)</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="deals-grid" class="deals-grid"></div>
+    </section>
+
+    <!-- 2. HLÍDACÍ PSI (WATCHLISTS) -->
+    <section id="tab-watchlists" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Hlídací psi</h2>
+          <p class="muted">Nastavení automatického vyhledávání pro GitHub Actions. Změny lze exportovat jako JSON nebo jedním klikem uložit do GitHub repozitáře.</p>
+        </div>
+        <div class="header-btns">
+          <button type="button" class="btn btn-primary" id="new-watchlist-btn">+ Přidat hledání</button>
+        </div>
+      </div>
+
+      <div class="watchlists-layout">
+        <div class="watchlists-list" id="watchlists-container"></div>
+
+        <aside class="sidebar-stack">
+          <div class="surface-card hidden" id="watchlist-editor-card">
+            <div class="card-head-row">
+              <h3 id="editor-title">Nový hlídací pes</h3>
+              <button type="button" class="btn btn-ghost btn-xs" id="close-editor-btn">✕</button>
+            </div>
+            <form id="watchlist-form" class="form-grid">
+              <input type="hidden" id="wl-edit-id">
+              <label class="field">
+                <span>Název</span>
+                <input type="text" id="wl-name" class="input" required placeholder="Např. Herní PC do 15 tis.">
+              </label>
+              <label class="field">
+                <span>Režim analýzy</span>
+                <select id="wl-mode" class="select">
+                  <option value="pc_flip">Levné PC / Hardware (pc_flip)</option>
+                  <option value="moto_cross">Cross Motorky KTM (moto_cross)</option>
+                  <option value="general">Obecné hledání (general)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Vyhledávací dotazy (oddělené čárkou)</span>
+                <input type="text" id="wl-queries" class="input" required placeholder="herní pc, rtx 3060, ryzen 5">
+              </label>
+              <label class="field">
+                <span>Vylučovací slova (čárkou)</span>
+                <input type="text" id="wl-exclude" class="input" placeholder="notebook, koupím, rozbitý">
+              </label>
+              <div class="field-row-2">
+                <label class="field">
+                  <span>Min cena (Kč)</span>
+                  <input type="number" id="wl-min-price" class="input" min="0" step="500" placeholder="2000">
+                </label>
+                <label class="field">
+                  <span>Max cena (Kč)</span>
+                  <input type="number" id="wl-max-price" class="input" min="0" step="500" placeholder="25000">
+                </label>
+              </div>
+              <div class="field-row-2">
+                <label class="field" id="wl-target-wrap">
+                  <span>Cílová cena (Obecné, Kč)</span>
+                  <input type="number" id="wl-target-price" class="input" min="0" step="500" placeholder="10000">
+                </label>
+                <label class="field">
+                  <span>Min skóre pro notifikaci</span>
+                  <input type="number" id="wl-notify-score" class="input" min="1" max="100" value="72">
+                </label>
+              </div>
+              <div class="field">
+                <span>Platformy</span>
+                <div class="checkbox-row">
+                  <label class="check-pill"><input type="checkbox" id="wl-src-bazos" checked> Bazoš.cz</label>
+                  <label class="check-pill" id="wl-src-ebay-label"><input type="checkbox" id="wl-src-ebay"> eBay API</label>
+                  <label class="check-pill"><input type="checkbox" id="wl-src-facebook" checked> Facebook</label>
+                </div>
+                <small class="hint hidden" id="wl-moto-ebay-note">Režim Cross Motorky nikdy neprohledává eBay.</small>
+              </div>
+              <div class="field">
+                <span>Rubriky Bazoš.cz</span>
+                <div class="checkbox-row">
+                  <label class="check-pill"><input type="checkbox" class="wl-bazos-sub" value="pc" checked> pc.bazos.cz</label>
+                  <label class="check-pill"><input type="checkbox" class="wl-bazos-sub" value="motorky"> motorky.bazos.cz</label>
+                  <label class="check-pill"><input type="checkbox" class="wl-bazos-sub" value="www"> www.bazos.cz</label>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Uložit hlídacího psa</button>
+                <button type="button" class="btn btn-ghost" id="cancel-editor-btn">Zrušit</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="surface-card">
+            <h3>Export &amp; Přímé uložení na GitHub</h3>
+            <p class="muted small">Konfigurace je uložena v <code>config/watchlists.json</code> a <code>docs/data/watchlists.json</code>.</p>
+            <div class="btn-stack">
+              <button type="button" class="btn btn-secondary" id="download-watchlists-btn">⬇ Stáhnout watchlists.json</button>
+              <button type="button" class="btn btn-ghost" id="copy-watchlists-btn">Kopírovat JSON do schránky</button>
+            </div>
+
+            <hr class="divider">
+
+            <details class="gh-sync-box" open>
+              <summary>Uložit přímo přes GitHub API (volitelné)</summary>
+              <p class="muted small">Token zůstává uložen <strong>pouze v paměti tohoto prohlížeče</strong> (localStorage) a neposílá se nikam kromě <code>api.github.com</code>.</p>
+              <div class="form-grid compact">
+                <label class="field">
+                  <span>Repozitář (owner/repo)</span>
+                  <input type="text" id="gh-repo" class="input" placeholder="uzivatel/deal-radar-cz">
+                </label>
+                <label class="field">
+                  <span>Větev</span>
+                  <input type="text" id="gh-branch" class="input" value="main">
+                </label>
+                <label class="field">
+                  <span>GitHub PAT token (Contents: Read &amp; Write)</span>
+                  <input type="password" id="gh-token" class="input" placeholder="github_pat_..." autocomplete="off">
+                </label>
+                <div class="btn-stack">
+                  <button type="button" class="btn btn-primary" id="gh-save-btn">Uložit watchlists.json na GitHub</button>
+                  <button type="button" class="btn btn-secondary" id="gh-trigger-scan-btn">▶ Spustit sken na GitHubu</button>
+                </div>
+                <p class="status-msg small" id="gh-sync-status"></p>
+              </div>
+            </details>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 3. RYCHLÝ ANALYZÁTOR -->
+    <section id="tab-analyzer" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Rychlý Analyzátor (i offline)</h2>
+          <p class="muted">Vlož zkopírovaný text inzerátu (např. z Facebook Marketplace nebo Bazoše). Okamžitě spočítá stáří PC, cenu v celku vs. rozprodej na díly, nebo ověří cross motorku proti českému ceníku.</p>
+        </div>
+      </div>
+
+      <div class="analyzer-layout">
+        <div class="surface-card">
+          <div class="analyzer-samples">
+            <span class="muted small">Ukázky jedním klikem:</span>
+            <button type="button" class="chip" data-sample="pc-parts">PC (na díly)</button>
+            <button type="button" class="chip" data-sample="pc-whole">PC (v celku)</button>
+            <button type="button" class="chip" data-sample="pc-bad">PC (nevýhodné)</button>
+            <button type="button" class="chip" data-sample="moto-ktm">KTM EXC 300</button>
+            <button type="button" class="chip" data-sample="moto-noise">Šum (Výfuk/Pitbike)</button>
+          </div>
+
+          <div class="form-grid">
+            <div class="field-row-3">
+              <label class="field">
+                <span>Režim analýzy</span>
+                <select id="az-mode" class="select">
+                  <option value="pc_flip">Levné PC / Hardware</option>
+                  <option value="moto_cross">Cross Motorky (KTM / MX)</option>
+                  <option value="general">Obecné hledání</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Cena v inzerátu (volitelně)</span>
+                <input type="number" id="az-price" class="input" min="0" placeholder="např. 11500">
+              </label>
+              <label class="field">
+                <span>Měna + Doprava</span>
+                <div class="inline-pair">
+                  <select id="az-currency" class="select">
+                    <option value="CZK">Kč</option>
+                    <option value="EUR">EUR</option>
+                    <option value="USD">USD</option>
+                    <option value="GBP">GBP</option>
+                  </select>
+                  <input type="number" id="az-shipping" class="input" min="0" placeholder="Doprava">
+                </div>
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Vložený text inzerátu</span>
+              <textarea id="az-text" class="textarea" rows="8" placeholder="Vlož nadpis a popis z Facebook Marketplace, Bazoše nebo eBay… Např.: Herní PC Ryzen 5 5600, RTX 3060 Ti, 16GB DDR4, 1TB NVMe SSD, MSI B550, Seasonic 650W, cena 10 900 Kč"></textarea>
+            </label>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-primary" id="az-run-btn">Analyzovat inzerát</button>
+              <button type="button" class="btn btn-secondary hidden" id="az-save-local-btn">+ Uložit do mých nálezů</button>
+              <button type="button" class="btn btn-ghost" id="az-clear-btn">Vyčistit</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="surface-card" id="az-result-box">
+          <div class="empty-state">
+            <h3>Výsledek analýzy</h3>
+            <p class="muted">Vlož text inzerátu vlevo nebo klikni na některou z ukázek.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. STAV & NÁVOD -->
+    <section id="tab-status" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Stav skeneru &amp; Návod</h2>
+          <p class="muted">Přehled posledního běhu GitHub Actions, napojených zdrojů, měnových kurzů a rychlých odkazů na Facebook Marketplace.</p>
+        </div>
+      </div>
+
+      <div class="status-grid" id="status-cards"></div>
+
+      <div class="surface-card mt-lg">
+        <div class="card-head-row">
+          <div>
+            <h3>Rychlé vyhledávací odkazy pro Facebook Marketplace</h3>
+            <p class="muted small">Předvyplněné dotazy z tvých aktivních hlídacích psů (seřazeno od nejnovějších). Zkopíruj zajímavý inzerát a vlož ho do <strong>Rychlého analyzátoru</strong>.</p>
+          </div>
+          <label class="field inline-city">
+            <span>Lokalita FB:</span>
+            <select id="fb-city-select" class="select"></select>
+          </label>
+        </div>
+        <div id="fb-links-grid" class="fb-links-grid"></div>
+      </div>
+
+      <div class="surface-card mt-lg guide-card">
+        <h3>Rychlý návod pro provoz 100% zdarma na GitHubu</h3>
+        <ol class="guide-steps">
+          <li><strong>GitHub Pages:</strong> V repozitáři otevři <em>Settings → Pages</em>, nastav Source na <em>Deploy from a branch</em>, větev <code>main</code> a složku <code>/docs</code>.</li>
+          <li><strong>Povolení zápisu pro Actions:</strong> V <em>Settings → Actions → General → Workflow permissions</em> vyber <em>Read and write permissions</em>, aby cron skript mohl zapisovat nové nabídky do <code>docs/data/</code>.</li>
+          <li><strong>GitHub Secrets (Settings → Secrets and variables → Actions):</strong>
+            <ul>
+              <li><code>NTFY_TOPIC</code> — unikátní název kanálu na <a href="https://ntfy.sh" target="_blank" rel="noopener">ntfy.sh</a> pro okamžité push notifikace na mobil zdarma bez registrace.</li>
+              <li><code>GEMINI_API_KEY</code> nebo <code>OPENAI_API_KEY</code> — volitelné AI dočítání a kontrola podezřelých inzerátů (bez klíče funguje offline katalog).</li>
+              <li><code>EBAY_CLIENT_ID</code> a <code>EBAY_CLIENT_SECRET</code> — volitelné oficiální klíče pro eBay Browse API (trh <code>EBAY_DE</code>).</li>
+              <li><code>APIFY_TOKEN</code> — volitelný token pro automatické stahování Facebook Marketplace.</li>
+            </ul>
+          </li>
+          <li><strong>Instalace na mobil (PWA):</strong> Otevři GitHub Pages URL v Chrome (Android) → <em>Přidat na plochu / Nainstalovat aplikaci</em>, nebo v Safari (iOS) → <em>Sdílet → Přidat na plochu</em>.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="mobile-nav" aria-label="Mobilní navigace">
+    <button type="button" class="mnav-btn active" data-tab="feed">
+      <span class="mnav-icon">◈</span>
+      <span>Nabídky</span>
+    </button>
+    <button type="button" class="mnav-btn" data-tab="watchlists">
+      <span class="mnav-icon">◎</span>
+      <span>Hlídací</span>
+    </button>
+    <button type="button" class="mnav-btn" data-tab="analyzer">
+      <span class="mnav-icon">⚡</span>
+      <span>Analyzátor</span>
+    </button>
+    <button type="button" class="mnav-btn" data-tab="status">
+      <span class="mnav-icon">⚙</span>
+      <span>Stav</span>
+    </button>
+  </nav>
+
+  <!-- Deal Detail Modal -->
+  <div id="deal-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <div id="modal-badges" class="badges-row"></div>
+          <h3 id="modal-title"></h3>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="modal-close-btn" aria-label="Zavřít detail">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-foot" id="modal-foot"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
