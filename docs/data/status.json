@@ -1,6 +1,6 @@
 {
-  "lastRunAt": "2026-12-24T15:44:08.326Z",
-  "durationMs": 22864,
+  "lastRunAt": "2026-12-24T15:53:12.133Z",
+  "durationMs": 25694,
   "trigger": "workflow_dispatch",
   "repository": "petrkrtek81-byte/tracker-",
   "aiProvider": "catalog-offline",
@@ -40,13 +40,13 @@
       "TRY": 0.445
     },
     "source": "cnb",
-    "fetchedAt": "2026-12-24T15:44:09.042Z"
+    "fetchedAt": "2026-12-24T15:53:12.940Z"
   },
   "stats": {
     "activeWatchlists": 3,
-    "rawFetched": 223,
+    "rawFetched": 239,
     "filteredOut": 3,
-    "newDeals": 220,
+    "newDeals": 118,
     "totalStored": 120,
     "notified": 0,
     "aiEvaluationsUsed": 0,
@@ -55,7 +55,7 @@
   "sources": {
     "bazos": {
       "status": "ok",
-      "fetched": 223,
+      "fetched": 239,
       "warnings": []
     },
     "ebay": {
@@ -82,9 +82,9 @@
       "watchlistId": "pc-flip-gaming",
       "watchlistName": "Levné PC & Herní sestavy",
       "mode": "pc_flip",
-      "query": "pc rtx",
+      "query": "pc sestava",
       "city": "prague",
-      "url": "https://www.facebook.com/marketplace/prague/search/?query=pc+rtx&minPrice=2500&maxPrice=25000&sortBy=creation_time_descend&exact=false"
+      "url": "https://www.facebook.com/marketplace/prague/search/?query=pc+sestava&minPrice=2500&maxPrice=25000&sortBy=creation_time_descend&exact=false"
     },
     {
       "watchlistId": "pc-flip-gaming",
