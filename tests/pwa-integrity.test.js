@@ -65,4 +65,50 @@ describe('PWA, GitHub Pages & Config Integrity', () => {
     assert.ok(cfg.watchlists.some((w) => w.mode === 'pc_flip'));
     assert.ok(cfg.watchlists.some((w) => w.mode === 'general'));
   });
+
+  it('PWA obsahuje kompletní podporu oznámení pro iOS (banner, modal, SW notificationclick)', async () => {
+    const [sw, html, css, app] = await Promise.all([
+      readFile(resolve(ROOT, 'docs/sw.js'), 'utf8'),
+      readFile(resolve(ROOT, 'docs/index.html'), 'utf8'),
+      readFile(resolve(ROOT, 'docs/styles.css'), 'utf8'),
+      readFile(resolve(ROOT, 'docs/app.js'), 'utf8'),
+    ]);
+
+    assert.match(sw, /addEventListener\(\s*'notificationclick'/);
+    assert.match(sw, /event\.notification\.close\(\)/);
+    assert.match(sw, /clients\.openWindow/);
+
+    for (const id of [
+      'notify-nav-btn',
+      'notify-prompt-banner',
+      'notify-banner-enable-btn',
+      'notify-banner-guide-btn',
+      'notify-banner-dismiss-btn',
+      'notify-modal',
+      'notify-modal-status',
+      'notify-modal-enable-btn',
+      'notify-modal-test-btn',
+      'notify-min-score',
+      'notify-ntfy-topic',
+      'notify-copy-topic-btn',
+      'notify-open-ntfy-link',
+    ]) {
+      assert.ok(html.includes(`id="${id}"`), `Chybí element #${id} v docs/index.html`);
+    }
+
+    assert.match(css, /\.notify-banner\b/);
+    assert.match(css, /\.btn-notify-on\b/);
+
+    for (const symbol of [
+      'NOTIFY_PREFS_KEY',
+      'isIosDevice',
+      'isStandalonePwa',
+      'showSystemNotification',
+      'requestBrowserNotifications',
+      'checkNewDealsAndNotify',
+      'setupNotificationFeature',
+    ]) {
+      assert.ok(app.includes(symbol), `Chybí symbol ${symbol} v docs/app.js`);
+    }
+  });
 });

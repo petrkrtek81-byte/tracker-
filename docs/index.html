@@ -40,6 +40,7 @@
 
       <div class="topbar-actions">
         <span class="offline-pill hidden" id="offline-indicator" title="Aplikace běží z offline cache">Offline</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="notify-nav-btn" title="Nastavit iOS a mobilní oznámení">🔔 Oznámení</button>
         <button type="button" class="btn btn-ghost btn-sm hidden" id="install-pwa-btn">Nainstalovat</button>
         <button type="button" class="btn btn-secondary btn-sm" id="refresh-data-btn" title="Načíst nejnovější data">↻ Obnovit</button>
       </div>
@@ -47,6 +48,15 @@
   </header>
 
   <main class="main-wrap">
+    <div class="notify-banner hidden" id="notify-prompt-banner">
+      <div class="notify-banner-text" id="notify-banner-text"></div>
+      <div class="notify-banner-actions">
+        <button type="button" class="btn btn-primary btn-xs" id="notify-banner-enable-btn">🔔 Zapnout oznámení</button>
+        <button type="button" class="btn btn-secondary btn-xs" id="notify-banner-guide-btn">Nastavení iOS</button>
+        <button type="button" class="btn btn-ghost btn-xs" id="notify-banner-dismiss-btn" aria-label="Skrýt">✕</button>
+      </div>
+    </div>
+
     <!-- 1. NABÍDKY (FEED) -->
     <section id="tab-feed" class="tab-panel active">
       <div class="kpi-strip" id="feed-kpis"></div>
@@ -349,6 +359,64 @@
       </div>
       <div class="modal-body" id="modal-body"></div>
       <div class="modal-foot" id="modal-foot"></div>
+    </div>
+  </div>
+
+  <!-- iOS / PWA Notification Setup Modal -->
+  <div id="notify-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="notify-modal-title">
+    <div class="modal-backdrop" id="notify-modal-backdrop"></div>
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <div class="badges-row"><span class="badge">Oznámení &amp; iOS</span></div>
+          <h3 id="notify-modal-title">Upozornění na výhodné nabídky</h3>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="notify-modal-close-btn" aria-label="Zavřít nastavení oznámení">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="notify-modal-status" class="notice-banner" style="margin-bottom: 14px;"></div>
+
+        <section style="margin-bottom: 18px;">
+          <h4 style="margin: 0 0 8px;">1. Oznámení přímo z apky (iOS Plocha / Android / PC)</h4>
+          <p style="margin: 0 0 10px; font-size: 0.92rem; opacity: 0.85;">
+            Na iPhonu (iOS 16.4+) funguje <code>Notification</code> pouze při spuštění apky z ikony na ploše
+            (v Safari klepni na <strong>Sdílet (□↑) → Přidat na plochu</strong>).
+          </p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px;">
+            <button type="button" class="btn btn-primary btn-sm" id="notify-modal-enable-btn">🔔 Povolit oznámení v apce</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="notify-modal-test-btn">Odeslat testovací oznámení</button>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px; max-width: 280px;">
+            <label for="notify-min-score" style="font-size: 0.88rem; opacity: 0.85;">Minimální skóre pro upozornění (0–100)</label>
+            <input type="number" id="notify-min-score" min="0" max="100" step="1" value="72" style="padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border, #2a3346); background: var(--bg, #0b0f17); color: inherit; font: inherit;" />
+          </div>
+        </section>
+
+        <hr style="border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 16px 0;" />
+
+        <section>
+          <h4 style="margin: 0 0 8px;">2. Okamžitý push na iPhone i při zavřené apce (ntfy)</h4>
+          <p style="margin: 0 0 10px; font-size: 0.92rem; opacity: 0.85;">
+            Skener na GitHub Actions běží každých 30 minut. Aby iPhone pípnul okamžitě i při úplně zavřené apce,
+            nainstaluj zdarma <strong>ntfy</strong> z App Storu, přidej téma níže a ulož ho do GitHub Secrets jako <code>NTFY_TOPIC</code>.
+          </p>
+          <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px;">
+            <label for="notify-ntfy-topic" style="font-size: 0.88rem; opacity: 0.85;">Tvé soukromé téma (NTFY_TOPIC)</label>
+            <input type="text" id="notify-ntfy-topic" placeholder="např. dealradar-cz-xxxxxxxx" style="padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border, #2a3346); background: var(--bg, #0b0f17); color: inherit; font: inherit;" />
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+            <button type="button" class="btn btn-ghost btn-sm" id="notify-copy-topic-btn">📋 Kopírovat téma</button>
+            <a id="notify-open-ntfy-link" class="btn btn-primary btn-sm" href="ntfy://ntfy.sh/">📲 Otevřít v aplikaci ntfy</a>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.88rem;">
+            <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener noreferrer">Stáhnout ntfy v App Storu ↗</a>
+            <a href="https://github.com/petrkrtek81-byte/tracker-/settings/secrets/actions" target="_blank" rel="noopener noreferrer">Nastavit NTFY_TOPIC v GitHub Secrets ↗</a>
+          </div>
+        </section>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost btn-sm" id="notify-modal-done-btn">Hotovo</button>
+      </div>
     </div>
   </div>
 

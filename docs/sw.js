@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dealradar-cz-v4';
+const CACHE_NAME = 'dealradar-cz-v5';
 
 const APP_SHELL_ASSETS = [
   './',
@@ -68,5 +68,28 @@ self.addEventListener('fetch', (event) => {
         return caches.match(req).then((cached) => cached || res);
       })
       .catch(() => caches.match(req))
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = event.notification.data?.url || './';
+
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if ('focus' in client) {
+          client.focus();
+          if (targetUrl && targetUrl !== './' && 'navigate' in client) {
+            return client.navigate(targetUrl).catch(() => self.clients.openWindow(targetUrl));
+          }
+          return client;
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
+      return undefined;
+    })
   );
 });

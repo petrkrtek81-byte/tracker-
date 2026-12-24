@@ -5,6 +5,7 @@ import { FB_CITIES, generateFacebookSearchLinks } from './shared/fbLinks.js';
 const LOCAL_DEALS_KEY = 'dealradar_local_deals_v1';
 const WATCHLISTS_OVERRIDE_KEY = 'dealradar_watchlists_override_v1';
 const GH_SETTINGS_KEY = 'dealradar_gh_settings_v1';
+const NOTIFY_PREFS_KEY = 'dealradar_notify_prefs_v1';
 
 const MODE_LABELS = {
   pc_flip: 'Levné PC',
@@ -125,6 +126,8 @@ async function fetchInitialData() {
   }
 
   renderAll();
+  updateNotificationUi();
+  checkNewDealsAndNotify(state.deals);
 }
 
 function getCombinedDeals() {
@@ -1220,6 +1223,373 @@ function setupEventListeners() {
   });
 }
 
+function isIosDevice() {
+  const ua = navigator.userAgent || '';
+  return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+function isStandalonePwa() {
+  return window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+}
+
+function hasNotificationApi() {
+  return typeof window !== 'undefined' && 'Notification' in window;
+}
+
+function getNotificationPermission() {
+  return hasNotificationApi() ? Notification.permission : 'unsupported';
+}
+
+function generateNtfyTopic() {
+  const rand = Math.random().toString(36).slice(2, 10);
+  return `dealradar-cz-${rand}`;
+}
+
+function loadNotifyPrefs() {
+  const defaults = {
+    enabled: false,
+    minScore: 72,
+    dismissedBanner: false,
+    ntfyTopic: '',
+    notifiedIds: [],
+  };
+  try {
+    const raw = localStorage.getItem(NOTIFY_PREFS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      const merged = { ...defaults, ...parsed };
+      if (!merged.ntfyTopic) {
+        merged.ntfyTopic = generateNtfyTopic();
+        localStorage.setItem(NOTIFY_PREFS_KEY, JSON.stringify(merged));
+      }
+      return merged;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  defaults.ntfyTopic = generateNtfyTopic();
+  try {
+    localStorage.setItem(NOTIFY_PREFS_KEY, JSON.stringify(defaults));
+  } catch {
+    // ignore storage errors
+  }
+  return defaults;
+}
+
+function saveNotifyPrefs(prefs) {
+  try {
+    localStorage.setItem(NOTIFY_PREFS_KEY, JSON.stringify(prefs));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+async function showSystemNotification(title, options = {}) {
+  if (!hasNotificationApi() || Notification.permission !== 'granted') return false;
+  const payload = {
+    icon: './icons/icon-192.png',
+    badge: './icons/icon-192.png',
+    ...options,
+  };
+  try {
+    if ('serviceWorker' in navigator) {
+      const reg = await navigator.serviceWorker.ready;
+      if (reg && typeof reg.showNotification === 'function') {
+        await reg.showNotification(title, payload);
+        return true;
+      }
+    }
+    const notif = new Notification(title, payload);
+    notif.onclick = () => {
+      window.focus();
+      if (payload.data?.url) window.open(payload.data.url, '_blank', 'noopener');
+      notif.close();
+    };
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function openNotifyModal() {
+  updateNotificationUi();
+  const modal = document.getElementById('notify-modal');
+  if (modal) modal.classList.remove('hidden');
+}
+
+function closeNotifyModal() {
+  const modal = document.getElementById('notify-modal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function updateNotificationUi() {
+  const prefs = loadNotifyPrefs();
+  const perm = getNotificationPermission();
+  const ios = isIosDevice();
+  const standalone = isStandalonePwa();
+  const active = Boolean(prefs.enabled && perm === 'granted');
+
+  const navBtn = document.getElementById('notify-nav-btn');
+  if (navBtn) {
+    navBtn.classList.toggle('btn-notify-on', active);
+    navBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    if (active) {
+      navBtn.textContent = '🔔 Oznámení zapnuta';
+    } else if (perm === 'denied') {
+      navBtn.textContent = '🔕 Oznámení';
+    } else {
+      navBtn.textContent = '🔔 Oznámení';
+    }
+  }
+
+  const banner = document.getElementById('notify-prompt-banner');
+  if (banner) {
+    const shouldHide = Boolean(prefs.dismissedBanner || active);
+    banner.classList.toggle('hidden', shouldHide);
+
+    const titleEl = document.getElementById('notify-banner-title') || banner.querySelector('.notify-banner-text strong');
+    const descEl = document.getElementById('notify-banner-desc') || banner.querySelector('.notify-banner-text span, .notify-banner-text p');
+    const enableBtn = document.getElementById('notify-banner-enable-btn');
+
+    if (ios && !standalone) {
+      if (titleEl) titleEl.textContent = '📱 Zapni si oznámení na iPhonu (iOS)';
+      if (descEl) descEl.textContent = 'V Safari klepni na Sdílet (□↑) → Přidat na plochu, otevři apku z plochy a povol oznámení (nebo zapni ntfy push).';
+      if (enableBtn) enableBtn.textContent = 'Nastavit pro iOS';
+    } else if (perm === 'denied') {
+      if (titleEl) titleEl.textContent = '🔕 Oznámení v prohlížeči jsou zablokovaná';
+      if (descEl) descEl.textContent = 'Povol je v nastavení iOS/prohlížeče, nebo nastav push notifikace přes ntfy.';
+      if (enableBtn) enableBtn.textContent = 'Otevřít návod';
+    } else {
+      if (titleEl) titleEl.textContent = '🔔 Chceš dostávat upozornění na top nabídky?';
+      if (descEl) descEl.textContent = 'Zapni oznámení v apce (funguje i na iOS z plochy) nebo okamžitý iPhone push přes ntfy.';
+      if (enableBtn) enableBtn.textContent = '🔔 Zapnout oznámení';
+    }
+  }
+
+  const statusBox = document.getElementById('notify-modal-status');
+  if (statusBox) {
+    if (ios && !standalone) {
+      statusBox.innerHTML = '<strong>Režim: iOS Safari (v prohlížeči)</strong><br>Apple povoluje webová oznámení na iPhonu až po přidání na plochu: klepni v Safari na <strong>Sdílet (□↑) → Přidat na plochu</strong> a otevři apku z plochy. Pro okamžitý push i při zavřené apce můžeš rovnou použít <strong>ntfy</strong> níže.';
+    } else if (!hasNotificationApi()) {
+      statusBox.innerHTML = '<strong>Webová oznámení nejsou v tomto prohlížeči podporována.</strong><br>Pro push na mobil i při zavřené apce využij <strong>ntfy</strong> níže.';
+    } else if (active) {
+      statusBox.innerHTML = `<strong>✅ Oznámení v apce jsou aktivní</strong>${ios ? ' (iOS apka na ploše)' : ''}. Sledujeme nabídky se skóre ≥ ${prefs.minScore}.`;
+    } else if (perm === 'denied') {
+      statusBox.innerHTML = '<strong>⚠️ Oznámení jsou v prohlížeči nebo iOS zablokovaná.</strong><br>Povol je v Nastavení systému / webu, nebo použij spolehlivý push na pozadí přes <strong>ntfy</strong> níže.';
+    } else {
+      const lead = ios && standalone
+        ? '📱 iOS apka je spuštěna z plochy a připravena na oznámení!'
+        : '🔔 Oznámení jsou připravena k zapnutí.';
+      statusBox.innerHTML = `<strong>${lead}</strong><br>Klepni níže na <em>Povolit oznámení v apce</em> a potvrď systémový dialog.`;
+    }
+  }
+
+  const modalEnableBtn = document.getElementById('notify-modal-enable-btn');
+  if (modalEnableBtn) {
+    if (active) {
+      modalEnableBtn.textContent = '✅ Oznámení aktivní';
+      modalEnableBtn.disabled = true;
+    } else if (ios && !standalone && !hasNotificationApi()) {
+      modalEnableBtn.textContent = 'Nejprve přidej apku na plochu v Safari';
+      modalEnableBtn.disabled = true;
+    } else {
+      modalEnableBtn.textContent = '🔔 Povolit oznámení v apce';
+      modalEnableBtn.disabled = false;
+    }
+  }
+
+  const modalTestBtn = document.getElementById('notify-modal-test-btn');
+  if (modalTestBtn) {
+    modalTestBtn.disabled = perm !== 'granted';
+  }
+
+  const minScoreInput = document.getElementById('notify-min-score');
+  if (minScoreInput && document.activeElement !== minScoreInput) {
+    minScoreInput.value = String(prefs.minScore ?? 72);
+  }
+
+  const topicInput = document.getElementById('notify-ntfy-topic');
+  if (topicInput && document.activeElement !== topicInput) {
+    topicInput.value = prefs.ntfyTopic || '';
+  }
+
+  const openNtfyLink = document.getElementById('notify-open-ntfy-link');
+  if (openNtfyLink) {
+    const cleanTopic = encodeURIComponent((prefs.ntfyTopic || '').trim());
+    openNtfyLink.href = `ntfy://ntfy.sh/${cleanTopic}`;
+  }
+}
+
+async function requestBrowserNotifications() {
+  if (!hasNotificationApi()) {
+    openNotifyModal();
+    return;
+  }
+  if (Notification.permission === 'denied') {
+    updateNotificationUi();
+    openNotifyModal();
+    return;
+  }
+  try {
+    const result = Notification.permission === 'granted'
+      ? 'granted'
+      : await Notification.requestPermission();
+    if (result === 'granted') {
+      const prefs = loadNotifyPrefs();
+      prefs.enabled = true;
+      prefs.dismissedBanner = true;
+      const existingIds = (state.deals || []).map((d) => d.id).filter(Boolean);
+      prefs.notifiedIds = Array.from(new Set([...(prefs.notifiedIds || []), ...existingIds])).slice(-300);
+      saveNotifyPrefs(prefs);
+      updateNotificationUi();
+      await showSystemNotification('DealRadar CZ: Oznámení aktivní 🔔', {
+        body: `Budeme hlásit nové výhodné nabídky se skóre ≥ ${prefs.minScore}.`,
+        tag: 'dealradar-welcome',
+        data: { url: './' },
+      });
+    } else {
+      updateNotificationUi();
+      openNotifyModal();
+    }
+  } catch {
+    updateNotificationUi();
+    openNotifyModal();
+  }
+}
+
+async function checkNewDealsAndNotify(dealsList) {
+  const prefs = loadNotifyPrefs();
+  if (!prefs.enabled || getNotificationPermission() !== 'granted') return;
+  const list = Array.isArray(dealsList) ? dealsList : [];
+  const seen = new Set(prefs.notifiedIds || []);
+
+  if (seen.size === 0 && list.length > 0) {
+    prefs.notifiedIds = list.map((d) => d.id).filter(Boolean).slice(-300);
+    saveNotifyPrefs(prefs);
+    return;
+  }
+
+  const freshDeals = list
+    .filter((d) => d && d.id && !seen.has(d.id) && Number(d.score || 0) >= Number(prefs.minScore || 72))
+    .sort((a, b) => Number(b.score || 0) - Number(a.score || 0));
+
+  for (const d of list) {
+    if (d?.id) seen.add(d.id);
+  }
+  prefs.notifiedIds = Array.from(seen).slice(-300);
+  saveNotifyPrefs(prefs);
+
+  if (freshDeals.length === 0) return;
+
+  if (freshDeals.length === 1) {
+    const deal = freshDeals[0];
+    const priceText = deal.priceCzk ? `${Math.round(deal.priceCzk).toLocaleString('cs-CZ')} Kč` : '';
+    await showSystemNotification(`🔥 ${deal.title || 'Nová výhodná nabídka'}`, {
+      body: `Skóre ${Math.round(deal.score)}/100${priceText ? ` • ${priceText}` : ''}`,
+      tag: `deal-${deal.id}`,
+      data: { url: deal.url || './' },
+    });
+  } else {
+    const top = freshDeals[0];
+    await showSystemNotification(`🔥 ${freshDeals.length} nových výhodných nabídek`, {
+      body: `Top: ${top.title} (skóre ${Math.round(top.score)}/100)`,
+      tag: 'dealradar-batch',
+      data: { url: './' },
+    });
+  }
+}
+
+function setupNotificationFeature() {
+  document.getElementById('notify-nav-btn')?.addEventListener('click', openNotifyModal);
+
+  document.getElementById('notify-banner-enable-btn')?.addEventListener('click', () => {
+    if ((isIosDevice() && !isStandalonePwa()) || !hasNotificationApi() || Notification.permission === 'denied') {
+      openNotifyModal();
+    } else {
+      requestBrowserNotifications();
+    }
+  });
+
+  document.getElementById('notify-banner-guide-btn')?.addEventListener('click', openNotifyModal);
+
+  document.getElementById('notify-banner-dismiss-btn')?.addEventListener('click', () => {
+    const prefs = loadNotifyPrefs();
+    prefs.dismissedBanner = true;
+    saveNotifyPrefs(prefs);
+    updateNotificationUi();
+  });
+
+  document.getElementById('notify-modal-backdrop')?.addEventListener('click', closeNotifyModal);
+  document.getElementById('notify-modal-close-btn')?.addEventListener('click', closeNotifyModal);
+  document.getElementById('notify-modal-done-btn')?.addEventListener('click', closeNotifyModal);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeNotifyModal();
+  });
+
+  document.getElementById('notify-modal-enable-btn')?.addEventListener('click', () => {
+    requestBrowserNotifications();
+  });
+
+  document.getElementById('notify-modal-test-btn')?.addEventListener('click', async () => {
+    const sent = await showSystemNotification('DealRadar CZ: Testovací oznámení ✅', {
+      body: 'Oznámení fungují! Nové top nabídky se ti zobrazí přesně takhle.',
+      tag: 'dealradar-test',
+      data: { url: './' },
+    });
+    if (!sent) openNotifyModal();
+  });
+
+  document.getElementById('notify-min-score')?.addEventListener('change', (e) => {
+    const val = Math.min(100, Math.max(0, Number(e.target.value) || 72));
+    e.target.value = String(val);
+    const prefs = loadNotifyPrefs();
+    prefs.minScore = val;
+    saveNotifyPrefs(prefs);
+    updateNotificationUi();
+  });
+
+  document.getElementById('notify-ntfy-topic')?.addEventListener('input', (e) => {
+    const topic = String(e.target.value || '').trim().replace(/\s+/g, '-');
+    const prefs = loadNotifyPrefs();
+    prefs.ntfyTopic = topic;
+    saveNotifyPrefs(prefs);
+    const openNtfyLink = document.getElementById('notify-open-ntfy-link');
+    if (openNtfyLink) openNtfyLink.href = `ntfy://ntfy.sh/${encodeURIComponent(topic)}`;
+  });
+
+  document.getElementById('notify-copy-topic-btn')?.addEventListener('click', async (e) => {
+    const prefs = loadNotifyPrefs();
+    const topic = (prefs.ntfyTopic || '').trim();
+    if (!topic) return;
+    try {
+      await navigator.clipboard.writeText(topic);
+      const btn = e.currentTarget;
+      const prev = btn.textContent;
+      btn.textContent = '✅ Zkopírováno';
+      setTimeout(() => { btn.textContent = prev; }, 2000);
+    } catch {
+      // Fallback: vyber input pro ruční zkopírování
+      const input = document.getElementById('notify-ntfy-topic');
+      input?.select();
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && navigator.onLine) {
+      fetchInitialData();
+    }
+  });
+
+  setInterval(() => {
+    if (!document.hidden && navigator.onLine) {
+      fetchInitialData();
+    }
+  }, 5 * 60 * 1000);
+
+  updateNotificationUi();
+}
+
 function registerServiceWorker() {
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {
@@ -1229,5 +1599,6 @@ function registerServiceWorker() {
 }
 
 setupEventListeners();
+setupNotificationFeature();
 registerServiceWorker();
 fetchInitialData();
