@@ -342,11 +342,12 @@ function getEffectiveLastRunIso() {
   return bestIso;
 }
 
-function setMonitorFeedback(message = '', { showPatInput = false } = {}) {
+function setMonitorFeedback(message = '', { showPatInput = false, showPatToggle = false } = {}) {
   const row = document.getElementById('monitor-feedback-row');
   const txt = document.getElementById('monitor-feedback-text');
   const patInput = document.getElementById('monitor-pat-input');
   const patBtn = document.getElementById('monitor-pat-save-btn');
+  const patShowBtn = document.getElementById('monitor-pat-show-btn');
   if (!row || !txt) return;
   if (!message) {
     row.classList.add('hidden');
@@ -355,6 +356,7 @@ function setMonitorFeedback(message = '', { showPatInput = false } = {}) {
   txt.textContent = message;
   if (patInput) patInput.classList.toggle('hidden', !showPatInput);
   if (patBtn) patBtn.classList.toggle('hidden', !showPatInput);
+  if (patShowBtn) patShowBtn.classList.toggle('hidden', !showPatToggle || showPatInput);
   row.classList.remove('hidden');
 }
 
@@ -432,12 +434,16 @@ function renderMonitorControlBar() {
     backupEl.textContent = `Záloha: ${ghText} · ${supaText}`;
   }
 
+  if (Date.now() < (state.manualFeedbackUntil || 0)) {
+    return;
+  }
+
   if (!ghRunning && active && staleMin !== null && staleMin >= 22) {
     setMonitorFeedback(
       hasPat
         ? 'GitHub free cron tento interval opozdil. Kliknutím na „Zkontrolovat teď“ spustíš sken hned.'
-        : 'GitHub free cron tento interval mírně pozdržel — automat běží sám na pozadí i bez klíče. Případně můžeš sken spustit ručně v Actions ↗',
-      { showPatInput: false }
+        : 'GitHub free cron tento interval mírně pozdržel — automat běží sám na pozadí i bez klíče.',
+      { showPatInput: false, showPatToggle: !hasPat }
     );
   } else if (!ghRunning) {
     setMonitorFeedback('');
@@ -2059,15 +2065,17 @@ async function handleScanNowClick() {
     btn.textContent = '↻ Kontroluji…';
   }
   try {
+    state.manualFeedbackUntil = Date.now() + 15000;
     await fetchInitialData();
     const ghSaved = loadJsonStorage(GH_SETTINGS_KEY, {});
     const token = String(document.getElementById('gh-token')?.value.trim() || ghSaved.token || '').trim();
     if (token) {
       await triggerGitHubScan();
     } else {
+      state.manualFeedbackUntil = Date.now() + 15000;
       setMonitorFeedback(
-        '✓ Nejnovější data načtena. Automat na GitHubu hlídá sám na pozadí i bez klíče (ruční start případně v Actions ↗).',
-        { showPatInput: false }
+        '✓ Data načtena. Automat běží sám na pozadí bez klíče — pokud chceš pouštět ruční sken tlačítkem:',
+        { showPatInput: false, showPatToggle: true }
       );
     }
   } finally {
@@ -2082,9 +2090,11 @@ async function handleSaveMonitorPat() {
   const patInput = document.getElementById('monitor-pat-input');
   const token = patInput?.value.trim() || '';
   if (!token) {
-    setMonitorFeedback('Vlož prosím GitHub PAT token (Actions: Read & write).', { showPatInput: true });
+    state.manualFeedbackUntil = Date.now() + 60000;
+    setMonitorFeedback('Vlož prosím GitHub PAT token (Actions + Contents: Read & write).', { showPatInput: true });
     return;
   }
+  state.manualFeedbackUntil = 0;
   const ghSaved = loadJsonStorage(GH_SETTINGS_KEY, {});
   const repo = document.getElementById('gh-repo')?.value.trim() || ghSaved.repo || inferRepoFromLocation() || 'petrkrtek81-byte/tracker-';
   const branch = document.getElementById('gh-branch')?.value.trim() || ghSaved.branch || 'main';
@@ -2118,6 +2128,11 @@ function setupEventListeners() {
   document.getElementById('monitor-toggle-btn')?.addEventListener('click', handleToggleMonitor);
   document.getElementById('monitor-scan-now-btn')?.addEventListener('click', handleScanNowClick);
   document.getElementById('monitor-pat-save-btn')?.addEventListener('click', handleSaveMonitorPat);
+  document.getElementById('monitor-pat-show-btn')?.addEventListener('click', () => {
+    state.manualFeedbackUntil = Date.now() + 60000;
+    setMonitorFeedback('Vlož GitHub PAT (github_pat_...) pro ruční spouštění skenů z apky:', { showPatInput: true, showPatToggle: false });
+    document.getElementById('monitor-pat-input')?.focus();
+  });
   document.getElementById('clear-all-deals-btn')?.addEventListener('click', handleClearAllDeals);
 
   // Feed filters

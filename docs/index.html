@@ -107,8 +107,9 @@
         <div class="monitor-feedback hidden" id="monitor-feedback-row">
           <span id="monitor-feedback-text" class="small muted"></span>
           <div class="monitor-feedback-actions">
-            <input type="password" id="monitor-pat-input" class="input input-sm" placeholder="GitHub PAT (github_pat_...)" autocomplete="off">
-            <button type="button" class="btn btn-primary btn-xs" id="monitor-pat-save-btn">Uložit &amp; spustit</button>
+            <input type="password" id="monitor-pat-input" class="input input-sm hidden" placeholder="GitHub PAT (github_pat_...)" autocomplete="off">
+            <button type="button" class="btn btn-primary btn-xs hidden" id="monitor-pat-save-btn">Uložit &amp; spustit</button>
+            <button type="button" class="btn btn-ghost btn-xs hidden" id="monitor-pat-show-btn">Zadat GitHub token</button>
             <a href="https://github.com/petrkrtek81-byte/tracker-/actions/workflows/scan.yml" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-xs">Actions ↗</a>
           </div>
         </div>
@@ -256,7 +257,7 @@
             <hr class="divider">
 
             <details class="gh-sync-box">
-              <summary>Pokročilé: Přímé uložení na GitHub (nepovinné)</summary>
+              <summary>Přímé uložení &amp; GitHub PAT token (volitelné)</summary>
               <p class="muted small"><strong>Aplikace funguje naplno i bez jakéhokoli GitHub klíče.</strong> Hlídání na pozadí běží z GitHubu automaticky samo a změny se ukládají ihned v prohlížeči. Token potřebuješ jen pokud chceš z mobilu přepsat soubor přímo v repozitáři.</p>
               <div class="form-grid compact">
                 <label class="field">
