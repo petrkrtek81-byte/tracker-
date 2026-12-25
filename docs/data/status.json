@@ -1,8 +1,8 @@
 {
   "status": "ok",
   "paused": false,
-  "lastRunAt": "2026-12-25T17:47:03.017Z",
-  "durationMs": 17264,
+  "lastRunAt": "2026-12-25T18:01:42.751Z",
+  "durationMs": 14332,
   "scanIntervalMinutes": 10,
   "homePostalCode": "41712",
   "trigger": "workflow_dispatch",
@@ -44,7 +44,7 @@
       "TRY": 0.445
     },
     "source": "cnb",
-    "fetchedAt": "2026-12-25T17:47:03.756Z"
+    "fetchedAt": "2026-12-25T18:01:43.368Z"
   },
   "stats": {
     "activeWatchlists": 2,
@@ -55,9 +55,9 @@
     "totalStored": 2,
     "notified": 0,
     "aiEvaluationsUsed": 0,
-    "bazosDetailFetches": 5,
-    "marketCompsPoolSize": 736,
-    "marketTotalReported": 6520
+    "bazosDetailFetches": 1,
+    "marketCompsPoolSize": 733,
+    "marketTotalReported": 6532
   },
   "sources": {
     "bazos": {
@@ -221,7 +221,6 @@
     "bazos:228145786",
     "bazos:228143861",
     "bazos:228142578",
-    "bazos:228118658",
     "bazos:228103132",
     "bazos:227852689",
     "bazos:227852317",
@@ -236,6 +235,7 @@
     "bazos:228046679",
     "bazos:228042838",
     "bazos:228037115",
+    "bazos:228005162",
     "bazos:228110876",
     "bazos:227654876",
     "bazos:227666045",
@@ -285,6 +285,7 @@
     "bazos:227871051",
     "bazos:227835208",
     "bazos:227103920",
+    "bazos:228148616",
     "bazos:228143198",
     "bazos:228138177",
     "bazos:228136784",
@@ -328,7 +329,6 @@
     "bazos:227507593",
     "bazos:227481907",
     "bazos:227444944",
-    "bazos:227428416",
     "bazos:227417331",
     "bazos:228135515",
     "bazos:228119556",
@@ -362,10 +362,11 @@
     "bazos:226912398",
     "bazos:226883665",
     "bazos:226881311",
+    "bazos:228118658",
+    "bazos:227428416",
     "bazos:228123296",
     "bazos:228120320",
     "bazos:227855066",
-    "bazos:228005162",
     "bazos:228043604",
     "bazos:227958796",
     "bazos:227958824",
@@ -410,12 +411,12 @@
     "bazos:228012259"
   ],
   "backup": {
-    "githubSyncedAt": "2026-12-25T17:47:03.017Z",
+    "githubSyncedAt": "2026-12-25T18:01:42.751Z",
     "supabase": {
       "enabled": true,
       "ok": true,
       "status": "ok",
-      "backedUpAt": "2026-12-25T17:47:20.285Z",
+      "backedUpAt": "2026-12-25T18:01:57.087Z",
       "dealsUpserted": 2,
       "error": null
     }
