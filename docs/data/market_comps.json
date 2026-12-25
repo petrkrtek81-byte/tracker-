@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-25T20:42:18.555Z",
-  "poolCount": 741,
-  "totalMarketReported": 6561,
+  "generatedAt": "2026-12-25T21:01:38.091Z",
+  "poolCount": 740,
+  "totalMarketReported": 6559,
   "moto": {
     "KTM|SX-F|250": {
       "compsCount": 7,
@@ -107,7 +107,7 @@
     },
     "KTM": {
       "compsCount": 104,
-      "rawCount": 113,
+      "rawCount": 112,
       "medianCzk": 95000,
       "p25Czk": 75000,
       "minCzk": 36000,
@@ -1156,16 +1156,16 @@
       ]
     },
     "KTM|EXC-F": {
-      "compsCount": 21,
-      "rawCount": 25,
-      "medianCzk": 125000,
-      "p25Czk": 109000,
+      "compsCount": 20,
+      "rawCount": 24,
+      "medianCzk": 123000,
+      "p25Czk": 99000,
       "minCzk": 70000,
-      "maxCzk": 247925,
-      "quickSalePriceCzk": 100000,
+      "maxCzk": 185950,
+      "quickSalePriceCzk": 98500,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 17,
+        "bazos": 16,
         "sbazar": 4
       },
       "samples": [
@@ -1198,11 +1198,11 @@
           "year": 2020
         },
         {
-          "title": "KTM 500 EXC-F 2027",
-          "priceCzk": 247925,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/228142098/ktm-500-exc-f-2027.php",
-          "year": 2027
+          "title": "KTM EXC-F 500 2024",
+          "priceCzk": 185950,
+          "source": "sbazar",
+          "url": "https://www.sbazar.cz/81-ostatni-motocykly/detail/236100529",
+          "year": 2024
         }
       ]
     },
@@ -2245,17 +2245,16 @@
       ]
     },
     "KTM|EXC-F|500": {
-      "compsCount": 2,
-      "rawCount": 2,
-      "medianCzk": 206000,
+      "compsCount": 1,
+      "rawCount": 1,
+      "medianCzk": 186000,
       "p25Czk": 186000,
       "minCzk": 185950,
-      "maxCzk": 247925,
-      "quickSalePriceCzk": 165000,
+      "maxCzk": 185950,
+      "quickSalePriceCzk": 149000,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "sbazar": 1,
-        "bazos": 1
+        "sbazar": 1
       },
       "samples": [
         {
@@ -2264,13 +2263,6 @@
           "source": "sbazar",
           "url": "https://www.sbazar.cz/81-ostatni-motocykly/detail/236100529",
           "year": 2024
-        },
-        {
-          "title": "KTM 500 EXC-F 2027",
-          "priceCzk": 247925,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/228142098/ktm-500-exc-f-2027.php",
-          "year": 2027
         }
       ]
     },
@@ -4604,28 +4596,6 @@
         }
       ]
     },
-    "rtx-5070-ti": {
-      "compsCount": 1,
-      "rawCount": 1,
-      "medianCzk": 66500,
-      "p25Czk": 66500,
-      "minCzk": 66490,
-      "maxCzk": 66490,
-      "quickSalePriceCzk": 53200,
-      "discountPolicyPct": 20,
-      "sourceCounts": {
-        "sbazar": 1
-      },
-      "samples": [
-        {
-          "title": "PC na hry RTX 5070 Ti + Ryzen 7 7800X3D",
-          "priceCzk": 66490,
-          "source": "sbazar",
-          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237059848",
-          "year": null
-        }
-      ]
-    },
     "rx-9070-xt": {
       "compsCount": 3,
       "rawCount": 3,
@@ -4659,6 +4629,28 @@
           "priceCzk": 57990,
           "source": "sbazar",
           "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237059359",
+          "year": null
+        }
+      ]
+    },
+    "rtx-5070-ti": {
+      "compsCount": 1,
+      "rawCount": 1,
+      "medianCzk": 66500,
+      "p25Czk": 66500,
+      "minCzk": 66490,
+      "maxCzk": 66490,
+      "quickSalePriceCzk": 53200,
+      "discountPolicyPct": 20,
+      "sourceCounts": {
+        "sbazar": 1
+      },
+      "samples": [
+        {
+          "title": "PC na hry RTX 5070 Ti + Ryzen 7 7800X3D",
+          "priceCzk": 66490,
+          "source": "sbazar",
+          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237059848",
           "year": null
         }
       ]

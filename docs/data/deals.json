@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-25T20:42:18.555Z",
-  "marketCompsPoolSize": 741,
-  "marketTotalReported": 6561,
+  "generatedAt": "2026-12-25T21:01:38.091Z",
+  "marketCompsPoolSize": 740,
+  "marketTotalReported": 6559,
   "count": 2,
   "deals": [
     {
@@ -24,7 +24,7 @@
       "originalAmount": 104999,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-25T15:04:43.664Z",
-      "lastSeenAt": "2026-12-25T20:42:18.555Z",
+      "lastSeenAt": "2026-12-25T21:01:38.091Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -127,7 +127,7 @@
       "originalAmount": 107000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-25T15:04:43.664Z",
-      "lastSeenAt": "2026-12-25T20:42:18.555Z",
+      "lastSeenAt": "2026-12-25T21:01:38.091Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -157,7 +157,7 @@
         "discountPct": 17,
         "recommendation": "Dobrá cena",
         "score": 76,
-        "summaryReason": "Husqvarna FC 450 (2023, 103 mth) – trh ~129 000 Kč, 100% prodej (-20 %): 103 000 Kč. Vzhled: Vzhled neuveden (ověřit foto). AI: Husqvarna FC 450 2023 má 103 mth, po servisu ventilů. Vzhledově odpovídá běžnému opotřebení. Cena 107 tisíc je na ročník nezvykle nízká, pozor na možný skrytý problém.",
+        "summaryReason": "Husqvarna FC 450 (2023, 103 mth) – trh ~129 000 Kč, 100% prodej (-20 %): 103 000 Kč. Vzhled: Vzhled neuveden (ověřit foto).",
         "postalCode": "47001",
         "country": "CZ",
         "distanceKm": 48,
