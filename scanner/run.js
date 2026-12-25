@@ -218,13 +218,22 @@ export async function runScanner(options = {}) {
     }
 
     const isNew = !prevDeal;
-    const maxAi = config.settings.maxAiEvaluationsPerRun ?? 8;
-    if (isNew && llmAnalyzer.getProviderName() !== 'catalog-offline' && evaluation.score >= 55 && aiEvaluationsUsed < maxAi) {
+    const prevWasOffline = !prevDeal || (prevDeal.evaluation?.analysisProvider || 'catalog-offline') === 'catalog-offline';
+    const maxAi = config.settings.maxAiEvaluationsPerRun ?? 12;
+    if (prevWasOffline && llmAnalyzer.getProviderName() !== 'catalog-offline' && evaluation.score >= 55 && aiEvaluationsUsed < maxAi) {
       aiEvaluationsUsed++;
       evaluation = await llmAnalyzer.analyze(rawItem, wl.mode, evaluation);
       if (evaluation.filteredOut) {
         filteredOutCount++;
         continue;
+      }
+    } else if (!isNew && prevDeal?.evaluation?.analysisProvider && prevDeal.evaluation.analysisProvider !== 'catalog-offline') {
+      evaluation.aiNote = prevDeal.evaluation.aiNote ?? null;
+      evaluation.aiPhotoChecked = prevDeal.evaluation.aiPhotoChecked ?? false;
+      evaluation.analysisProvider = prevDeal.evaluation.analysisProvider;
+      if (prevDeal.evaluation.visualCondition && evaluation.visualTier === 'unspecified') {
+        evaluation.visualCondition = prevDeal.evaluation.visualCondition;
+        evaluation.visualTier = prevDeal.evaluation.visualTier;
       }
     } else {
       evaluation.analysisProvider = evaluation.analysisProvider || 'catalog-offline';
@@ -253,7 +262,7 @@ export async function runScanner(options = {}) {
       location: rawItem.location || 'ČR',
       postalCode: evaluation.postalCode ?? null,
       distanceKm: evaluation.distanceKm ?? null,
-      imageUrl: rawItem.imageUrl || null,
+      imageUrl: rawItem.imageUrl || prevDeal?.imageUrl || null,
       postedDateText: rawItem.postedDateText || '',
       priceText: rawItem.priceText || '',
       currency: rawItem.currency || 'CZK',
@@ -293,7 +302,7 @@ export async function runScanner(options = {}) {
     if (processedDealsMap.has(prev.id)) continue;
     const prevWl = wlById.get(prev.watchlistId) || { mode: prev.mode };
     if (prevWl.enabled === false) continue;
-    const reEval = evaluateListing(
+    let reEval = evaluateListing(
       {
         ...prev,
         priceCzk: prev.evaluation?.buyPriceCzk ?? null
@@ -309,6 +318,25 @@ export async function runScanner(options = {}) {
       }
     );
     if (reEval.filteredOut) continue;
+    const maxAi = config.settings.maxAiEvaluationsPerRun ?? 12;
+    if ((prev.evaluation?.analysisProvider || 'catalog-offline') === 'catalog-offline' && llmAnalyzer.getProviderName() !== 'catalog-offline' && reEval.score >= 55 && aiEvaluationsUsed < maxAi) {
+      aiEvaluationsUsed++;
+      reEval = await llmAnalyzer.analyze(prev, prevWl.mode, reEval);
+      if (reEval.filteredOut) continue;
+    } else {
+      reEval = {
+        ...reEval,
+        aiNote: prev.evaluation?.aiNote ?? null,
+        aiPhotoChecked: prev.evaluation?.aiPhotoChecked ?? false,
+        visualCondition: prev.evaluation?.visualCondition && reEval.visualTier === 'unspecified'
+          ? prev.evaluation.visualCondition
+          : reEval.visualCondition,
+        visualTier: prev.evaluation?.visualCondition && reEval.visualTier === 'unspecified'
+          ? prev.evaluation.visualTier
+          : reEval.visualTier,
+        analysisProvider: prev.evaluation?.analysisProvider || 'catalog-offline'
+      };
+    }
     if (prevWl.onlyCheap === true || config.settings.onlyFaktCheap === true) {
       const cheapCheck = isFaktCheapDeal(reEval, prevWl);
       if (!cheapCheck.accepted) continue;
@@ -317,11 +345,7 @@ export async function runScanner(options = {}) {
       ...prev,
       postalCode: reEval.postalCode ?? prev.postalCode ?? null,
       distanceKm: reEval.distanceKm ?? prev.distanceKm ?? null,
-      evaluation: {
-        ...reEval,
-        aiNote: prev.evaluation?.aiNote ?? null,
-        analysisProvider: prev.evaluation?.analysisProvider || 'catalog-offline'
-      }
+      evaluation: reEval
     });
   }
 

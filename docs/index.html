@@ -2,7 +2,7 @@
 <html lang="cs">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#070708">
   <meta name="description" content="DealRadar CZ — minimalistický hlídač výhodných celých PC a cross motorek v ČR.">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -365,11 +365,14 @@
               <button type="button" class="btn btn-ghost" id="az-clear-btn">Vyčistit</button>
             </div>
 
-            <details class="gh-sync-box" id="az-ai-box">
-              <summary>Volitelné: AI hodnocení fotky (Gemini klíč jen v prohlížeči)</summary>
-              <p class="muted small">Bez klíče funguje automatické čtení textu (OCR) ze screenshotů zdarma. S bezplatným klíčem z Google AI Studio dokáže analyzátor z fotky poznat i vzhled motorky nebo kompletnost PC.</p>
+            <details class="gh-sync-box" id="az-ai-box" open>
+              <summary>
+                <span>Gemini AI kontrola (text i fotky)</span>
+                <span class="badge badge-mode" id="az-gemini-pill">Nepřipojeno</span>
+              </summary>
+              <p class="muted small">S klíčem Gemini 2.5 Flash (zdarma na <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio ↗</a>, ukládá se jen v prohlížeči) AI automaticky prověří jak přiloženou fotku (vzhled, kompletnost PC/motorky), tak podezřelé popisy.</p>
               <div class="inline-add-row">
-                <input type="password" id="az-gemini-key" class="input" placeholder="AIza... (volitelné, ukládá se jen lokálně)" autocomplete="off">
+                <input type="password" id="az-gemini-key" class="input" placeholder="AIza... (klíč z Google AI Studio)" autocomplete="off">
                 <button type="button" class="btn btn-secondary btn-sm" id="az-save-gemini-btn">Uložit</button>
               </div>
               <small class="hint" id="az-gemini-status"></small>
@@ -449,19 +452,19 @@
   <!-- Mobile Bottom Nav -->
   <nav class="mobile-nav" aria-label="Mobilní navigace">
     <button type="button" class="mnav-btn active" data-tab="feed">
-      <span class="mnav-icon">◈</span>
+      <svg class="mnav-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
       <span>Nabídky</span>
     </button>
     <button type="button" class="mnav-btn" data-tab="watchlists">
-      <span class="mnav-icon">◎</span>
+      <svg class="mnav-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="5"/></svg>
       <span>Hlídací</span>
     </button>
     <button type="button" class="mnav-btn" data-tab="analyzer">
-      <span class="mnav-icon">⚡</span>
+      <svg class="mnav-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.3L19 10.2l-5.1 1.9L12 17.4l-1.9-5.3L5 10.2l5.1-1.9z"/><path d="M19 3v3M20.5 4.5h-3"/></svg>
       <span>Analyzátor</span>
     </button>
     <button type="button" class="mnav-btn" data-tab="status">
-      <span class="mnav-icon">⚙</span>
+      <svg class="mnav-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
       <span>Stav</span>
     </button>
   </nav>

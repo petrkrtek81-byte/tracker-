@@ -145,13 +145,33 @@ describe('Scanner end-to-end integration', () => {
 });
 
 describe('LlmAnalyzer & Notifier', () => {
-  it('LlmAnalyzer používá Gemini / OpenAI striktní JSON a správně padá do offline režimu při chybě', async () => {
-    const geminiMock = async () => ({
-      ok: true,
-      json: async () => ({
-        candidates: [{ content: { parts: [{ text: JSON.stringify({ psu: 'Seasonic 650W', isRedFlag: true, noteCs: 'Podezřele levný podvodný popis' }) }] } }]
-      })
-    });
+  it('LlmAnalyzer používá Gemini / OpenAI striktní JSON (vč. fotky) a správně padá do offline režimu při chybě', async () => {
+    let seenParts = null;
+    const geminiMock = async (url, init) => {
+      if (String(url).includes('img-test.jpg')) {
+        return {
+          ok: true,
+          headers: { get: () => 'image/jpeg' },
+          arrayBuffer: async () => new Uint8Array([0xff, 0xd8, 0xff, 0xe0]).buffer
+        };
+      }
+      const body = JSON.parse(init.body);
+      seenParts = body?.contents?.[0]?.parts || [];
+      if (JSON.stringify(seenParts).includes('KTM EXC 300')) {
+        return {
+          ok: true,
+          json: async () => ({
+            candidates: [{ content: { parts: [{ text: JSON.stringify({ isCompleteCrossBike: true, visualCondition: 'Výborný / zachovalý', isNonRunning: false, noteCs: 'Čisté plasty i svody, vypadá zachovale' }) }] } }]
+          })
+        };
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          candidates: [{ content: { parts: [{ text: JSON.stringify({ isCompletePc: true, psu: 'Seasonic 650W', isRedFlag: true, noteCs: 'Podezřele levný podvodný popis' }) }] } }]
+        })
+      };
+    };
     const analyzer = new LlmAnalyzer({ fetch: geminiMock, geminiKey: 'gk-test' });
     assert.equal(analyzer.getProviderName(), 'gemini');
     const res = await analyzer.analyze(
@@ -162,6 +182,18 @@ describe('LlmAnalyzer & Notifier', () => {
     assert.equal(res.analysisProvider, 'gemini');
     assert.equal(res.recommendation, 'Nevýhodné');
     assert.ok(res.score <= 35);
+
+    const motoRes = await analyzer.analyze(
+      { title: 'KTM EXC 300 2023', description: 'Pěkný stav', imageUrl: 'https://www.bazos.cz/img/img-test.jpg' },
+      'moto_cross',
+      { score: 85, visualTier: 'unspecified', visualCondition: 'Vzhled neuveden (ověřit foto)', summaryReason: 'KTM EXC 300' }
+    );
+    assert.equal(motoRes.analysisProvider, 'gemini');
+    assert.equal(motoRes.aiPhotoChecked, true);
+    assert.equal(seenParts.length, 2);
+    assert.equal(seenParts[0].inline_data.mime_type, 'image/jpeg');
+    assert.equal(motoRes.visualTier, 'excellent');
+    assert.match(motoRes.visualCondition, /AI z fotky/);
 
     const brokenOpenAI = new LlmAnalyzer({
       fetch: async () => ({ ok: false, status: 500 }),

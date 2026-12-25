@@ -55,17 +55,21 @@ body {
   color: var(--text);
   font-family: var(--font-sans);
   line-height: 1.5;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  touch-action: manipulation;
 }
 
 body {
-  min-height: 100vh;
-  padding-bottom: 92px;
+  min-height: 100dvh;
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  overscroll-behavior-y: contain;
   background-image:
     radial-gradient(ellipse 85% 42% at 50% -10%, rgba(255, 255, 255, 0.055), transparent 70%),
     linear-gradient(180deg, #070708 0%, #09090b 55%, #060607 100%);
-  background-attachment: fixed;
 }
 
 a {
@@ -377,7 +381,8 @@ code {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(7, 7, 8, 0.84);
+  padding-top: env(safe-area-inset-top);
+  background: rgba(7, 7, 8, 0.88);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border-bottom: 1px solid var(--border);
@@ -390,7 +395,7 @@ code {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
+  gap: 16px;
 }
 
 .brand {
@@ -398,7 +403,7 @@ code {
   align-items: center;
   gap: 12px;
   min-width: 0;
-  flex: 1;
+  flex: 1 1 auto;
 }
 
 .brand > div {
@@ -418,6 +423,7 @@ code {
   font-weight: 800;
   letter-spacing: 0.10em;
   color: var(--highlight);
+  white-space: nowrap;
 }
 
 .brand-sub {
@@ -521,8 +527,8 @@ code {
 }
 
 .notify-banner-text {
-  flex: 1;
-  min-width: 240px;
+  flex: 1 1 220px;
+  min-width: 0;
   color: var(--text-sec);
 }
 
@@ -669,8 +675,8 @@ code {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  min-width: 240px;
-  flex: 1;
+  min-width: 0;
+  flex: 1 1 240px;
 }
 
 .monitor-pill {
@@ -894,7 +900,7 @@ code {
    ========================================================= */
 .deals-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(345px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(365px, 100%), 1fr));
   gap: 16px;
 }
 
@@ -906,6 +912,8 @@ code {
   display: flex;
   flex-direction: column;
   gap: 13px;
+  min-width: 0;
+  overflow-wrap: anywhere;
   box-shadow: var(--shadow-card);
   transition: transform 0.25s var(--ease-lux), border-color 0.25s var(--ease-lux), box-shadow 0.25s var(--ease-lux);
   animation: luxCardEnter 0.45s var(--ease-lux) both;
@@ -1115,12 +1123,14 @@ code {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 6px 12px;
   padding: 10px 13px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--surface-2);
   font-size: 0.84rem;
+  line-height: 1.35;
 }
 
 .verdict-box.good {
@@ -1149,7 +1159,6 @@ code {
   font-family: var(--font-mono);
   font-weight: 600;
   color: var(--text);
-  text-align: right;
 }
 
 .deal-actions {
@@ -1264,6 +1273,12 @@ code {
   display: flex;
   gap: 8px;
   align-items: center;
+  min-width: 0;
+}
+
+.inline-add-row .input {
+  flex: 1;
+  min-width: 0;
 }
 
 .card-head-row {
@@ -1365,6 +1380,11 @@ code {
   font-size: 0.9rem;
   color: var(--highlight);
   margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .status-msg {
@@ -1633,15 +1653,28 @@ code {
   transition: all 0.18s var(--ease-lux);
 }
 
+.mnav-svg,
 .mnav-icon {
-  font-size: 1rem;
-  line-height: 1;
+  display: block;
+  flex-shrink: 0;
 }
 
 .mnav-btn.active {
   color: var(--ink);
   background: var(--highlight);
   border-color: var(--highlight);
+}
+
+@media (max-width: 1040px) {
+  .topbar-inner {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+  .desktop-nav {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 @media (max-width: 960px) {
@@ -1664,6 +1697,45 @@ code {
   .mobile-nav {
     display: grid;
   }
+  .topbar {
+    position: relative;
+    padding-top: env(safe-area-inset-top);
+  }
+  .topbar-inner {
+    padding: 12px calc(14px + env(safe-area-inset-right)) 12px calc(14px + env(safe-area-inset-left));
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .brand {
+    width: 100%;
+    flex: none;
+  }
+  .brand-title {
+    white-space: nowrap;
+  }
+  .topbar-actions {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  #notify-nav-btn {
+    flex: 1 1 auto;
+    min-height: 40px;
+    justify-content: center;
+  }
+  #refresh-data-btn,
+  #install-pwa-btn {
+    min-height: 40px;
+  }
+  .input,
+  .select,
+  .textarea,
+  .input-sm {
+    font-size: 16px;
+  }
   .kpi-strip {
     grid-template-columns: 1fr;
   }
@@ -1674,11 +1746,8 @@ code {
   .deals-grid {
     grid-template-columns: 1fr;
   }
-  .topbar-inner {
-    padding: 11px 14px;
-  }
   .main-wrap {
-    padding: 16px 14px 28px;
+    padding: 16px calc(14px + env(safe-area-inset-right)) 28px calc(14px + env(safe-area-inset-left));
   }
   .monitor-actions {
     width: 100%;
@@ -1689,6 +1758,25 @@ code {
   .az-url-row {
     flex-direction: column;
     align-items: stretch;
+  }
+  .deal-hero {
+    grid-template-columns: 98px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .deal-photo-wrap {
+    min-height: 98px;
+  }
+  .modal-hero,
+  .az-verdict-hero {
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .verdict-box {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .verdict-profit {
+    text-align: left;
   }
 }
 
@@ -1709,12 +1797,133 @@ code {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  flex: 1 1 240px;
+  min-width: 0;
 }
 
 .input-sm {
-  width: 220px;
+  flex: 1 1 170px;
+  min-width: 0;
+  max-width: 100%;
+  width: auto;
   padding: 6px 10px;
   font-size: 0.8rem;
+}
+
+/* Photo + Recommendation Showcase (Deal Cards, Modals & Analyzer) */
+.deal-hero {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.deal-photo-wrap {
+  position: relative;
+  width: 100%;
+  min-height: 118px;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: linear-gradient(155deg, #16161b 0%, #0b0b0e 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+}
+
+.deal-photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s var(--ease-lux);
+}
+
+.deal-card:hover .deal-photo-img {
+  transform: scale(1.035);
+}
+
+.deal-photo-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+  text-align: center;
+  padding: 8px;
+}
+
+.deal-hero-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 7px;
+  min-width: 0;
+}
+
+.deal-ai-note {
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--text-sec);
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--highlight);
+  border-radius: 9px;
+  padding: 8px 11px;
+}
+
+.deal-ai-note strong {
+  color: var(--highlight);
+}
+
+.badge-ai {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--highlight);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.modal-hero,
+.az-verdict-hero {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+
+.modal-hero-photo,
+.az-verdict-photo {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-hero-photo img,
+.az-verdict-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.modal-hero-side,
+.az-verdict-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
 }
 
 /* Analyzer URL & Photo inputs */
@@ -1726,6 +1935,7 @@ code {
 
 .az-url-row .input {
   flex: 1;
+  min-width: 0;
 }
 
 .az-photo-dropzone {

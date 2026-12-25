@@ -251,7 +251,7 @@ export class BazosAdapter {
                   const detail = parseBazosDetailHtml(detailHtml);
                   if (detail.title) item.title = detail.title;
                   if (detail.description) item.description = detail.description;
-                  if (detail.imageUrl && !item.imageUrl) item.imageUrl = detail.imageUrl;
+                  if (detail.imageUrl) item.imageUrl = detail.imageUrl;
                   if (detail.priceText && (item.priceCzk === null || item.priceCzk === undefined)) {
                     const parsed = parsePriceFromText(detail.priceText, 'CZK');
                     if (parsed.amountCzk !== null) {

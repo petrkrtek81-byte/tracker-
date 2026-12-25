@@ -6,15 +6,19 @@
 const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
 const OPENAI_ENDPOINT = 'https://api.openai.com/v1/chat/completions';
 
-function buildPrompt(listing, mode, deterministicEval) {
-  const baseInfo = `Titulek: ${listing.title}\nCena v Kč: ${deterministicEval.buyPriceCzk ?? 'neuvedena'}\nPopis:\n${(listing.description || '').slice(0, 1400)}`;
+function buildPrompt(listing, mode, deterministicEval, hasImage = false) {
+  const imageInstruction = hasImage
+    ? '\nMáš k dispozici i přiloženou fotku inzerátu — ověř z ní vizuální stav, kompletnost a případné vady.'
+    : '';
+  const baseInfo = `Titulek: ${listing.title}\nCena v Kč: ${deterministicEval.buyPriceCzk ?? 'neuvedena'}\nPopis:\n${(listing.description || '').slice(0, 1400)}${imageInstruction}`;
 
   if (mode === 'pc_flip') {
-    return `Jsi český expert na bazarový PC hardware. Oceňuj přísně konzervativně dle reálných prodejních cen (žádné přepálené odhady, ignoruj marketing typu "podobná RTX"). Vrať POUZE validní JSON objekt bez markdownu.
+    return `Jsi český expert na bazarový PC hardware. Oceňuj přísně konzervativně dle reálných prodejních cen (žádné přepálené odhady, ignoruj marketing typu "podobná RTX"). Pokud jde pouze o samotný díl, prázdnou skříň, krabici nebo podvod, nastav isCompletePc: false a isRedFlag: true. Vrať POUZE validní JSON objekt bez markdownu.
 ${baseInfo}
 
 Vrať JSON přesně s těmito klíči:
 {
+  "isCompletePc": boolean,
   "cpu": "string nebo null",
   "gpu": "string nebo null",
   "ram": "string nebo null",
@@ -32,13 +36,13 @@ Vrať JSON přesně s těmito klíči:
   }
 
   if (mode === 'moto_cross') {
-    return `Jsi český expert na motocross a enduro motorky (KTM, Husqvarna, GasGas, Honda CRF, Yamaha YZ). Ignoruj spam slova ("podobné...") na konci popisu, oceňuj realisticky dle ČR bazarů včetně vzhledu a nepojízdného stavu, a vrať POUZE validní JSON objekt.
+    return `Jsi český expert na motocross a enduro motorky (KTM, Husqvarna, GasGas, Honda CRF, Yamaha YZ). Ignoruj spam slova ("podobné...") na konci popisu, zkontroluj fotku i text ohledně vzhledu (plasty, ráfky, motor) a nepojízdnosti, oceňuj realisticky dle ČR bazarů a vrať POUZE validní JSON objekt.
 ${baseInfo}
 
 Vrať JSON přesně s těmito klíči:
 {
   "isCompleteCrossBike": boolean,
-  "rejectReason": "string nebo null pokud jde o díly, výfuk, plasty, helmu, boty, pitbike, skútr nebo silniční moto",
+  "rejectReason": "string nebo null pokud jde o díly, výfuk, plasty, helmy, boty, pitbike, skútr nebo silniční moto",
   "brand": "string nebo null",
   "model": "string nebo null",
   "displacementCc": number nebo null,
@@ -47,11 +51,11 @@ Vrať JSON přesně s těmito klíči:
   "isNonRunning": boolean,
   "visualCondition": "Výborný / zachovalý" | "Běžné opotřebení" | "Horší vzhled / kosmetika" | "Neuvedeno",
   "marketAvgCzk": number,
-  "noteCs": "stručný český komentář max 180 znaků"
+  "noteCs": "stručný český komentář vč. stavu z fotky max 180 znaků"
 }`;
   }
 
-  return `Oceňuj přísně realisticky dle běžných českých bazarových cen (Bazoš/Sbazar) pro rychlý prodej a vrať POUZE validní JSON:
+  return `Oceňuj přísně realisticky dle běžných českých bazarových cen (Bazoš/Sbazar) pro rychlý prodej, zkontroluj fotku i text a vrať POUZE validní JSON:
 ${baseInfo}
 {
   "estimatedMarketValueCzk": number,
@@ -77,6 +81,7 @@ export class LlmAnalyzer {
     this.openaiKey = options.openaiKey ?? process.env.OPENAI_API_KEY ?? '';
     this.geminiModel = options.geminiModel || process.env.GEMINI_MODEL || 'gemini-2.5-flash';
     this.openaiModel = options.openaiModel || process.env.OPENAI_MODEL || 'gpt-4o-mini';
+    this.includeImage = options.includeImage !== false;
   }
 
   getProviderName() {
@@ -85,13 +90,50 @@ export class LlmAnalyzer {
     return 'catalog-offline';
   }
 
-  async callGemini(prompt) {
+  async fetchImageAsInlinePart(imageUrl) {
+    if (!this.includeImage || !imageUrl || typeof imageUrl !== 'string') return null;
+    if (imageUrl.startsWith('data:image/')) {
+      const m = imageUrl.match(/^data:(image\/[a-z0-9.+-]+);base64,(.+)$/i);
+      if (m && !m[1].includes('svg')) {
+        return { inline_data: { mime_type: m[1], data: m[2] } };
+      }
+      return null;
+    }
+    if (!/^https?:\/\//i.test(imageUrl)) return null;
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3000);
+    try {
+      const res = await this.fetch(imageUrl, {
+        signal: controller.signal,
+        headers: { Accept: 'image/jpeg,image/png,image/webp,image/*' }
+      });
+      if (!res?.ok || typeof res.arrayBuffer !== 'function') return null;
+      const mime = String(res.headers?.get?.('content-type') || 'image/jpeg').split(';')[0].trim().toLowerCase();
+      if (!mime.startsWith('image/') || mime.includes('svg')) return null;
+      const buf = await res.arrayBuffer();
+      if (!buf || buf.byteLength === 0 || buf.byteLength > 1_800_000) return null;
+      return {
+        inline_data: {
+          mime_type: mime,
+          data: Buffer.from(buf).toString('base64')
+        }
+      };
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async callGemini(prompt, imagePart = null) {
     const url = `${GEMINI_ENDPOINT}/${encodeURIComponent(this.geminiModel)}:generateContent?key=${encodeURIComponent(this.geminiKey)}`;
+    const parts = imagePart ? [imagePart, { text: prompt }] : [{ text: prompt }];
     const res = await this.fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
+        contents: [{ parts }],
         generationConfig: {
           temperature: 0.1,
           responseMimeType: 'application/json'
@@ -134,13 +176,27 @@ export class LlmAnalyzer {
     }
 
     try {
-      const prompt = buildPrompt(listing, mode, deterministicEval);
-      const ai = provider === 'gemini' ? await this.callGemini(prompt) : await this.callOpenAI(prompt);
+      const imagePart = provider === 'gemini' ? await this.fetchImageAsInlinePart(listing.imageUrl) : null;
+      const prompt = buildPrompt(listing, mode, deterministicEval, Boolean(imagePart));
+      const ai = provider === 'gemini'
+        ? await this.callGemini(prompt, imagePart)
+        : await this.callOpenAI(prompt);
       if (!ai || typeof ai !== 'object') {
         return { ...deterministicEval, analysisProvider: 'catalog-offline' };
       }
 
       if (mode === 'pc_flip') {
+        if (ai.isCompletePc === false) {
+          return {
+            ...deterministicEval,
+            filteredOut: true,
+            filterReason: ai.noteCs || 'Gemini AI vyřadila inzerát — nejde o kompletní PC',
+            score: 0,
+            aiNote: typeof ai.noteCs === 'string' ? ai.noteCs : null,
+            analysisProvider: provider
+          };
+        }
+
         // Doplň názvy dílů z AI tam, kde regex nic nenašel, a přidej AI komentář
         const enrichedParts = (deterministicEval.partsBreakdown || []).map((part) => {
           const aiVal = ai[part.key];
@@ -155,6 +211,7 @@ export class LlmAnalyzer {
           partsBreakdown: enrichedParts,
           aiNote: typeof ai.noteCs === 'string' ? ai.noteCs : null,
           aiRecommendation: ai.recommendation || null,
+          aiPhotoChecked: Boolean(imagePart),
           analysisProvider: provider
         };
 
@@ -175,9 +232,27 @@ export class LlmAnalyzer {
             filteredOut: true,
             filterReason: ai.rejectReason || 'AI označila inzerát jako díl/výbavu mimo cross motorku',
             score: 0,
+            aiNote: typeof ai.noteCs === 'string' ? ai.noteCs : null,
             analysisProvider: provider
           };
         }
+
+        let visualCondition = deterministicEval.visualCondition;
+        let visualTier = deterministicEval.visualTier;
+        if (typeof ai.visualCondition === 'string' && !/neuvedeno/i.test(ai.visualCondition)) {
+          const vc = ai.visualCondition.trim();
+          const aiTier = /výborn/i.test(vc) ? 'excellent' : /horší|kosmet/i.test(vc) ? 'worn' : 'normal';
+          if (!visualTier || visualTier === 'unspecified' || aiTier === 'worn') {
+            visualCondition = imagePart ? `${vc} (AI z fotky)` : `${vc} (AI)`;
+            visualTier = aiTier;
+          }
+        }
+
+        const aiNonRunning = ai.isNonRunning === true && !deterministicEval.isNonRunning;
+        const nextScore = aiNonRunning
+          ? Math.min(deterministicEval.score ?? 50, 38)
+          : (deterministicEval.score ?? 50);
+
         return {
           ...deterministicEval,
           brand: deterministicEval.brand || ai.brand || null,
@@ -185,7 +260,15 @@ export class LlmAnalyzer {
           displacementCc: deterministicEval.displacementCc || (Number.isFinite(ai.displacementCc) ? ai.displacementCc : null),
           year: deterministicEval.year || (Number.isFinite(ai.year) ? ai.year : null),
           mth: deterministicEval.mth ?? (Number.isFinite(ai.mth) ? ai.mth : null),
+          visualCondition,
+          visualTier,
+          isNonRunning: deterministicEval.isNonRunning || Boolean(ai.isNonRunning),
+          mechanicalCondition: aiNonRunning ? 'AI odhalila nepojízdnost / nutnou opravu' : deterministicEval.mechanicalCondition,
+          recommendation: aiNonRunning ? 'Nepojízdná / nutná oprava' : deterministicEval.recommendation,
+          score: nextScore,
           aiNote: typeof ai.noteCs === 'string' ? ai.noteCs : null,
+          aiPhotoChecked: Boolean(imagePart),
+          summaryReason: ai.noteCs ? `${deterministicEval.summaryReason} AI: ${ai.noteCs}` : deterministicEval.summaryReason,
           analysisProvider: provider
         };
       }
@@ -193,6 +276,7 @@ export class LlmAnalyzer {
       return {
         ...deterministicEval,
         aiNote: typeof ai.noteCs === 'string' ? ai.noteCs : null,
+        aiPhotoChecked: Boolean(imagePart),
         analysisProvider: provider
       };
     } catch (err) {

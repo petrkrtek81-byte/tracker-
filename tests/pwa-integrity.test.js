@@ -134,16 +134,20 @@ describe('PWA, GitHub Pages & Config Integrity', () => {
       'az-photo-dropzone',
       'az-photo-input',
       'az-gemini-key',
+      'az-gemini-pill',
       'intro-splash',
     ]) {
       assert.ok(html.includes(`id="${id}"`), `Chybí element #${id} v docs/index.html`);
     }
 
+    assert.match(html, /maximum-scale=1\.0,\s*user-scalable=no/);
     assert.match(css, /\.notify-banner\b/);
     assert.match(css, /\.btn-notify-on\b/);
     assert.match(css, /\.monitor-bar\b/);
     assert.match(css, /\.intro-splash\b/);
     assert.match(css, /\.az-photo-dropzone\b/);
+    assert.match(css, /\.deal-hero\b/);
+    assert.match(css, /\.deal-photo-wrap\b/);
 
     for (const symbol of [
       'NOTIFY_PREFS_KEY',
@@ -159,6 +163,9 @@ describe('PWA, GitHub Pages & Config Integrity', () => {
       'handleClearAllDeals',
       'handleAnalyzeUrl',
       'handleAnalyzerPhotoFiles',
+      'safeImageUrl',
+      'renderDealPhotoInner',
+      'callGeminiAnalyzerCheck',
       'probeGitHubLiveRun',
       'initIntroSplash',
     ]) {

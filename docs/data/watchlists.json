@@ -11,7 +11,7 @@
     "maxDealsRetained": 120,
     "bazosDelayMs": 400,
     "bazosMaxDetailFetchesPerRun": 12,
-    "maxAiEvaluationsPerRun": 8,
+    "maxAiEvaluationsPerRun": 12,
     "supabaseUrl": "https://zizgiefdtaqiplrrmemz.supabase.co",
     "supabasePublishableKey": "sb_publishable_0pJyrTJEFKZkGhxZRYYhKw_8y8a2_fW",
     "pcFlipConfig": {

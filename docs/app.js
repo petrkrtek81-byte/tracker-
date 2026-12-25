@@ -74,6 +74,8 @@ const state = {
   ghLiveRun: null,
   analyzerPhotos: [],
   analyzerPhotoNote: '',
+  analyzerFetchedImageUrl: null,
+  analyzerAiResult: null,
   deferredInstallPrompt: null,
   lastAnalyzerResult: null
 };
@@ -94,6 +96,39 @@ function safeExternalUrl(url) {
   } catch {
     return '#';
   }
+}
+
+function safeImageUrl(url) {
+  if (!url || typeof url !== 'string') return null;
+  const trimmed = url.trim();
+  if (/^data:image\/(?:jpeg|jpg|png|webp|gif);base64,[a-z0-9+/=]+$/i.test(trimmed)) {
+    return trimmed;
+  }
+  try {
+    const u = new URL(trimmed);
+    return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : null;
+  } catch {
+    return null;
+  }
+}
+
+function renderDealPhotoInner(deal) {
+  const imgUrl = safeImageUrl(deal?.imageUrl);
+  const mode = deal?.mode;
+  const fallbackIcon = mode === 'moto_cross'
+    ? '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M5.5 17.5L10 10h4l3 7.5M9 10l-1.5-3H11M14 10l2-2h2.5"/></svg>'
+    : mode === 'pc_flip'
+      ? '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>'
+      : '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="M21 15l-5-4-6 6"/></svg>';
+
+  if (!imgUrl) {
+    return `<div class="deal-photo-fallback">${fallbackIcon}<span>Bez fotky</span></div>`;
+  }
+
+  return `
+    <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(deal.title || 'Fotka inzerátu')}" class="deal-photo-img" loading="lazy" referrerpolicy="no-referrer" onerror="this.classList.add('hidden');if(this.nextElementSibling)this.nextElementSibling.classList.remove('hidden');">
+    <div class="deal-photo-fallback hidden">${fallbackIcon}<span>Bez fotky</span></div>
+  `;
 }
 
 function formatRelativeTime(iso) {
@@ -498,6 +533,11 @@ function renderDealCard(deal) {
   const scoreClass = score >= 75 ? 'score-high' : score >= 55 ? 'score-mid' : 'score-low';
   const sourceBadge = `<span class="badge badge-${escapeHtml(deal.source)}">${escapeHtml(SOURCE_LABELS[deal.source] || deal.source)}</span>`;
   const modeBadge = `<span class="badge badge-mode">${escapeHtml(MODE_LABELS[deal.mode] || deal.mode)}</span>`;
+  const aiBadge = e.analysisProvider === 'gemini'
+    ? `<span class="badge badge-ai">Gemini AI</span>`
+    : e.analysisProvider === 'openai'
+      ? `<span class="badge badge-ai">OpenAI</span>`
+      : '';
   const manualBadge = deal.isManual ? `<span class="badge badge-manual">Ruční</span>` : '';
 
   const buyPriceStr = e.buyPriceCzk !== null && e.buyPriceCzk !== undefined ? formatCzk(e.buyPriceCzk) : 'Cena v textu';
@@ -508,6 +548,7 @@ function renderDealCard(deal) {
     ? `<span class="spec-chip"><strong>Porovnáno:</strong> ${e.marketComps.compsCount} stejných (${formatCzk(e.marketComps.minCzk)}–${formatCzk(e.marketComps.maxCzk)})</span>`
     : '';
 
+  let verdictHtml = '';
   let bodyHtml = '';
 
   if (deal.mode === 'pc_flip') {
@@ -520,6 +561,13 @@ function renderDealCard(deal) {
     const profitText = Number.isFinite(e.quickSaleProfitCzk)
       ? `Po -20%: ${e.quickSaleProfitCzk >= 0 ? '+' : ''}${formatCzk(e.quickSaleProfitCzk)} (trh ${e.netProfitCzk >= 0 ? '+' : ''}${formatCzk(e.netProfitCzk)})`
       : 'Doplnit cenu';
+
+    verdictHtml = `
+      <div class="verdict-box ${recClass}">
+        <span class="verdict-label">${escapeHtml(e.recommendation || '—')}</span>
+        <span class="verdict-profit">${escapeHtml(profitText)}</span>
+      </div>
+    `;
 
     bodyHtml = `
       <div class="specs-chips">
@@ -540,10 +588,6 @@ function renderDealCard(deal) {
           <strong style="color:var(--highlight)">${formatCzk(e.quickSalePriceCzk)}</strong>
         </div>
       </div>
-      <div class="verdict-box ${recClass}">
-        <span class="verdict-label">${escapeHtml(e.recommendation || '—')}</span>
-        <span class="verdict-profit">${escapeHtml(profitText)}</span>
-      </div>
     `;
   } else if (deal.mode === 'moto_cross') {
     const recClass = e.isNonRunning || e.recommendation === 'Předražené'
@@ -561,6 +605,13 @@ function renderDealCard(deal) {
 
     const visualCls = e.visualTier === 'excellent' ? 'good' : e.visualTier === 'worn' ? 'bad' : '';
     const mechCls = e.isNonRunning ? 'bad' : '';
+
+    verdictHtml = `
+      <div class="verdict-box ${recClass}">
+        <span class="verdict-label">${escapeHtml(e.recommendation || '—')}</span>
+        <span class="verdict-profit">${escapeHtml(diffStr)}</span>
+      </div>
+    `;
 
     bodyHtml = `
       <div class="specs-chips">
@@ -582,10 +633,6 @@ function renderDealCard(deal) {
           <strong style="color:var(--highlight)">${formatCzk(e.quickSalePriceCzk)}</strong>
         </div>
       </div>
-      <div class="verdict-box ${recClass}">
-        <span class="verdict-label">${escapeHtml(e.recommendation || '—')}</span>
-        <span class="verdict-profit">${escapeHtml(diffStr)}</span>
-      </div>
     `;
   } else {
     const recClass = score >= 75 ? 'good' : score >= 55 ? 'warn' : 'bad';
@@ -596,6 +643,13 @@ function renderDealCard(deal) {
         ? `Pod -20%: +${formatCzk(e.quickSaleSavingsCzk)}`
         : Number.isFinite(e.discountPct) ? `${e.discountPct >= 0 ? `-${e.discountPct}%` : `+${Math.abs(e.discountPct)}%`} vs trh` : '')
       : '';
+
+    verdictHtml = `
+      <div class="verdict-box ${recClass}">
+        <span class="verdict-label">${escapeHtml(e.recommendation || 'Obecný nález')}</span>
+        <span class="verdict-profit">${escapeHtml(diffLabel)}</span>
+      </div>
+    `;
 
     bodyHtml = `
       <div class="specs-chips">
@@ -614,10 +668,6 @@ function renderDealCard(deal) {
           </div>
         </div>
       ` : `<p class="muted small" style="margin:0">${escapeHtml(e.summaryReason || deal.description?.slice(0, 140) || '')}</p>`}
-      <div class="verdict-box ${recClass}">
-        <span class="verdict-label">${escapeHtml(e.recommendation || 'Obecný nález')}</span>
-        <span class="verdict-profit">${escapeHtml(diffLabel)}</span>
-      </div>
     `;
   }
 
@@ -628,26 +678,38 @@ function renderDealCard(deal) {
   const distanceBadge = Number.isFinite(distKm)
     ? `<span class="distance-badge">~${Math.round(distKm)} km od 417 12</span>`
     : '';
+  const aiNoteHtml = e.aiNote
+    ? `<div class="deal-ai-note"><strong>Gemini AI:</strong> ${escapeHtml(e.aiNote)}</div>`
+    : '';
 
   return `
     <article class="deal-card" data-deal-id="${escapeHtml(deal.id)}">
       <div class="deal-top">
-        <div class="badges-row">${sourceBadge}${modeBadge}${manualBadge}</div>
+        <div class="badges-row">${sourceBadge}${modeBadge}${aiBadge}${manualBadge}</div>
         <span class="score-pill ${scoreClass}">${score}/100</span>
       </div>
-      <div>
-        <h3 class="deal-title">${escapeHtml(deal.title)}</h3>
-        <div class="deal-meta">
-          <span>⌖ ${escapeHtml(deal.location || 'ČR')}</span>
-          ${distanceBadge}
-          ${deal.postedDateText ? `<span>◷ ${escapeHtml(deal.postedDateText)}</span>` : ''}
+      <div class="deal-hero">
+        <button type="button" class="deal-photo-wrap open-detail-btn" data-deal-id="${escapeHtml(deal.id)}" aria-label="Zobrazit detail: ${escapeHtml(deal.title)}">
+          ${renderDealPhotoInner(deal)}
+        </button>
+        <div class="deal-hero-info">
+          <div>
+            <h3 class="deal-title">${escapeHtml(deal.title)}</h3>
+            <div class="price-row" style="margin-bottom:4px">
+              <span class="price-main">${escapeHtml(buyPriceStr)}</span>
+              ${foreignHint}
+            </div>
+            <div class="deal-meta">
+              <span>${escapeHtml(deal.location || 'ČR')}</span>
+              ${distanceBadge}
+              ${deal.postedDateText ? `<span>${escapeHtml(deal.postedDateText)}</span>` : ''}
+            </div>
+          </div>
+          ${verdictHtml}
         </div>
       </div>
-      <div class="price-row">
-        <span class="price-main">${escapeHtml(buyPriceStr)}</span>
-        ${foreignHint}
-      </div>
       ${bodyHtml}
+      ${aiNoteHtml}
       <div class="deal-actions">
         <button type="button" class="btn btn-primary btn-sm open-detail-btn" data-deal-id="${escapeHtml(deal.id)}">Detail rozpisu</button>
         ${linkBtn}
@@ -756,10 +818,12 @@ function openDealModal(dealId) {
   const deal = getCombinedDeals().find((d) => d.id === dealId);
   if (!deal) return;
   const e = deal.evaluation || {};
+  const isAi = e.analysisProvider === 'gemini' || e.analysisProvider === 'openai';
 
   document.getElementById('modal-badges').innerHTML = `
     <span class="badge badge-${escapeHtml(deal.source)}">${escapeHtml(SOURCE_LABELS[deal.source] || deal.source)}</span>
     <span class="badge badge-mode">${escapeHtml(MODE_LABELS[deal.mode] || deal.mode)}</span>
+    ${isAi ? `<span class="badge badge-ai">${e.analysisProvider === 'gemini' ? 'Gemini AI' : 'OpenAI'}</span>` : ''}
     <span class="score-pill ${e.score >= 75 ? 'score-high' : e.score >= 55 ? 'score-mid' : 'score-low'}">${e.score ?? 0}/100</span>
   `;
   document.getElementById('modal-title').textContent = deal.title;
@@ -806,13 +870,25 @@ function openDealModal(dealId) {
 
   const modalDistKm = deal.distanceKm ?? e.distanceKm;
   const modalDistLabel = Number.isFinite(modalDistKm) ? ` (~${Math.round(modalDistKm)} km od 417 12)` : '';
+  const modalImgHtml = renderDealPhotoInner(deal);
+  const modalProviderLabel = e.analysisProvider === 'gemini' ? 'Gemini 2.5 Flash' : (e.analysisProvider || 'offline');
 
   document.getElementById('modal-body').innerHTML = `
-    <div class="price-row">
-      <span class="price-main">${e.buyPriceCzk ? formatCzk(e.buyPriceCzk) : 'Cena neuvedena'}</span>
-      <span class="muted small">⌖ ${escapeHtml(deal.location || 'ČR')}${escapeHtml(modalDistLabel)} · ${escapeHtml(e.analysisProvider || 'offline')}</span>
+    <div class="modal-hero">
+      <div class="modal-hero-photo">${modalImgHtml}</div>
+      <div class="modal-hero-side">
+        <div class="price-row">
+          <span class="price-main">${e.buyPriceCzk ? formatCzk(e.buyPriceCzk) : 'Cena neuvedena'}</span>
+          <span class="muted small">${escapeHtml(deal.location || 'ČR')}${escapeHtml(modalDistLabel)} · ${escapeHtml(modalProviderLabel)}</span>
+        </div>
+        <div class="verdict-box ${e.score >= 70 ? 'good' : e.score >= 50 ? 'warn' : 'bad'}">
+          <span class="verdict-label">${escapeHtml(e.recommendation || '—')}</span>
+          <span class="verdict-profit">${escapeHtml(e.quickSalePriceCzk ? `100% prodej: ${formatCzk(e.quickSalePriceCzk)}` : `${e.score ?? 0}/100`)}</span>
+        </div>
+        <p class="small" style="margin:0;color:var(--text-sec)">${escapeHtml(e.summaryReason || '')}</p>
+      </div>
     </div>
-    <p class="small" style="margin:0">${escapeHtml(e.summaryReason || '')}</p>
+    ${e.aiNote ? `<div class="deal-ai-note"><strong>Gemini AI poznámka:</strong> ${escapeHtml(e.aiNote)}</div>` : ''}
     ${evalBlock}
     <div>
       <strong class="small">Text inzerátu:</strong>
@@ -829,12 +905,18 @@ function openDealModal(dealId) {
 
   document.getElementById('modal-to-analyzer').onclick = () => {
     closeModal();
+    const urlInput = document.getElementById('az-url');
+    if (urlInput && deal.url && deal.url !== '#') {
+      urlInput.value = deal.url;
+      handleAnalyzeUrl({ tryRemoteFetch: false });
+    }
+    state.analyzerFetchedImageUrl = safeImageUrl(deal.imageUrl) || null;
     document.getElementById('az-mode').value = deal.mode;
     document.getElementById('az-price').value = deal.originalAmount || e.buyPriceCzk || '';
     document.getElementById('az-currency').value = deal.currency || 'CZK';
     document.getElementById('az-text').value = `${deal.title}\n${deal.description || ''}`.trim();
     switchTab('analyzer');
-    runQuickAnalyzer();
+    runQuickAnalyzer({ withAi: false });
   };
 
   const delBtn = document.getElementById('modal-delete-local');
@@ -896,7 +978,7 @@ function renderWatchlists() {
           <div class="specs-chips">
             ${queries.map((q) => `
               <span class="spec-chip">
-                <span>🔍 <strong>${escapeHtml(q)}</strong></span>
+                <span><strong>${escapeHtml(q)}</strong></span>
                 <button type="button" class="chip-remove-btn wl-remove-query-btn" data-id="${escapeHtml(wl.id)}" data-query="${escapeHtml(q)}" title="Odebrat výraz">×</button>
               </span>
             `).join('')}
@@ -1167,6 +1249,15 @@ function fileToResizedPhoto(file) {
         canvas.height = height;
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, width, height);
+
+        const thumbScale = Math.min(1, 320 / Math.max(img.width || 1, img.height || 1));
+        const thumbW = Math.max(1, Math.round((img.width || 1) * thumbScale));
+        const thumbH = Math.max(1, Math.round((img.height || 1) * thumbScale));
+        const thumbCanvas = document.createElement('canvas');
+        thumbCanvas.width = thumbW;
+        thumbCanvas.height = thumbH;
+        thumbCanvas.getContext('2d').drawImage(img, 0, 0, thumbW, thumbH);
+
         let avgLuma = 128;
         try {
           const sample = ctx.getImageData(0, 0, Math.min(width, 64), Math.min(height, 64)).data;
@@ -1184,7 +1275,8 @@ function fileToResizedPhoto(file) {
           height: img.height || height,
           avgLuma,
           mimeType: 'image/jpeg',
-          dataUrl: canvas.toDataURL('image/jpeg', 0.86)
+          dataUrl: canvas.toDataURL('image/jpeg', 0.86),
+          thumbDataUrl: thumbCanvas.toDataURL('image/jpeg', 0.72)
         });
       };
       img.src = String(reader.result || '');
@@ -1241,6 +1333,7 @@ async function handleAnalyzeUrl({ tryRemoteFetch = true } = {}) {
   const openBtn = document.getElementById('az-open-url-btn');
   const rawUrl = urlInput?.value.trim() || '';
   if (!rawUrl) {
+    state.analyzerFetchedImageUrl = null;
     if (openBtn) openBtn.classList.add('hidden');
     setAnalyzerUrlStatus('');
     return;
@@ -1248,6 +1341,7 @@ async function handleAnalyzeUrl({ tryRemoteFetch = true } = {}) {
 
   const parsed = parseListingUrl(rawUrl);
   if (!parsed) {
+    state.analyzerFetchedImageUrl = null;
     if (openBtn) openBtn.classList.add('hidden');
     setAnalyzerUrlStatus('Zadej prosím platný odkaz začínající https://…', true);
     return;
@@ -1333,6 +1427,7 @@ async function handleAnalyzeUrl({ tryRemoteFetch = true } = {}) {
   }
 
   if (fetchedListing) {
+    state.analyzerFetchedImageUrl = safeImageUrl(fetchedListing.imageUrl) || null;
     const combined = [fetchedListing.title, fetchedListing.description].filter(Boolean).join('\n');
     if (combined && textEl) textEl.value = combined;
     if (fetchedListing.priceText && priceEl) {
@@ -1344,7 +1439,7 @@ async function handleAnalyzeUrl({ tryRemoteFetch = true } = {}) {
     }
     state.analyzerPhotoNote = `Text i parametry staženy přímo z odkazu (${parsed.sourceLabel}).`;
     setAnalyzerUrlStatus(`✓ Načteno z ${parsed.sourceLabel}.`);
-    runQuickAnalyzer();
+    runQuickAnalyzer({ withAi: true });
   } else {
     setAnalyzerUrlStatus(
       `Odkaz rozpoznán (${parsed.sourceLabel}). Prohlížeč blokuje přímé stažení popisu (CORS/přihlášení) — udělej screenshot a vlož fotku výše (Ctrl+V) nebo zkopíruj text.`,
@@ -1396,7 +1491,7 @@ async function analyzeAttachedPhotos() {
   const geminiKey = (document.getElementById('az-gemini-key')?.value.trim() || localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
 
   if (geminiKey) {
-    setAnalyzerPhotoStatus('AI analyzuje fotku (text + vzhled)…');
+    setAnalyzerPhotoStatus('Gemini AI analyzuje fotku (text + vzhled)…');
     try {
       const vision = await callGeminiVisionForPhotos(state.analyzerPhotos, geminiKey);
       if (vision.mode && ['pc_flip', 'moto_cross', 'general'].includes(vision.mode) && modeEl) {
@@ -1408,12 +1503,24 @@ async function analyzeAttachedPhotos() {
       }
       const nextText = [vision.title, vision.description].filter(Boolean).join('\n');
       if (nextText && textEl) textEl.value = nextText;
-      state.analyzerPhotoNote = vision.visualConditionNote || 'Fotka vyhodnocena přes AI Vision.';
-      setAnalyzerPhotoStatus(`✓ AI analýza fotky hotová (${state.analyzerPhotos[0].width}×${state.analyzerPhotos[0].height})`);
-      runQuickAnalyzer();
+      state.analyzerPhotoNote = vision.visualConditionNote || 'Fotka vyhodnocena přes Gemini Vision.';
+      const activeMode = modeEl?.value || 'pc_flip';
+      const activePrice = Number.parseFloat(priceEl?.value || '') || null;
+      const sig = `${activeMode}|${activePrice}|${(textEl?.value || '').trim().slice(0, 200)}|${state.analyzerPhotos.length}`;
+      state.analyzerAiResult = {
+        sig,
+        data: {
+          isRedFlag: false,
+          visualAssessment: 'Neuvedeno',
+          verdictHint: null,
+          noteCs: vision.visualConditionNote || 'Zkontrolováno přes Gemini Vision.'
+        }
+      };
+      setAnalyzerPhotoStatus(`✓ Gemini AI analýza hotová (${state.analyzerPhotos[0].width}×${state.analyzerPhotos[0].height})`);
+      runQuickAnalyzer({ withAi: false });
       return;
     } catch (err) {
-      setAnalyzerPhotoStatus(`AI Vision selhalo (${err.message}), zkouším OCR…`);
+      setAnalyzerPhotoStatus(`Gemini AI Vision selhalo (${err.message}), zkouším OCR…`);
     }
   }
 
@@ -1491,7 +1598,44 @@ async function handleAnalyzerPhotoFiles(fileList) {
   }
 }
 
-function runQuickAnalyzer() {
+async function callGeminiAnalyzerCheck(listing, mode, evalRes, apiKey, photos = []) {
+  const parts = photos.slice(0, 3).map((p) => ({
+    inline_data: {
+      mime_type: p.mimeType || 'image/jpeg',
+      data: p.dataUrl.split(',')[1]
+    }
+  }));
+  parts.push({
+    text: `Jsi český expert na bazarové PC a cross motorky. Zkontroluj inzerát (text, cenu i případnou fotku) v režimu "${mode}".
+Titulek: ${listing.title}
+Cena: ${evalRes.buyPriceCzk ?? 'neuvedena'} Kč
+Popis: ${(listing.description || '').slice(0, 1200)}
+Dosavadní odhad: ${evalRes.recommendation || ''} · ${evalRes.summaryReason || ''}
+
+Vrať POUZE čistý JSON:
+{
+  "isRedFlag": boolean,
+  "visualAssessment": "Výborný / zachovalý" | "Běžné opotřebení" | "Horší vzhled / kosmetika" | "Neuvedeno",
+  "verdictHint": "stručné doporučení max 40 znaků nebo null",
+  "noteCs": "stručná kontrola rizik, stavu z fotky a reálnosti ceny česky (max 220 znaků)"
+}`
+  });
+
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts }],
+      generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
+    })
+  });
+  if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+  const payload = await res.json();
+  const rawJson = payload?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  return JSON.parse(rawJson);
+}
+
+function runQuickAnalyzer({ withAi = false } = {}) {
   const mode = document.getElementById('az-mode').value;
   const rawPrice = document.getElementById('az-price').value.trim();
   const currency = document.getElementById('az-currency').value;
@@ -1530,6 +1674,7 @@ function runQuickAnalyzer() {
     originalAmount = parsed.amount;
   }
 
+  const previewImg = state.analyzerPhotos[0]?.dataUrl || safeImageUrl(state.analyzerFetchedImageUrl) || null;
   const listing = {
     id: `manual:${Date.now()}`,
     externalId: parsedUrl?.externalId || String(Date.now()),
@@ -1543,79 +1688,136 @@ function runQuickAnalyzer() {
     originalAmount,
     shippingCzk: shippingRaw,
     location: parsedUrl?.sourceLabel || 'Ruční vstup / Foto',
-    imageUrl: state.analyzerPhotos[0]?.dataUrl || null,
+    imageUrl: previewImg,
     url: parsedUrl?.url || '#'
   };
 
-  const evalRes = evaluateListing(listing, { mode, strictQueryMatch: false }, {
+  let evalRes = evaluateListing(listing, { mode, strictQueryMatch: false }, {
     rates,
     pcFlipConfig: state.watchlistsConfig?.settings?.pcFlipConfig,
     compIndex: state.marketComps || null
   });
 
+  const aiSig = `${mode}|${priceCzk}|${text.slice(0, 200)}|${state.analyzerPhotos.length}`;
+  if (state.analyzerAiResult && state.analyzerAiResult.sig === aiSig) {
+    const ai = state.analyzerAiResult.data;
+    evalRes = {
+      ...evalRes,
+      analysisProvider: 'gemini',
+      aiNote: ai.noteCs || null,
+      score: ai.isRedFlag ? Math.min(evalRes.score ?? 50, 35) : evalRes.score,
+      recommendation: ai.isRedFlag ? 'Nevýhodné / Riziko' : (ai.verdictHint || evalRes.recommendation),
+      visualCondition: (mode === 'moto_cross' && ai.visualAssessment && !/neuvedeno/i.test(ai.visualAssessment))
+        ? `${ai.visualAssessment} (AI)`
+        : evalRes.visualCondition
+    };
+  }
+
   state.lastAnalyzerResult = { listing, evalRes, mode };
   saveBtn.classList.toggle('hidden', Boolean(evalRes.filteredOut));
 
+  const geminiKey = (document.getElementById('az-gemini-key')?.value.trim() || localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
   const photoNoteBanner = state.analyzerPhotoNote
     ? `<div class="az-photo-note"><strong>Kontext fotky / odkazu:</strong> ${escapeHtml(state.analyzerPhotoNote)}</div>`
+    : '';
+  const aiNoteBanner = evalRes.aiNote
+    ? `<div class="deal-ai-note" style="margin-top:10px"><strong>Gemini AI kontrola:</strong> ${escapeHtml(evalRes.aiNote)}</div>`
+    : (withAi && geminiKey && (!state.analyzerAiResult || state.analyzerAiResult.sig !== aiSig)
+      ? `<div class="deal-ai-note" id="az-ai-pending" style="margin-top:10px"><strong>Gemini AI:</strong> Prověřuji text i fotku přes Gemini 2.5 Flash…</div>`
+      : '');
+
+  const photoBesideVerdict = previewImg
+    ? `<div class="az-verdict-photo"><img src="${escapeHtml(previewImg)}" alt="${escapeHtml(title)}" referrerpolicy="no-referrer"></div>`
     : '';
 
   if (evalRes.filteredOut) {
     resultBox.innerHTML = `
-      <div class="verdict-box bad">
-        <span class="verdict-label">Vyřazeno filtrem</span>
-        <span class="verdict-profit">0/100</span>
-      </div>
-      <p style="margin-top:12px"><strong>Důvod:</strong> ${escapeHtml(evalRes.filterReason)}</p>
+      ${previewImg ? `
+        <div class="az-verdict-hero">
+          ${photoBesideVerdict}
+          <div class="az-verdict-side">
+            <div class="verdict-box bad">
+              <span class="verdict-label">Vyřazeno filtrem</span>
+              <span class="verdict-profit">0/100</span>
+            </div>
+            <p style="margin:0"><strong>Důvod:</strong> ${escapeHtml(evalRes.filterReason)}</p>
+          </div>
+        </div>
+      ` : `
+        <div class="verdict-box bad">
+          <span class="verdict-label">Vyřazeno filtrem</span>
+          <span class="verdict-profit">0/100</span>
+        </div>
+        <p style="margin-top:12px"><strong>Důvod:</strong> ${escapeHtml(evalRes.filterReason)}</p>
+      `}
       ${photoNoteBanner}
     `;
     return;
   }
 
   const scoreCls = evalRes.score >= 75 ? 'score-high' : evalRes.score >= 55 ? 'score-mid' : 'score-low';
+  const aiBadge = evalRes.analysisProvider === 'gemini' ? '<span class="badge badge-ai">Gemini AI</span>' : '';
+
+  const renderVerdictHeader = (heading, verdictHtml) => {
+    const headBlock = `
+      <div class="card-head-row" style="margin-bottom:4px">
+        <div style="min-width:0;flex:1">
+          <div class="badges-row" style="margin-bottom:6px">${aiBadge}</div>
+          <h3>${heading}</h3>
+          <p class="muted small" style="margin:4px 0 0">${escapeHtml(evalRes.summaryReason)}</p>
+        </div>
+        <span class="score-pill ${scoreCls}">${evalRes.score}/100</span>
+      </div>
+      ${verdictHtml}
+    `;
+    if (previewImg) {
+      return `
+        <div class="az-verdict-hero">
+          ${photoBesideVerdict}
+          <div class="az-verdict-side">${headBlock}</div>
+        </div>
+      `;
+    }
+    return headBlock;
+  };
 
   if (mode === 'pc_flip') {
-    const recCls = evalRes.recommendation === 'Nevýhodné' ? 'bad' : evalRes.recommendation === 'Ověřit cenu' ? 'warn' : 'good';
+    const recCls = evalRes.recommendation === 'Nevýhodné' || evalRes.recommendation === 'Nevýhodné / Riziko' ? 'bad' : evalRes.recommendation === 'Ověřit cenu' ? 'warn' : 'good';
     const profitLine = Number.isFinite(evalRes.quickSaleProfitCzk)
       ? `Po -20%: ${evalRes.quickSaleProfitCzk >= 0 ? '+' : ''}${formatCzk(evalRes.quickSaleProfitCzk)} (trh ${evalRes.netProfitCzk >= 0 ? '+' : ''}${formatCzk(evalRes.netProfitCzk)})`
       : 'Doplň nákupní cenu';
 
     resultBox.innerHTML = `
-      <div class="card-head-row">
-        <div>
-          <h3>Verdikt pro PC Flip</h3>
-          <p class="muted small">${escapeHtml(evalRes.summaryReason)}</p>
+      ${renderVerdictHeader('Verdikt pro PC Flip', `
+        <div class="verdict-box ${recCls}">
+          <span class="verdict-label">${escapeHtml(evalRes.recommendation)}</span>
+          <span class="verdict-profit">${escapeHtml(profitLine)}</span>
         </div>
-        <span class="score-pill ${scoreCls}">${evalRes.score}/100</span>
-      </div>
-      <div class="verdict-box ${recCls}">
-        <span class="verdict-label">${escapeHtml(evalRes.recommendation)}</span>
-        <span class="verdict-profit">${escapeHtml(profitLine)}</span>
-      </div>
+      `)}
+      ${aiNoteBanner}
       ${photoNoteBanner}
       <div style="margin-top:12px">${renderPcBreakdownHtml(evalRes)}</div>
     `;
-    return;
-  }
-
-  if (mode === 'moto_cross') {
-    const recCls = evalRes.isNonRunning || evalRes.recommendation === 'Předražené'
+  } else if (mode === 'moto_cross') {
+    const recCls = evalRes.isNonRunning || evalRes.recommendation === 'Předražené' || evalRes.recommendation === 'Nevýhodné / Riziko'
       ? 'bad'
       : evalRes.recommendation === 'Výhodná koupě' || evalRes.recommendation === 'Dobrá cena'
         ? 'good'
         : 'warn';
+    const motoDelta = evalRes.isNonRunning
+      ? `Oprava ~${formatCzk(evalRes.estimatedRepairCostCzk || 25000)}`
+      : Number.isFinite(evalRes.quickSaleSavingsCzk)
+        ? `${evalRes.quickSaleSavingsCzk >= 0 ? `Pod -20%: +${formatCzk(evalRes.quickSaleSavingsCzk)}` : `Úspora vs trh: ${evalRes.savingsCzk >= 0 ? '+' : ''}${formatCzk(evalRes.savingsCzk)}`}`
+        : '—';
+
     resultBox.innerHTML = `
-      <div class="card-head-row">
-        <div>
-          <h3>Verdikt pro Cross Motorku</h3>
-          <p class="muted small">${escapeHtml(evalRes.summaryReason)}</p>
+      ${renderVerdictHeader('Verdikt pro Cross Motorku', `
+        <div class="verdict-box ${recCls}">
+          <span class="verdict-label">${escapeHtml(evalRes.recommendation)}</span>
+          <span class="verdict-profit">${escapeHtml(motoDelta)}</span>
         </div>
-        <span class="score-pill ${scoreCls}">${evalRes.score}/100</span>
-      </div>
-      <div class="verdict-box ${recCls}">
-        <span class="verdict-label">${escapeHtml(evalRes.recommendation)}</span>
-        <span class="verdict-profit">${evalRes.isNonRunning ? `Oprava ~${formatCzk(evalRes.estimatedRepairCostCzk || 25000)}` : Number.isFinite(evalRes.quickSaleSavingsCzk) ? `${evalRes.quickSaleSavingsCzk >= 0 ? `Pod -20%: +${formatCzk(evalRes.quickSaleSavingsCzk)}` : `Úspora vs trh: ${evalRes.savingsCzk >= 0 ? '+' : ''}${formatCzk(evalRes.savingsCzk)}`}` : '—'}</span>
-      </div>
+      `)}
+      ${aiNoteBanner}
       ${photoNoteBanner}
       <div class="parts-table-wrap">
         <table class="parts-table">
@@ -1634,29 +1836,43 @@ function runQuickAnalyzer() {
       </div>
       ${renderMarketCompsBox(evalRes)}
     `;
-    return;
+  } else {
+    const recCls = evalRes.score >= 75 ? 'good' : evalRes.score >= 55 ? 'warn' : 'bad';
+    resultBox.innerHTML = `
+      ${renderVerdictHeader('Obecné vyhodnocení', `
+        <div class="verdict-box ${recCls}">
+          <span class="verdict-label">${escapeHtml(evalRes.recommendation || 'Vyhodnoceno')}</span>
+          <span class="verdict-profit">${evalRes.quickSalePriceCzk ? `100% prodej: ${formatCzk(evalRes.quickSalePriceCzk)}` : ''}</span>
+        </div>
+      `)}
+      ${aiNoteBanner}
+      ${photoNoteBanner}
+      <div class="parts-table-wrap">
+        <table class="parts-table">
+          <tbody>
+            ${evalRes.subjectLabel ? `<tr><td>Rozpoznaný produkt</td><td class="num"><strong>${escapeHtml(evalRes.subjectLabel)}</strong></td></tr>` : ''}
+            <tr><td>Cena v inzerátu</td><td class="num"><strong>${formatCzk(evalRes.buyPriceCzk)}</strong></td></tr>
+            ${evalRes.marketMedianCzk ? `<tr><td>Tržní medián ČR</td><td class="num">${formatCzk(evalRes.marketMedianCzk)}</td></tr>` : ''}
+            ${evalRes.quickSalePriceCzk ? `<tr><td><strong>100% jistý prodej (-20 %)</strong></td><td class="num"><strong style="color:var(--highlight)">${formatCzk(evalRes.quickSalePriceCzk)}</strong></td></tr>` : ''}
+            <tr><td>Verdikt</td><td class="num"><strong>${escapeHtml(evalRes.recommendation)}</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      ${renderMarketCompsBox(evalRes)}
+    `;
   }
 
-  resultBox.innerHTML = `
-    <div class="card-head-row">
-      <h3>Obecné vyhodnocení</h3>
-      <span class="score-pill ${scoreCls}">${evalRes.score}/100</span>
-    </div>
-    <p>${escapeHtml(evalRes.summaryReason)}</p>
-    ${photoNoteBanner}
-    <div class="parts-table-wrap">
-      <table class="parts-table">
-        <tbody>
-          ${evalRes.subjectLabel ? `<tr><td>Rozpoznaný produkt</td><td class="num"><strong>${escapeHtml(evalRes.subjectLabel)}</strong></td></tr>` : ''}
-          <tr><td>Cena v inzerátu</td><td class="num"><strong>${formatCzk(evalRes.buyPriceCzk)}</strong></td></tr>
-          ${evalRes.marketMedianCzk ? `<tr><td>Tržní medián ČR</td><td class="num">${formatCzk(evalRes.marketMedianCzk)}</td></tr>` : ''}
-          ${evalRes.quickSalePriceCzk ? `<tr><td><strong>100% jistý prodej (-20 %)</strong></td><td class="num"><strong style="color:var(--highlight)">${formatCzk(evalRes.quickSalePriceCzk)}</strong></td></tr>` : ''}
-          <tr><td>Verdikt</td><td class="num"><strong>${escapeHtml(evalRes.recommendation)}</strong></td></tr>
-        </tbody>
-      </table>
-    </div>
-    ${renderMarketCompsBox(evalRes)}
-  `;
+  if (withAi && geminiKey && (!state.analyzerAiResult || state.analyzerAiResult.sig !== aiSig)) {
+    callGeminiAnalyzerCheck(listing, mode, evalRes, geminiKey, state.analyzerPhotos)
+      .then((aiData) => {
+        state.analyzerAiResult = { sig: aiSig, data: aiData };
+        runQuickAnalyzer({ withAi: false });
+      })
+      .catch((err) => {
+        const pend = document.getElementById('az-ai-pending');
+        if (pend) pend.innerHTML = `<strong>Gemini AI:</strong> Kontrola selhala (${escapeHtml(err.message)}).`;
+      });
+  }
 }
 
 // ---------- STATUS & FB LINKS TAB ----------
@@ -1688,6 +1904,13 @@ function renderStatusTab() {
     `;
   }).join('');
 
+  const aiActive = st?.aiProvider === 'gemini' || st?.aiProvider === 'openai';
+  const aiLabel = st?.aiProvider === 'gemini'
+    ? 'Gemini 2.5 Flash ✓'
+    : st?.aiProvider === 'openai'
+      ? 'OpenAI ✓'
+      : 'Čeká na GEMINI_API_KEY';
+
   document.getElementById('status-cards').innerHTML = `
     <div class="surface-card">
       <div class="kpi-label">Poslední GitHub Actions sken</div>
@@ -1700,9 +1923,9 @@ function renderStatusTab() {
       <div class="kpi-sub">Domovské PSČ: ${escapeHtml(st?.homePostalCode || '41712')} · Porovnáno: ${(stats.marketCompsPoolSize ?? 0).toLocaleString('cs-CZ')} cen</div>
     </div>
     <div class="surface-card">
-      <div class="kpi-label">Kurzy &amp; AI / Notifikace</div>
-      <div class="kpi-val" style="font-size:1.05rem">1€=${rates.EUR} Kč · 1$=${rates.USD} Kč</div>
-      <div class="kpi-sub">AI: ${escapeHtml(st?.aiProvider || 'catalog-offline')} · Kanály: ${escapeHtml((st?.notificationChannels || []).join(', ') || 'nenastaveno')}</div>
+      <div class="kpi-label">AI Kontrola (Gemini) &amp; Kurzy</div>
+      <div class="kpi-val" style="font-size:1.05rem">${escapeHtml(aiLabel)}</div>
+      <div class="kpi-sub">${aiActive ? `AI prověřeno v běhu: ${stats.aiEvaluationsUsed ?? 0}× · ` : 'Přidej GEMINI_API_KEY do Secrets · '}1€=${rates.EUR} Kč · 1$=${rates.USD} Kč</div>
     </div>
     ${sourceCards}
   `;
@@ -2078,13 +2301,13 @@ function setupEventListeners() {
   document.getElementById('gh-save-btn').addEventListener('click', saveWatchlistsToGitHub);
   document.getElementById('gh-trigger-scan-btn').addEventListener('click', triggerGitHubScan);
 
-  // Quick Analyzer (URL + Foto + Text)
-  document.getElementById('az-run-btn').addEventListener('click', runQuickAnalyzer);
-  document.getElementById('az-text').addEventListener('input', runQuickAnalyzer);
-  document.getElementById('az-mode').addEventListener('change', runQuickAnalyzer);
-  document.getElementById('az-price').addEventListener('input', runQuickAnalyzer);
-  document.getElementById('az-currency').addEventListener('change', runQuickAnalyzer);
-  document.getElementById('az-shipping').addEventListener('input', runQuickAnalyzer);
+  // Quick Analyzer (URL + Foto + Text + Gemini)
+  document.getElementById('az-run-btn').addEventListener('click', () => runQuickAnalyzer({ withAi: true }));
+  document.getElementById('az-text').addEventListener('input', () => runQuickAnalyzer());
+  document.getElementById('az-mode').addEventListener('change', () => runQuickAnalyzer());
+  document.getElementById('az-price').addEventListener('input', () => runQuickAnalyzer());
+  document.getElementById('az-currency').addEventListener('change', () => runQuickAnalyzer());
+  document.getElementById('az-shipping').addEventListener('input', () => runQuickAnalyzer());
 
   document.getElementById('az-fetch-url-btn')?.addEventListener('click', () => handleAnalyzeUrl({ tryRemoteFetch: true }));
   const azUrlEl = document.getElementById('az-url');
@@ -2128,6 +2351,7 @@ function setupEventListeners() {
   document.getElementById('az-clear-photo-btn')?.addEventListener('click', () => {
     state.analyzerPhotos = [];
     state.analyzerPhotoNote = '';
+    state.analyzerAiResult = null;
     renderAnalyzerPhotoThumbs();
     runQuickAnalyzer();
   });
@@ -2145,13 +2369,26 @@ function setupEventListeners() {
     }
   });
 
+  const updateGeminiUi = (keyVal) => {
+    const hasKey = Boolean(String(keyVal || '').trim());
+    const pill = document.getElementById('az-gemini-pill');
+    const st = document.getElementById('az-gemini-status');
+    if (pill) {
+      pill.textContent = hasKey ? 'Aktivní ✓' : 'Nepřipojeno';
+      pill.className = `badge ${hasKey ? 'badge-ai' : 'badge-mode'}`;
+    }
+    if (st && hasKey && !st.textContent) {
+      st.textContent = '✓ Gemini 2.5 Flash je připravený v tomto prohlížeči.';
+    }
+  };
+
   const azGeminiEl = document.getElementById('az-gemini-key');
   const azGeminiStatusEl = document.getElementById('az-gemini-status');
   if (azGeminiEl) {
     try {
       const savedKey = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
       azGeminiEl.value = savedKey;
-      if (savedKey && azGeminiStatusEl) azGeminiStatusEl.textContent = '✓ Gemini klíč je připravený v tomto prohlížeči.';
+      updateGeminiUi(savedKey);
     } catch {
       // ignore
     }
@@ -2161,10 +2398,15 @@ function setupEventListeners() {
     try {
       if (val) localStorage.setItem(GEMINI_KEY_STORAGE, val);
       else localStorage.removeItem(GEMINI_KEY_STORAGE);
+      updateGeminiUi(val);
       if (azGeminiStatusEl) {
-        azGeminiStatusEl.textContent = val ? '✓ Klíč uložen pouze lokálně v tomto prohlížeči.' : 'Klíč odstraněn — používá se bezplatné OCR.';
+        azGeminiStatusEl.textContent = val ? '✓ Klíč uložen pouze lokálně — AI kontroluje texty i fotky.' : 'Klíč odstraněn — používá se bezplatné OCR & offline katalog.';
       }
-      if (state.analyzerPhotos.length) await analyzeAttachedPhotos();
+      if (state.analyzerPhotos.length) {
+        await analyzeAttachedPhotos();
+      } else if (val && document.getElementById('az-text')?.value.trim()) {
+        await runQuickAnalyzer({ withAi: true });
+      }
     } catch {
       // ignore
     }
@@ -2176,6 +2418,8 @@ function setupEventListeners() {
     setAnalyzerUrlStatus('');
     state.analyzerPhotos = [];
     state.analyzerPhotoNote = '';
+    state.analyzerFetchedImageUrl = null;
+    state.analyzerAiResult = null;
     renderAnalyzerPhotoThumbs();
     document.getElementById('az-text').value = '';
     document.getElementById('az-price').value = '';
@@ -2186,15 +2430,18 @@ function setupEventListeners() {
   document.getElementById('az-save-local-btn').addEventListener('click', () => {
     if (!state.lastAnalyzerResult || state.lastAnalyzerResult.evalRes.filteredOut) return;
     const { listing, evalRes, mode } = state.lastAnalyzerResult;
-    const safeImg = listing.imageUrl && String(listing.imageUrl).startsWith('http') ? listing.imageUrl : null;
+    const savedThumb = state.analyzerPhotos[0]?.thumbDataUrl || safeImageUrl(listing.imageUrl) || null;
     const savedDeal = {
       ...listing,
-      imageUrl: safeImg,
+      imageUrl: savedThumb,
       mode,
       watchlistName: 'Rychlý analyzátor',
       firstSeenAt: new Date().toISOString(),
       lastSeenAt: new Date().toISOString(),
-      evaluation: { ...evalRes, analysisProvider: state.analyzerPhotos.length ? 'pwa-photo-ocr' : 'pwa-offline' }
+      evaluation: {
+        ...evalRes,
+        analysisProvider: evalRes.analysisProvider || (state.analyzerPhotos.length ? 'pwa-photo-ocr' : 'pwa-offline')
+      }
     };
     state.localDeals.unshift(savedDeal);
     saveJsonStorage(LOCAL_DEALS_KEY, state.localDeals.slice(0, 40));
