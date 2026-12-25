@@ -1089,7 +1089,6 @@ async function saveWatchlistsToGitHub() {
     return;
   }
 
-  saveJsonStorage(GH_SETTINGS_KEY, { repo, branch, token });
   statusEl.className = 'status-msg small';
   statusEl.textContent = 'Ukládám watchlists.json na GitHub…';
 
@@ -1103,7 +1102,11 @@ async function saveWatchlistsToGitHub() {
 
   try {
     const refRes = await fetch(`${apiBase}/git/ref/heads/${encodeURIComponent(branch)}`, { headers });
-    if (!refRes.ok) throw new Error(`Větev "${branch}" nenalezena (HTTP ${refRes.status})`);
+    if (!refRes.ok) {
+      const refErr = new Error(refRes.status === 401 || refRes.status === 403 ? `HTTP ${refRes.status}` : `Větev "${branch}" nenalezena (HTTP ${refRes.status})`);
+      refErr.httpStatus = refRes.status;
+      throw refErr;
+    }
     const refData = await refRes.json();
     const headSha = refData.object.sha;
 
@@ -1122,7 +1125,11 @@ async function saveWatchlistsToGitHub() {
         ]
       })
     });
-    if (!treeRes.ok) throw new Error(`Chyba tvorby Git tree (${treeRes.status})`);
+    if (!treeRes.ok) {
+      const treeErr = new Error(`Chyba tvorby Git tree (${treeRes.status})`);
+      treeErr.httpStatus = treeRes.status;
+      throw treeErr;
+    }
     const treeData = await treeRes.json();
 
     const newCommitRes = await fetch(`${apiBase}/git/commits`, {
@@ -1134,7 +1141,11 @@ async function saveWatchlistsToGitHub() {
         parents: [headSha]
       })
     });
-    if (!newCommitRes.ok) throw new Error(`Chyba commitu (${newCommitRes.status})`);
+    if (!newCommitRes.ok) {
+      const commitErr = new Error(`Chyba commitu (${newCommitRes.status})`);
+      commitErr.httpStatus = newCommitRes.status;
+      throw commitErr;
+    }
     const newCommit = await newCommitRes.json();
 
     const updateRefRes = await fetch(`${apiBase}/git/refs/heads/${encodeURIComponent(branch)}`, {
@@ -1142,14 +1153,25 @@ async function saveWatchlistsToGitHub() {
       headers,
       body: JSON.stringify({ sha: newCommit.sha })
     });
-    if (!updateRefRes.ok) throw new Error(`Chyba aktualizace větve (${updateRefRes.status})`);
+    if (!updateRefRes.ok) {
+      const patchErr = new Error(`Chyba aktualizace větve (${updateRefRes.status})`);
+      patchErr.httpStatus = updateRefRes.status;
+      throw patchErr;
+    }
 
+    saveJsonStorage(GH_SETTINGS_KEY, { repo, branch, token });
     localStorage.removeItem(WATCHLISTS_OVERRIDE_KEY);
     statusEl.className = 'status-msg small';
     statusEl.textContent = `Uloženo do ${repo} (${newCommit.sha.slice(0, 7)}).`;
   } catch (err) {
     statusEl.className = 'status-msg small error';
-    statusEl.textContent = `Chyba GitHub API: ${err.message}`;
+    if (err?.httpStatus === 403) {
+      statusEl.textContent = 'Chyba GitHub API (HTTP 403): Tokenu chybí právo „Contents: Read and write“ (v Repository permissions).';
+    } else if (err?.httpStatus === 401) {
+      statusEl.textContent = 'Chyba GitHub API (HTTP 401): Token je neplatný nebo byl na GitHubu zrušen.';
+    } else {
+      statusEl.textContent = `Chyba GitHub API: ${err.message}`;
+    }
   }
 }
 
@@ -1171,12 +1193,18 @@ async function pollGitHubScanUntilDone() {
   }, 4000);
 }
 
-async function triggerGitHubScan({ silent = false } = {}) {
+async function triggerGitHubScan({ silent = false, tokenOverride = '', persistOnSuccess = false } = {}) {
   const statusEl = document.getElementById('gh-sync-status');
   const ghSaved = loadJsonStorage(GH_SETTINGS_KEY, {});
   const repo = String(document.getElementById('gh-repo')?.value.trim() || ghSaved.repo || inferRepoFromLocation() || '').trim();
   const branch = String(document.getElementById('gh-branch')?.value.trim() || ghSaved.branch || 'main').trim();
-  const token = String(document.getElementById('gh-token')?.value.trim() || document.getElementById('monitor-pat-input')?.value.trim() || ghSaved.token || '').trim();
+  const token = String(
+    tokenOverride ||
+    document.getElementById('gh-token')?.value.trim() ||
+    document.getElementById('monitor-pat-input')?.value.trim() ||
+    ghSaved.token ||
+    ''
+  ).trim();
 
   if (!repo || !token) {
     if (!silent && statusEl) {
@@ -1190,6 +1218,7 @@ async function triggerGitHubScan({ silent = false } = {}) {
     statusEl.className = 'status-msg small';
     statusEl.textContent = 'Spouštím GitHub Actions workflow…';
   }
+  state.manualFeedbackUntil = Date.now() + 30000;
   setMonitorFeedback('Spouštím kontrolu na GitHub Actions…', { showPatInput: false });
 
   try {
@@ -1202,7 +1231,19 @@ async function triggerGitHubScan({ silent = false } = {}) {
       },
       body: JSON.stringify({ ref: branch })
     });
-    if (res.status !== 204) throw new Error(`HTTP ${res.status}`);
+    if (res.status !== 204) {
+      const apiErr = new Error(`HTTP ${res.status}`);
+      apiErr.httpStatus = res.status;
+      throw apiErr;
+    }
+
+    if (persistOnSuccess || tokenOverride) {
+      saveJsonStorage(GH_SETTINGS_KEY, { repo, branch, token });
+      const ghTokenEl = document.getElementById('gh-token');
+      if (ghTokenEl) ghTokenEl.value = token;
+    }
+    state.manualFeedbackUntil = 0;
+
     if (!silent && statusEl) {
       statusEl.className = 'status-msg small';
       statusEl.textContent = 'Sken spuštěn! Výsledky se za ~25 s načtou automaticky.';
@@ -1213,12 +1254,28 @@ async function triggerGitHubScan({ silent = false } = {}) {
     pollGitHubScanUntilDone();
     return { ok: true };
   } catch (err) {
+    const status = err?.httpStatus || 0;
+    const msg = status === 403
+      ? '✗ Token nemá oprávnění zápisu (HTTP 403). V GitHubu u tokenu otevři „Repository permissions“ a zapni Actions: Read and write + Contents: Read and write.'
+      : status === 401
+        ? '✗ Neplatný nebo zrušený GitHub token (HTTP 401). Zkontroluj ho nebo vygeneruj nový.'
+        : `Nepodařilo se spustit sken (${err.message}). Zkontroluj oprávnění GitHub PAT (Actions: Read & write).`;
+
+    if (status === 401 || status === 403) {
+      if (ghSaved.token === token) {
+        saveJsonStorage(GH_SETTINGS_KEY, { repo: ghSaved.repo || repo, branch: ghSaved.branch || branch, token: '' });
+      }
+      const ghTokenEl = document.getElementById('gh-token');
+      if (ghTokenEl && ghTokenEl.value.trim() === token) ghTokenEl.value = '';
+    }
+
+    state.manualFeedbackUntil = Date.now() + 45000;
     if (!silent && statusEl) {
       statusEl.className = 'status-msg small error';
-      statusEl.textContent = `Nepodařilo se spustit sken: ${err.message}`;
+      statusEl.textContent = msg;
     }
-    setMonitorFeedback(`Nepodařilo se spustit sken (${err.message}). Zkontroluj oprávnění GitHub PAT (Actions: Read & write).`, { showPatInput: true });
-    return { ok: false, error: err.message };
+    setMonitorFeedback(msg, { showPatInput: true, showPatToggle: false });
+    return { ok: false, status, error: err.message };
   }
 }
 
@@ -2094,15 +2151,11 @@ async function handleSaveMonitorPat() {
     setMonitorFeedback('Vlož prosím GitHub PAT token (Actions + Contents: Read & write).', { showPatInput: true });
     return;
   }
-  state.manualFeedbackUntil = 0;
-  const ghSaved = loadJsonStorage(GH_SETTINGS_KEY, {});
-  const repo = document.getElementById('gh-repo')?.value.trim() || ghSaved.repo || inferRepoFromLocation() || 'petrkrtek81-byte/tracker-';
-  const branch = document.getElementById('gh-branch')?.value.trim() || ghSaved.branch || 'main';
-  saveJsonStorage(GH_SETTINGS_KEY, { repo, branch, token });
-  const ghTokenEl = document.getElementById('gh-token');
-  if (ghTokenEl) ghTokenEl.value = token;
-  if (patInput) patInput.value = '';
-  await triggerGitHubScan();
+  state.manualFeedbackUntil = Date.now() + 30000;
+  const result = await triggerGitHubScan({ tokenOverride: token, persistOnSuccess: true });
+  if (result?.ok && patInput) {
+    patInput.value = '';
+  }
 }
 
 function handleClearAllDeals() {
@@ -2346,7 +2399,7 @@ function setupEventListeners() {
   document.getElementById('gh-branch').value = ghSaved.branch || 'main';
   document.getElementById('gh-token').value = ghSaved.token || '';
   document.getElementById('gh-save-btn').addEventListener('click', saveWatchlistsToGitHub);
-  document.getElementById('gh-trigger-scan-btn').addEventListener('click', triggerGitHubScan);
+  document.getElementById('gh-trigger-scan-btn').addEventListener('click', () => triggerGitHubScan({ persistOnSuccess: true }));
 
   // Quick Analyzer (URL + Foto + Text + Gemini)
   document.getElementById('az-run-btn').addEventListener('click', () => runQuickAnalyzer({ withAi: true }));
