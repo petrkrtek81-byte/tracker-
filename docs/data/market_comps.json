@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-25T22:19:22.052Z",
-  "poolCount": 746,
-  "totalMarketReported": 6313,
+  "generatedAt": "2026-12-25T22:45:59.422Z",
+  "poolCount": 748,
+  "totalMarketReported": 6311,
   "moto": {
     "KTM|SX|85": {
       "compsCount": 12,
@@ -2811,6 +2811,28 @@
         }
       ]
     },
+    "rtx-5070": {
+      "compsCount": 1,
+      "rawCount": 1,
+      "medianCzk": 52000,
+      "p25Czk": 52000,
+      "minCzk": 51990,
+      "maxCzk": 51990,
+      "quickSalePriceCzk": 41600,
+      "discountPolicyPct": 20,
+      "sourceCounts": {
+        "sbazar": 1
+      },
+      "samples": [
+        {
+          "title": "Herní počítač s RTX 5070",
+          "priceCzk": 51990,
+          "source": "sbazar",
+          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/235005753",
+          "year": null
+        }
+      ]
+    },
     "rtx-5070-ti": {
       "compsCount": 1,
       "rawCount": 1,
@@ -3384,17 +3406,16 @@
       ]
     },
     "gtx-1070": {
-      "compsCount": 2,
-      "rawCount": 2,
-      "medianCzk": 11300,
+      "compsCount": 1,
+      "rawCount": 1,
+      "medianCzk": 10000,
       "p25Czk": 10000,
       "minCzk": 9999,
-      "maxCzk": 14000,
-      "quickSalePriceCzk": 9000,
+      "maxCzk": 9999,
+      "quickSalePriceCzk": 8000,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 1,
-        "sbazar": 1
+        "bazos": 1
       },
       "samples": [
         {
@@ -3402,13 +3423,6 @@
           "priceCzk": 9999,
           "source": "bazos",
           "url": "https://pc.bazos.cz/inzerat/228000126/herni-pc-gtx-1070-8gb-i5-2tb-hdd.php",
-          "year": null
-        },
-        {
-          "title": "Herní PC Ryzen 7 5700X / 16GB RAM / GTX 1070",
-          "priceCzk": 14000,
-          "source": "sbazar",
-          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/235990119",
           "year": null
         }
       ]
@@ -4523,17 +4537,17 @@
           "year": null
         },
         {
-          "title": "Herní PC s RX 7800 XT a Ryzen 7 7800X3D",
-          "priceCzk": 51490,
-          "source": "sbazar",
-          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237052477",
-          "year": null
-        },
-        {
           "title": "Gaming PC - RX 7800 XT, Ryzen 7 7800X3D",
           "priceCzk": 51490,
           "source": "sbazar",
           "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237059722",
+          "year": null
+        },
+        {
+          "title": "Herní PC s RX 7800 XT a Ryzen 7 7800X3D",
+          "priceCzk": 51490,
+          "source": "sbazar",
+          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237052477",
           "year": null
         }
       ]
