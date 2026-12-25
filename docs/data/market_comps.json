@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-25T20:39:30.425Z",
-  "poolCount": 739,
+  "generatedAt": "2026-12-25T20:42:18.555Z",
+  "poolCount": 741,
   "totalMarketReported": 6561,
   "moto": {
     "KTM|SX-F|250": {
@@ -2884,28 +2884,6 @@
         }
       ]
     },
-    "rtx-5070": {
-      "compsCount": 1,
-      "rawCount": 1,
-      "medianCzk": 52000,
-      "p25Czk": 52000,
-      "minCzk": 51990,
-      "maxCzk": 51990,
-      "quickSalePriceCzk": 41600,
-      "discountPolicyPct": 20,
-      "sourceCounts": {
-        "sbazar": 1
-      },
-      "samples": [
-        {
-          "title": "Herní počítač s RTX 5070",
-          "priceCzk": 51990,
-          "source": "sbazar",
-          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/235005753",
-          "year": null
-        }
-      ]
-    },
     "rtx-5070-ti": {
       "compsCount": 1,
       "rawCount": 1,
@@ -2999,17 +2977,17 @@
   },
   "pcWhole": {
     "rtx-3060-ti": {
-      "compsCount": 7,
-      "rawCount": 7,
-      "medianCzk": 19900,
+      "compsCount": 8,
+      "rawCount": 8,
+      "medianCzk": 20300,
       "p25Czk": 18000,
       "minCzk": 16499,
       "maxCzk": 25990,
-      "quickSalePriceCzk": 15900,
+      "quickSalePriceCzk": 16200,
       "discountPolicyPct": 20,
       "sourceCounts": {
         "sbazar": 3,
-        "bazos": 4
+        "bazos": 5
       },
       "samples": [
         {
@@ -3020,17 +2998,17 @@
           "year": null
         },
         {
-          "title": "Výkonný herní pc i5 10400f RTX 3060Ti",
-          "priceCzk": 17999,
-          "source": "bazos",
-          "url": "https://pc.bazos.cz/inzerat/228122519/vykonny-herni-pc-i5-10400f-rtx-3060ti.php",
-          "year": null
-        },
-        {
           "title": "HERNÍ PC RYZEN 5, RTX 3060Ti",
           "priceCzk": 18000,
           "source": "bazos",
           "url": "https://pc.bazos.cz/inzerat/228119858/herni-pc-ryzen-5-rtx-3060ti.php",
+          "year": null
+        },
+        {
+          "title": "Herní PC RTX 3060 Ti, Ryzen 5 4600G, 1TB NVMe, Win 11",
+          "priceCzk": 19900,
+          "source": "bazos",
+          "url": "https://pc.bazos.cz/inzerat/228151946/herni-pc-rtx-3060-ti-ryzen-5-4600g-1tb-nvme-win-11.php",
           "year": null
         },
         {
@@ -3472,16 +3450,17 @@
       ]
     },
     "gtx-1070": {
-      "compsCount": 1,
-      "rawCount": 1,
-      "medianCzk": 10000,
+      "compsCount": 2,
+      "rawCount": 2,
+      "medianCzk": 11300,
       "p25Czk": 10000,
       "minCzk": 9999,
-      "maxCzk": 9999,
-      "quickSalePriceCzk": 8000,
+      "maxCzk": 14000,
+      "quickSalePriceCzk": 9000,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 1
+        "bazos": 1,
+        "sbazar": 1
       },
       "samples": [
         {
@@ -3489,6 +3468,13 @@
           "priceCzk": 9999,
           "source": "bazos",
           "url": "https://pc.bazos.cz/inzerat/228000126/herni-pc-gtx-1070-8gb-i5-2tb-hdd.php",
+          "year": null
+        },
+        {
+          "title": "Herní PC Ryzen 7 5700X / 16GB RAM / GTX 1070",
+          "priceCzk": 14000,
+          "source": "sbazar",
+          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/235990119",
           "year": null
         }
       ]
@@ -3566,17 +3552,18 @@
         }
       ]
     },
-    "gtx-1060-3": {
+    "gtx-1060": {
       "compsCount": 2,
       "rawCount": 2,
-      "medianCzk": 7300,
+      "medianCzk": 6500,
       "p25Czk": 6500,
       "minCzk": 6490,
-      "maxCzk": 8990,
-      "quickSalePriceCzk": 5800,
+      "maxCzk": 6490,
+      "quickSalePriceCzk": 5200,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 2
+        "bazos": 1,
+        "sbazar": 1
       },
       "samples": [
         {
@@ -3587,10 +3574,10 @@
           "year": null
         },
         {
-          "title": "Herní PC intel i5 12400f+ GTX 1060 + 32GB DDR4",
-          "priceCzk": 8990,
-          "source": "bazos",
-          "url": "https://pc.bazos.cz/inzerat/228142881/herni-pc-intel-i5-12400f-gtx-1060-32gb-ddr4.php",
+          "title": "Levný herní PC - i5, GTX 1060, 16GB RAM, SSD, WiFi",
+          "priceCzk": 6490,
+          "source": "sbazar",
+          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237060637",
           "year": null
         }
       ]
@@ -3701,6 +3688,28 @@
           "priceCzk": 28990,
           "source": "sbazar",
           "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237058429",
+          "year": null
+        }
+      ]
+    },
+    "gtx-1060-3": {
+      "compsCount": 1,
+      "rawCount": 1,
+      "medianCzk": 9000,
+      "p25Czk": 9000,
+      "minCzk": 8990,
+      "maxCzk": 8990,
+      "quickSalePriceCzk": 7200,
+      "discountPolicyPct": 20,
+      "sourceCounts": {
+        "bazos": 1
+      },
+      "samples": [
+        {
+          "title": "Herní PC intel i5 12400f+ GTX 1060 + 32GB DDR4",
+          "priceCzk": 8990,
+          "source": "bazos",
+          "url": "https://pc.bazos.cz/inzerat/228142881/herni-pc-intel-i5-12400f-gtx-1060-32gb-ddr4.php",
           "year": null
         }
       ]
@@ -4496,28 +4505,6 @@
           "priceCzk": 57990,
           "source": "sbazar",
           "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237058336",
-          "year": null
-        }
-      ]
-    },
-    "gtx-1060": {
-      "compsCount": 1,
-      "rawCount": 1,
-      "medianCzk": 6500,
-      "p25Czk": 6500,
-      "minCzk": 6490,
-      "maxCzk": 6490,
-      "quickSalePriceCzk": 5200,
-      "discountPolicyPct": 20,
-      "sourceCounts": {
-        "sbazar": 1
-      },
-      "samples": [
-        {
-          "title": "Levný herní PC - i5, GTX 1060, 16GB RAM, SSD, WiFi",
-          "priceCzk": 6490,
-          "source": "sbazar",
-          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237060637",
           "year": null
         }
       ]

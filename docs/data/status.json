@@ -1,8 +1,8 @@
 {
   "status": "ok",
   "paused": false,
-  "lastRunAt": "2026-12-25T20:39:30.425Z",
-  "durationMs": 74800,
+  "lastRunAt": "2026-12-25T20:42:18.555Z",
+  "durationMs": 19787,
   "scanIntervalMinutes": 10,
   "homePostalCode": "41712",
   "trigger": "workflow_dispatch",
@@ -44,25 +44,25 @@
       "TRY": 0.445
     },
     "source": "cnb",
-    "fetchedAt": "2026-12-25T20:39:31.113Z"
+    "fetchedAt": "2026-12-25T20:42:19.259Z"
   },
   "stats": {
     "activeWatchlists": 2,
-    "rawFetched": 230,
-    "filteredOut": 228,
-    "filteredNotCheap": 228,
+    "rawFetched": 231,
+    "filteredOut": 229,
+    "filteredNotCheap": 229,
     "newDeals": 0,
     "totalStored": 2,
     "notified": 0,
-    "aiEvaluationsUsed": 12,
-    "bazosDetailFetches": 4,
-    "marketCompsPoolSize": 739,
+    "aiEvaluationsUsed": 1,
+    "bazosDetailFetches": 1,
+    "marketCompsPoolSize": 741,
     "marketTotalReported": 6561
   },
   "sources": {
     "bazos": {
       "status": "ok",
-      "fetched": 230,
+      "fetched": 231,
       "warnings": []
     },
     "ebay": {
@@ -152,6 +152,7 @@
     "bazos:227926011",
     "bazos:227946042",
     "bazos:227699165",
+    "bazos:228151946",
     "bazos:228150289",
     "bazos:228150212",
     "bazos:228150211",
@@ -415,12 +416,12 @@
     "bazos:228012259"
   ],
   "backup": {
-    "githubSyncedAt": "2026-12-25T20:39:30.425Z",
+    "githubSyncedAt": "2026-12-25T20:42:18.555Z",
     "supabase": {
       "enabled": true,
       "ok": true,
       "status": "ok",
-      "backedUpAt": "2026-12-25T20:40:45.229Z",
+      "backedUpAt": "2026-12-25T20:42:38.346Z",
       "dealsUpserted": 2,
       "error": null
     }

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-25T20:39:30.425Z",
-  "marketCompsPoolSize": 739,
+  "generatedAt": "2026-12-25T20:42:18.555Z",
+  "marketCompsPoolSize": 741,
   "marketTotalReported": 6561,
   "count": 2,
   "deals": [
@@ -24,7 +24,7 @@
       "originalAmount": 104999,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-25T15:04:43.664Z",
-      "lastSeenAt": "2026-12-25T20:39:30.425Z",
+      "lastSeenAt": "2026-12-25T20:42:18.555Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -98,7 +98,7 @@
         "discountPct": 25,
         "recommendation": "Výhodná koupě",
         "score": 90,
-        "summaryReason": "KTM SX-F 450 (2024) – trh ~140 500 Kč (z 5 stejných inzerátů), 100% prodej (-20 %): 112 500 Kč. Vzhled: Vzhled neuveden (ověřit foto). AI: Motocykl na fotce vypadá velmi zachovale. Podezřele nízká cena (105k Kč) oproti běžnému trhu ročníku 2024 (cca 165k+) a vágní popis naznačují rizikový inzerát.",
+        "summaryReason": "KTM SX-F 450 (2024) – trh ~140 500 Kč (z 5 stejných inzerátů), 100% prodej (-20 %): 112 500 Kč. Vzhled: Vzhled neuveden (ověřit foto).",
         "postalCode": "51401",
         "country": "CZ",
         "distanceKm": 110,
@@ -127,7 +127,7 @@
       "originalAmount": 107000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-25T15:04:43.664Z",
-      "lastSeenAt": "2026-12-25T20:39:30.425Z",
+      "lastSeenAt": "2026-12-25T20:42:18.555Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -145,8 +145,8 @@
         "isPreferredBrand": true,
         "isNonRunning": false,
         "estimatedRepairCostCzk": 0,
-        "visualTier": "unspecified",
-        "visualCondition": "Vzhled neuveden (ověřit foto)",
+        "visualTier": "normal",
+        "visualCondition": "Běžné opotřebení (AI z fotky)",
         "mechanicalCondition": "Pojízdná (neuvedeny závady)",
         "marketAvgCzk": 129000,
         "marketMedianCzk": 129000,
@@ -157,11 +157,13 @@
         "discountPct": 17,
         "recommendation": "Dobrá cena",
         "score": 76,
-        "summaryReason": "Husqvarna FC 450 (2023, 103 mth) – trh ~129 000 Kč, 100% prodej (-20 %): 103 000 Kč. Vzhled: Vzhled neuveden (ověřit foto).",
+        "summaryReason": "Husqvarna FC 450 (2023, 103 mth) – trh ~129 000 Kč, 100% prodej (-20 %): 103 000 Kč. Vzhled: Vzhled neuveden (ověřit foto). AI: Husqvarna FC 450 2023 má 103 mth, po servisu ventilů. Vzhledově odpovídá běžnému opotřebení. Cena 107 tisíc je na ročník nezvykle nízká, pozor na možný skrytý problém.",
         "postalCode": "47001",
         "country": "CZ",
         "distanceKm": 48,
-        "analysisProvider": "catalog-offline"
+        "aiNote": "Husqvarna FC 450 2023 má 103 mth, po servisu ventilů. Vzhledově odpovídá běžnému opotřebení. Cena 107 tisíc je na ročník nezvykle nízká, pozor na možný skrytý problém.",
+        "aiPhotoChecked": true,
+        "analysisProvider": "gemini"
       }
     }
   ]
