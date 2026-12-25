@@ -1,5 +1,6 @@
 import { DEFAULT_RATES, formatCzk, parsePriceFromText } from './shared/currency.js';
 import { evaluateListing } from './shared/valuation.js';
+import { analyzeListingAge, formatAgeText } from './shared/listingAge.js';
 import { extractListingFromHtml, parseListingUrl } from './shared/urlParser.js';
 import { FB_CITIES, generateFacebookSearchLinks } from './shared/fbLinks.js';
 
@@ -57,13 +58,19 @@ function saveMonitorPrefs(prefs) {
 
 const state = {
   deals: [],
+  otherDeals: [],
   localDeals: loadJsonStorage(LOCAL_DEALS_KEY, []),
   status: null,
   marketComps: null,
+  seenListingsData: null,
+  seenCategory: 'all',
+  seenSearchQuery: '',
+  seenSortBy: 'tier',
   watchlistsConfig: null,
   activeTab: 'feed',
   modeFilter: 'all',
   sourceFilter: 'all',
+  showOtherCheap: false,
   searchQuery: '',
   sortBy: 'score',
   motoDistanceMaxKm: 'all',
@@ -75,6 +82,8 @@ const state = {
   analyzerPhotos: [],
   analyzerPhotoNote: '',
   analyzerFetchedImageUrl: null,
+  analyzerPostedDateText: '',
+  analyzerViewsCount: null,
   analyzerAiResult: null,
   deferredInstallPrompt: null,
   lastAnalyzerResult: null
@@ -170,6 +179,8 @@ async function fetchInitialData() {
 
   if (dealsRes.status === 'fulfilled' && dealsRes.value) {
     state.deals = dealsRes.value.deals || [];
+    state.otherDeals = dealsRes.value.otherDeals || [];
+    state.seenListingsData = null;
   }
   if (statusRes.status === 'fulfilled' && statusRes.value) {
     state.status = statusRes.value;
@@ -192,7 +203,7 @@ async function fetchInitialData() {
 
   renderAll();
   updateNotificationUi();
-  checkNewDealsAndNotify(getCombinedDeals().filter((d) => !d.isManual));
+  checkNewDealsAndNotify(getCombinedDeals({ includeOther: false }).filter((d) => !d.isManual));
 
   Promise.allSettled([probeSupabaseLiveStatus(), probeGitHubLiveRun()]).then(() => {
     renderHeaderMeta();
@@ -281,11 +292,19 @@ async function probeSupabaseLiveStatus() {
   }
 }
 
-function getCombinedDeals() {
+function getCombinedDeals({ includeOther = state.showOtherCheap } = {}) {
   const clearedAfterTs = state.monitorPrefs?.clearedAfterIso
     ? new Date(state.monitorPrefs.clearedAfterIso).getTime()
     : 0;
-  const merged = [...state.localDeals, ...state.deals];
+  const strictDeals = (state.deals || []).map((d) => ({ ...d, _tier: 'fakt_cheap' }));
+  const otherDeals = includeOther
+    ? (state.otherDeals || []).map((d) => ({ ...d, _tier: 'other_cheap' }))
+    : [];
+  const merged = [
+    ...(state.localDeals || []).map((d) => ({ ...d, _tier: 'manual' })),
+    ...strictDeals,
+    ...otherDeals
+  ];
   const seen = new Set();
   return merged.filter((d) => {
     if (!d || seen.has(d.id)) return false;
@@ -453,31 +472,53 @@ function renderMonitorControlBar() {
 function renderHeaderMeta() {
   const el = document.getElementById('header-scan-meta');
   const lastRunIso = getEffectiveLastRunIso();
-  const poolInfo = state.status?.stats?.marketCompsPoolSize
-    ? ` · porovnáno ${state.status.stats.marketCompsPoolSize.toLocaleString('cs-CZ')} cen`
+  const poolSize = state.status?.stats?.marketCompsPoolSize || state.marketComps?.poolCount || 0;
+  const poolBtnHtml = poolSize
+    ? ` · <button type="button" class="link-inline" id="header-seen-btn" title="Rozkliknout všech ${poolSize} viděných inzerátů">porovnáno ${poolSize.toLocaleString('cs-CZ')} cen ↗</button>`
     : '';
   const shownCount = getCombinedDeals().length;
   if (lastRunIso) {
-    el.textContent = `Kontrola: ${formatRelativeTime(lastRunIso)} · ${shownCount} nabídek${poolInfo}`;
+    el.innerHTML = `Kontrola: ${escapeHtml(formatRelativeTime(lastRunIso))} · ${shownCount} nabídek${poolBtnHtml}`;
   } else {
-    el.textContent = `${shownCount} nabídek${poolInfo}`;
+    el.innerHTML = `${shownCount} nabídek${poolBtnHtml}`;
   }
 }
 
+function getDealAgeMeta(deal) {
+  const stored = deal?.evaluation?.listingAge;
+  if (stored && (stored.badgeText || stored.note || Number.isFinite(stored.ageDays))) {
+    return stored;
+  }
+  return analyzeListingAge(deal, deal?.evaluation || {});
+}
+
 function renderFeed() {
-  const allDeals = getCombinedDeals();
-  const goodDeals = allDeals.filter((d) => (d.evaluation?.score ?? 0) >= 70);
+  const strictDeals = getCombinedDeals({ includeOther: false });
+  const allWithOther = getCombinedDeals({ includeOther: true });
+  const otherOnlyCount = Math.max(0, allWithOther.length - strictDeals.length);
+  const allDeals = state.showOtherCheap ? allWithOther : strictDeals;
+
+  const faktBtn = document.getElementById('tier-fakt-cheap-btn');
+  const otherBtn = document.getElementById('tier-other-cheap-btn');
+  const faktCountEl = document.getElementById('tier-fakt-count');
+  const otherCountEl = document.getElementById('tier-other-count');
+  if (faktCountEl) faktCountEl.textContent = String(strictDeals.length);
+  if (otherCountEl) otherCountEl.textContent = String(otherOnlyCount);
+  if (faktBtn) faktBtn.classList.toggle('active', !state.showOtherCheap);
+  if (otherBtn) otherBtn.classList.toggle('active', Boolean(state.showOtherCheap));
+
+  const goodDeals = strictDeals.filter((d) => (d.evaluation?.score ?? 0) >= 70);
   const topPcProfit = allDeals
     .filter((d) => d.mode === 'pc_flip' && Number.isFinite(d.evaluation?.netProfitCzk))
     .reduce((max, d) => Math.max(max, d.evaluation.netProfitCzk), 0);
 
   const totalReported = state.status?.stats?.marketTotalReported || state.marketComps?.totalMarketReported || 0;
-  const poolChecked = state.status?.stats?.marketCompsPoolSize || state.marketComps?.poolCount || allDeals.length;
+  const poolChecked = state.status?.stats?.marketCompsPoolSize || state.marketComps?.poolCount || allWithOther.length;
 
   document.getElementById('feed-kpis').innerHTML = `
     <div class="kpi-card">
       <div class="kpi-label">Fakt cheap nabídky (≥70 b.)</div>
-      <div class="kpi-val">${goodDeals.length} <span class="muted small">/ ${allDeals.length}</span></div>
+      <div class="kpi-val">${goodDeals.length} <span class="muted small">/ +${otherOnlyCount} levných</span></div>
       <div class="kpi-sub">Po odfiltrování šumu &amp; kontrole -20%</div>
     </div>
     <div class="kpi-card">
@@ -485,11 +526,11 @@ function renderFeed() {
       <div class="kpi-val" style="color:var(--highlight)">${topPcProfit > 0 ? `+${formatCzk(topPcProfit)}` : '—'}</div>
       <div class="kpi-sub">100% prodej = tržní cena minus 20 %</div>
     </div>
-    <div class="kpi-card">
-      <div class="kpi-label">Porovnání ostatních cen</div>
+    <button type="button" class="kpi-card kpi-card-clickable" id="open-seen-listings-kpi" title="Zobrazit seznam všech viděných a porovnaných inzerátů">
+      <div class="kpi-label">Porovnání ostatních cen <span class="kpi-action-hint">Zobrazit vše ↗</span></div>
       <div class="kpi-val">${poolChecked.toLocaleString('cs-CZ')} inzerátů</div>
-      <div class="kpi-sub">${totalReported ? `Z ${totalReported.toLocaleString('cs-CZ')} na trhu` : 'Bazoš + Sbazar'} · EUR ${getRates().EUR} Kč</div>
-    </div>
+      <div class="kpi-sub">${totalReported ? `Z ${totalReported.toLocaleString('cs-CZ')} na trhu` : 'Bazoš + Sbazar'} · klikni pro detail všech</div>
+    </button>
   `;
 
   const q = state.searchQuery.trim().toLowerCase();
@@ -522,19 +563,42 @@ function renderFeed() {
   });
 
   const grid = document.getElementById('deals-grid');
+  const teaser = document.getElementById('feed-other-teaser');
   if (filtered.length === 0) {
     grid.innerHTML = `
       <div class="empty-state">
         <h3>${allDeals.length === 0 ? 'Seznam nabídek je vyčištěný (0 inzerátů)' : 'Žádné nabídky neodpovídají filtru'}</h3>
         <p class="muted">${allDeals.length === 0
           ? 'Zapni hlídání nahoře nebo vyčkej na 10minutovou kontrolu — zobrazí se jen fakt cheap celá PC a crossky v ČR.'
-          : 'Zkus změnit filtry, nebo vlož vlastní inzerát do <strong>Rychlého analyzátoru</strong>.'}</p>
+          : 'Zkus změnit filtry, zapnout <strong>+ I ostatní levné</strong>, nebo vlož inzerát do <strong>Rychlého analyzátoru</strong>.'}</p>
+        ${!state.showOtherCheap && otherOnlyCount > 0 ? `<button type="button" class="btn btn-primary btn-sm" id="feed-empty-show-other-btn" style="margin-top:10px">+ Zobrazit i ostatní levné (${otherOnlyCount})</button>` : ''}
       </div>
     `;
-    return;
+  } else {
+    grid.innerHTML = filtered.map(renderDealCard).join('');
   }
 
-  grid.innerHTML = filtered.map(renderDealCard).join('');
+  if (teaser) {
+    if (!state.showOtherCheap && otherOnlyCount > 0) {
+      teaser.classList.remove('hidden');
+      teaser.innerHTML = `
+        <div>
+          <strong>Chceš vidět i ostatní levné / smlouvatelné inzeráty?</strong>
+          <div class="muted small">Dalších ${otherOnlyCount} celých PC a motorek těsně pod přísným „Fakt cheap“ limitem čeká v záloze.</div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="feed-show-other-btn">+ Zobrazit ostatní levné (${otherOnlyCount})</button>
+      `;
+    } else if (state.showOtherCheap) {
+      teaser.classList.remove('hidden');
+      teaser.innerHTML = `
+        <span class="muted small">Zobrazuji „Fakt cheap“ (${strictDeals.length}) i ostatní levné (${otherOnlyCount}).</span>
+        <button type="button" class="btn btn-ghost btn-xs" id="feed-hide-other-btn">Zpět jen na Fakt cheap</button>
+      `;
+    } else {
+      teaser.classList.add('hidden');
+      teaser.innerHTML = '';
+    }
+  }
 }
 
 function renderDealCard(deal) {
@@ -543,12 +607,25 @@ function renderDealCard(deal) {
   const scoreClass = score >= 75 ? 'score-high' : score >= 55 ? 'score-mid' : 'score-low';
   const sourceBadge = `<span class="badge badge-${escapeHtml(deal.source)}">${escapeHtml(SOURCE_LABELS[deal.source] || deal.source)}</span>`;
   const modeBadge = `<span class="badge badge-mode">${escapeHtml(MODE_LABELS[deal.mode] || deal.mode)}</span>`;
+  const tierBadge = deal._tier === 'other_cheap'
+    ? `<span class="badge badge-other-cheap">Ostatní levná</span>`
+    : state.showOtherCheap && deal._tier === 'fakt_cheap'
+      ? `<span class="badge badge-fakt-cheap">Fakt cheap</span>`
+      : '';
   const aiBadge = e.analysisProvider === 'gemini'
     ? `<span class="badge badge-ai">Gemini AI</span>`
     : e.analysisProvider === 'openai'
       ? `<span class="badge badge-ai">OpenAI</span>`
       : '';
   const manualBadge = deal.isManual ? `<span class="badge badge-manual">Ruční</span>` : '';
+
+  const ageMeta = getDealAgeMeta(deal);
+  const agePillHtml = ageMeta?.badgeText
+    ? `<span class="age-pill ${escapeHtml(ageMeta.badgeVariant || 'neutral')}">${escapeHtml(ageMeta.badgeText)}</span>`
+    : '';
+  const ageBannerHtml = ageMeta?.note && (ageMeta.isStaleMegaRedFlag || ageMeta.isNegotiable)
+    ? `<div class="deal-age-banner ${escapeHtml(ageMeta.badgeVariant)}"><strong>${ageMeta.isStaleMegaRedFlag ? 'Pozor na stáří:' : 'Tip na smlouvání:'}</strong> ${escapeHtml(ageMeta.note)}</div>`
+    : '';
 
   const buyPriceStr = e.buyPriceCzk !== null && e.buyPriceCzk !== undefined ? formatCzk(e.buyPriceCzk) : 'Cena v textu';
   const foreignHint = deal.currency && deal.currency !== 'CZK' && deal.originalAmount
@@ -581,7 +658,7 @@ function renderDealCard(deal) {
 
     bodyHtml = `
       <div class="specs-chips">
-        <span class="spec-chip"><strong>Stáří:</strong> ${escapeHtml(e.ageLabel || 'neznámé')}</span>
+        <span class="spec-chip"><strong>Stáří PC:</strong> ${escapeHtml(e.ageLabel || 'neznámé')}</span>
         <span class="spec-chip"><strong>CPU:</strong> ${escapeHtml(cpu)}</span>
         <span class="spec-chip"><strong>GPU:</strong> ${escapeHtml(gpu)}</span>
         <span class="spec-chip"><strong>RAM:</strong> ${escapeHtml(ram)}</span>
@@ -695,7 +772,7 @@ function renderDealCard(deal) {
   return `
     <article class="deal-card" data-deal-id="${escapeHtml(deal.id)}">
       <div class="deal-top">
-        <div class="badges-row">${sourceBadge}${modeBadge}${aiBadge}${manualBadge}</div>
+        <div class="badges-row">${sourceBadge}${modeBadge}${tierBadge}${aiBadge}${manualBadge}</div>
         <span class="score-pill ${scoreClass}">${score}/100</span>
       </div>
       <div class="deal-hero">
@@ -712,13 +789,14 @@ function renderDealCard(deal) {
             <div class="deal-meta">
               <span>${escapeHtml(deal.location || 'ČR')}</span>
               ${distanceBadge}
-              ${deal.postedDateText ? `<span>${escapeHtml(deal.postedDateText)}</span>` : ''}
+              ${agePillHtml || (deal.postedDateText ? `<span>${escapeHtml(deal.postedDateText)}</span>` : '')}
             </div>
           </div>
           ${verdictHtml}
         </div>
       </div>
       ${bodyHtml}
+      ${ageBannerHtml}
       ${aiNoteHtml}
       <div class="deal-actions">
         <button type="button" class="btn btn-primary btn-sm open-detail-btn" data-deal-id="${escapeHtml(deal.id)}">Detail rozpisu</button>
@@ -882,6 +960,13 @@ function openDealModal(dealId) {
   const modalDistLabel = Number.isFinite(modalDistKm) ? ` (~${Math.round(modalDistKm)} km od 417 12)` : '';
   const modalImgHtml = renderDealPhotoInner(deal);
   const modalProviderLabel = e.analysisProvider === 'gemini' ? 'Gemini 3.5 Flash' : (e.analysisProvider || 'offline');
+  const ageMeta = getDealAgeMeta(deal);
+  const modalAgeMeta = ageMeta?.ageText
+    ? ` · V inzerci: ${ageMeta.ageText}${ageMeta.postedDateText ? ` (${ageMeta.postedDateText})` : ''}`
+    : '';
+  const modalAgeBanner = ageMeta?.note
+    ? `<div class="deal-age-banner ${escapeHtml(ageMeta.badgeVariant || 'neutral')}"><strong>${ageMeta.isStaleMegaRedFlag ? 'Pozor na stáří inzerátu:' : ageMeta.isNegotiable ? 'Prostor pro smlouvání:' : 'Stáří inzerátu:'}</strong> ${escapeHtml(ageMeta.note)}</div>`
+    : '';
 
   document.getElementById('modal-body').innerHTML = `
     <div class="modal-hero">
@@ -889,7 +974,7 @@ function openDealModal(dealId) {
       <div class="modal-hero-side">
         <div class="price-row">
           <span class="price-main">${e.buyPriceCzk ? formatCzk(e.buyPriceCzk) : 'Cena neuvedena'}</span>
-          <span class="muted small">${escapeHtml(deal.location || 'ČR')}${escapeHtml(modalDistLabel)} · ${escapeHtml(modalProviderLabel)}</span>
+          <span class="muted small">${escapeHtml(deal.location || 'ČR')}${escapeHtml(modalDistLabel)}${escapeHtml(modalAgeMeta)} · ${escapeHtml(modalProviderLabel)}</span>
         </div>
         <div class="verdict-box ${e.score >= 70 ? 'good' : e.score >= 50 ? 'warn' : 'bad'}">
           <span class="verdict-label">${escapeHtml(e.recommendation || '—')}</span>
@@ -898,6 +983,7 @@ function openDealModal(dealId) {
         <p class="small" style="margin:0;color:var(--text-sec)">${escapeHtml(e.summaryReason || '')}</p>
       </div>
     </div>
+    ${modalAgeBanner}
     ${e.aiNote ? `<div class="deal-ai-note"><strong>Gemini AI poznámka:</strong> ${escapeHtml(e.aiNote)}</div>` : ''}
     ${evalBlock}
     <div>
@@ -921,6 +1007,8 @@ function openDealModal(dealId) {
       handleAnalyzeUrl({ tryRemoteFetch: false });
     }
     state.analyzerFetchedImageUrl = safeImageUrl(deal.imageUrl) || null;
+    state.analyzerPostedDateText = deal.postedDateText || ageMeta?.postedDateText || '';
+    state.analyzerViewsCount = Number.isFinite(deal.viewsCount) ? deal.viewsCount : null;
     document.getElementById('az-mode').value = deal.mode;
     document.getElementById('az-price').value = deal.originalAmount || e.buyPriceCzk || '';
     document.getElementById('az-currency').value = deal.currency || 'CZK';
@@ -1495,6 +1583,8 @@ async function handleAnalyzeUrl({ tryRemoteFetch = true } = {}) {
 
   if (fetchedListing) {
     state.analyzerFetchedImageUrl = safeImageUrl(fetchedListing.imageUrl) || null;
+    state.analyzerPostedDateText = fetchedListing.postedDateText || '';
+    state.analyzerViewsCount = Number.isFinite(fetchedListing.viewsCount) ? fetchedListing.viewsCount : null;
     const combined = [fetchedListing.title, fetchedListing.description].filter(Boolean).join('\n');
     if (combined && textEl) textEl.value = combined;
     if (fetchedListing.priceText && priceEl) {
@@ -1711,10 +1801,14 @@ async function callGeminiAnalyzerCheck(listing, mode, evalRes, apiKey, photos = 
       data: p.dataUrl.split(',')[1]
     }
   }));
+  const ageMeta = evalRes?.listingAge;
+  const ageLine = ageMeta && Number.isFinite(ageMeta.ageDays)
+    ? `\nStáří inzerátu: ${ageMeta.ageText}${ageMeta.isStaleMegaRedFlag ? ' — POZOR: vychází extrémně levně, přesto visí dlouho bez kupce!' : ageMeta.isNegotiable ? ' — leží déle, lze smlouvat.' : ''}`
+    : '';
   parts.push({
-    text: `Jsi český expert na bazarové PC a cross motorky. Zkontroluj inzerát (text, cenu i případnou fotku) v režimu "${mode}".
+    text: `Jsi český expert na bazarové PC a cross motorky. Zkontroluj inzerát (text, cenu, stáří i případnou fotku) v režimu "${mode}". Pokud vychází nápadně levně a přitom visí týdny či měsíce (skrytá vada/podvod/záloha), nastav isRedFlag: true.
 Titulek: ${listing.title}
-Cena: ${evalRes.buyPriceCzk ?? 'neuvedena'} Kč
+Cena: ${evalRes.buyPriceCzk ?? 'neuvedena'} Kč${ageLine}
 Popis: ${(listing.description || '').slice(0, 1200)}
 Dosavadní odhad: ${evalRes.recommendation || ''} · ${evalRes.summaryReason || ''}
 
@@ -1735,6 +1829,7 @@ function runQuickAnalyzer({ withAi = false } = {}) {
   const rawPrice = document.getElementById('az-price').value.trim();
   const currency = document.getElementById('az-currency').value;
   const shippingRaw = Number.parseFloat(document.getElementById('az-shipping').value) || 0;
+  const azAgeDaysRaw = document.getElementById('az-age-days')?.value ?? '';
   const text = document.getElementById('az-text').value.trim();
   const azUrlRaw = document.getElementById('az-url')?.value.trim() || '';
   const parsedUrl = azUrlRaw ? parseListingUrl(azUrlRaw) : null;
@@ -1769,6 +1864,13 @@ function runQuickAnalyzer({ withAi = false } = {}) {
     originalAmount = parsed.amount;
   }
 
+  const explicitAgeDays = azAgeDaysRaw !== '' && Number.isFinite(Number(azAgeDaysRaw))
+    ? Number(azAgeDaysRaw)
+    : null;
+  const manualListedAt = explicitAgeDays !== null
+    ? new Date(Date.now() - explicitAgeDays * 86400000).toISOString()
+    : null;
+
   const previewImg = state.analyzerPhotos[0]?.dataUrl || safeImageUrl(state.analyzerFetchedImageUrl) || null;
   const listing = {
     id: `manual:${Date.now()}`,
@@ -1783,6 +1885,9 @@ function runQuickAnalyzer({ withAi = false } = {}) {
     originalAmount,
     shippingCzk: shippingRaw,
     location: parsedUrl?.sourceLabel || 'Ruční vstup / Foto',
+    listedAt: manualListedAt,
+    postedDateText: explicitAgeDays !== null ? '' : (state.analyzerPostedDateText || ''),
+    viewsCount: state.analyzerViewsCount ?? null,
     imageUrl: previewImg,
     url: parsedUrl?.url || '#'
   };
@@ -1793,7 +1898,7 @@ function runQuickAnalyzer({ withAi = false } = {}) {
     compIndex: state.marketComps || null
   });
 
-  const aiSig = `${mode}|${priceCzk}|${text.slice(0, 200)}|${state.analyzerPhotos.length}`;
+  const aiSig = `${mode}|${priceCzk}|${azAgeDaysRaw}|${text.slice(0, 200)}|${state.analyzerPhotos.length}`;
   if (state.analyzerAiResult && state.analyzerAiResult.sig === aiSig) {
     const ai = state.analyzerAiResult.data;
     evalRes = {
@@ -1812,6 +1917,10 @@ function runQuickAnalyzer({ withAi = false } = {}) {
   saveBtn.classList.toggle('hidden', Boolean(evalRes.filteredOut));
 
   const geminiKey = (document.getElementById('az-gemini-key')?.value.trim() || localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+  const ageMeta = evalRes.listingAge;
+  const ageBanner = ageMeta && (ageMeta.note || Number.isFinite(ageMeta.ageDays))
+    ? `<div class="deal-age-banner ${escapeHtml(ageMeta.badgeVariant || 'neutral')}" style="margin-top:10px"><strong>${ageMeta.isStaleMegaRedFlag ? 'Pozor na stáří inzerátu:' : ageMeta.isNegotiable ? 'Prostor pro smlouvání:' : `Stáří (${escapeHtml(ageMeta.ageText)}):`}</strong> ${escapeHtml(ageMeta.note || ageMeta.badgeText || ageMeta.ageText)}</div>`
+    : '';
   const photoNoteBanner = state.analyzerPhotoNote
     ? `<div class="az-photo-note"><strong>Kontext fotky / odkazu:</strong> ${escapeHtml(state.analyzerPhotoNote)}</div>`
     : '';
@@ -1852,12 +1961,15 @@ function runQuickAnalyzer({ withAi = false } = {}) {
 
   const scoreCls = evalRes.score >= 75 ? 'score-high' : evalRes.score >= 55 ? 'score-mid' : 'score-low';
   const aiBadge = evalRes.analysisProvider === 'gemini' ? '<span class="badge badge-ai">Gemini AI</span>' : '';
+  const ageBadge = ageMeta?.badgeText
+    ? `<span class="age-pill ${escapeHtml(ageMeta.badgeVariant || 'neutral')}">${escapeHtml(ageMeta.badgeText)}</span>`
+    : '';
 
   const renderVerdictHeader = (heading, verdictHtml) => {
     const headBlock = `
       <div class="card-head-row" style="margin-bottom:4px">
         <div style="min-width:0;flex:1">
-          <div class="badges-row" style="margin-bottom:6px">${aiBadge}</div>
+          <div class="badges-row" style="margin-bottom:6px">${aiBadge}${ageBadge}</div>
           <h3>${heading}</h3>
           <p class="muted small" style="margin:4px 0 0">${escapeHtml(evalRes.summaryReason)}</p>
         </div>
@@ -1889,6 +2001,7 @@ function runQuickAnalyzer({ withAi = false } = {}) {
           <span class="verdict-profit">${escapeHtml(profitLine)}</span>
         </div>
       `)}
+      ${ageBanner}
       ${aiNoteBanner}
       ${photoNoteBanner}
       <div style="margin-top:12px">${renderPcBreakdownHtml(evalRes)}</div>
@@ -1912,6 +2025,7 @@ function runQuickAnalyzer({ withAi = false } = {}) {
           <span class="verdict-profit">${escapeHtml(motoDelta)}</span>
         </div>
       `)}
+      ${ageBanner}
       ${aiNoteBanner}
       ${photoNoteBanner}
       <div class="parts-table-wrap">
@@ -1940,6 +2054,7 @@ function runQuickAnalyzer({ withAi = false } = {}) {
           <span class="verdict-profit">${evalRes.quickSalePriceCzk ? `100% prodej: ${formatCzk(evalRes.quickSalePriceCzk)}` : ''}</span>
         </div>
       `)}
+      ${ageBanner}
       ${aiNoteBanner}
       ${photoNoteBanner}
       <div class="parts-table-wrap">
@@ -2015,7 +2130,7 @@ function renderStatusTab() {
     <div class="surface-card">
       <div class="kpi-label">Statistika posledního běhu</div>
       <div class="kpi-val" style="font-size:1.05rem">${stats.newDeals ?? 0} nových · ${stats.filteredOut ?? 0} odfiltrováno</div>
-      <div class="kpi-sub">Domovské PSČ: ${escapeHtml(st?.homePostalCode || '41712')} · Porovnáno: ${(stats.marketCompsPoolSize ?? 0).toLocaleString('cs-CZ')} cen</div>
+      <div class="kpi-sub">Domovské PSČ: ${escapeHtml(st?.homePostalCode || '41712')} · <button type="button" class="link-inline" id="status-seen-btn">Porovnáno: ${(stats.marketCompsPoolSize ?? 0).toLocaleString('cs-CZ')} cen ↗</button></div>
     </div>
     <div class="surface-card">
       <div class="kpi-label">AI Kontrola (Gemini) &amp; Kurzy</div>
@@ -2158,10 +2273,170 @@ async function handleSaveMonitorPat() {
   }
 }
 
+function buildSeenFallbackItems() {
+  const map = new Map();
+  const pushRow = (row) => {
+    if (!row || !row.id || map.has(row.id)) return;
+    map.set(row.id, row);
+  };
+
+  for (const d of [...(state.deals || []), ...(state.otherDeals || [])]) {
+    const age = getDealAgeMeta(d);
+    pushRow({
+      id: d.id,
+      title: d.title,
+      priceCzk: d.evaluation?.buyPriceCzk ?? null,
+      source: d.source || 'bazos',
+      category: d.mode === 'moto_cross' ? 'moto' : d.mode === 'pc_flip' ? 'pc' : 'other',
+      tier: d.evaluation?.isFaktCheap ? 'fakt_cheap' : d.evaluation?.isOtherCheap ? 'other_cheap' : 'checked',
+      url: d.url || null,
+      loc: d.location || '',
+      posted: age?.postedDateText || d.postedDateText || '',
+      ageDays: Number.isFinite(age?.ageDays) ? age.ageDays : null,
+      rec: d.evaluation?.recommendation || '',
+      redFlag: Boolean(age?.isStaleMegaRedFlag),
+      negotiable: Boolean(age?.isNegotiable)
+    });
+  }
+
+  const comps = state.marketComps || {};
+  for (const [groupKey, cat] of [['moto', 'moto'], ['pcWhole', 'pc'], ['gpu', 'gpu'], ['monitor', 'monitor']]) {
+    for (const bucket of Object.values(comps[groupKey] || {})) {
+      for (const s of bucket.samples || []) {
+        const sid = s.url || `${cat}:${s.title}:${s.priceCzk}`;
+        pushRow({
+          id: sid,
+          title: s.title,
+          priceCzk: s.priceCzk ?? null,
+          source: s.source || 'bazos',
+          category: cat,
+          tier: 'market_comp',
+          url: s.url || null,
+          posted: s.postedDateText || ''
+        });
+      }
+    }
+  }
+  return [...map.values()];
+}
+
+function getSeenTierLabel(item) {
+  if (item.tier === 'fakt_cheap') return { label: 'Fakt cheap', cls: 'badge-fakt-cheap' };
+  if (item.tier === 'other_cheap') return { label: 'Ostatní levná', cls: 'badge-other-cheap' };
+  if (item.tier === 'filtered_out') return { label: 'Vyřazeno', cls: 'badge-paused' };
+  if (item.tier === 'checked') return { label: 'Prověřeno', cls: 'badge-mode' };
+  return { label: 'Tržní srovnání', cls: 'badge-mode' };
+}
+
+function renderSeenListingsModal() {
+  const listEl = document.getElementById('seen-list');
+  const subEl = document.getElementById('seen-modal-subtitle');
+  if (!listEl) return;
+
+  const payload = state.seenListingsData;
+  const items = Array.isArray(payload?.items) ? payload.items : buildSeenFallbackItems();
+  const totalPool = state.status?.stats?.marketCompsPoolSize || payload?.poolCount || items.length;
+  const reported = state.status?.stats?.marketTotalReported || payload?.totalMarketReported || 0;
+
+  const cat = state.seenCategory || 'all';
+  const q = String(state.seenSearchQuery || '').trim().toLowerCase();
+  const sort = state.seenSortBy || 'tier';
+
+  const filtered = items.filter((it) => {
+    if (cat === 'filtered_out' && it.tier !== 'filtered_out') return false;
+    if (cat === 'gpu' && it.category !== 'gpu' && it.category !== 'monitor') return false;
+    if (cat !== 'all' && cat !== 'filtered_out' && cat !== 'gpu' && it.category !== cat) return false;
+    if (q) {
+      const hay = `${it.title || ''} ${it.loc || ''} ${it.rec || ''} ${it.reason || ''} ${it.source || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const tierOrder = { fakt_cheap: 0, other_cheap: 1, checked: 2, market_comp: 3, filtered_out: 4 };
+  filtered.sort((a, b) => {
+    if (sort === 'price_asc') return (a.priceCzk ?? 9e9) - (b.priceCzk ?? 9e9);
+    if (sort === 'price_desc') return (b.priceCzk ?? -1) - (a.priceCzk ?? -1);
+    if (sort === 'age_desc') return (b.ageDays ?? -1) - (a.ageDays ?? -1);
+    if (sort === 'age_asc') return (a.ageDays ?? 9e9) - (b.ageDays ?? 9e9);
+    const td = (tierOrder[a.tier] ?? 9) - (tierOrder[b.tier] ?? 9);
+    if (td !== 0) return td;
+    return (a.priceCzk ?? 9e9) - (b.priceCzk ?? 9e9);
+  });
+
+  if (subEl) {
+    subEl.textContent = `Zobrazeno ${filtered.length} z ${items.length} uložených položek (vzorek ${totalPool.toLocaleString('cs-CZ')} cen${reported ? ` z ${reported.toLocaleString('cs-CZ')} na trhu` : ''})`;
+  }
+
+  if (!filtered.length) {
+    listEl.innerHTML = `<div class="empty-state"><h3>Žádné položky neodpovídají filtru</h3></div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.slice(0, 350).map((item) => {
+    const tMeta = getSeenTierLabel(item);
+    const ageLabel = Number.isFinite(item.ageDays)
+      ? (item.redFlag
+        ? `<span class="age-pill redflag">🚩 ${escapeHtml(formatAgeText(item.ageDays))} · prověřit</span>`
+        : item.negotiable
+          ? `<span class="age-pill negotiable">💬 ${escapeHtml(formatAgeText(item.ageDays))} · smlouvat</span>`
+          : `<span class="age-pill">${escapeHtml(formatAgeText(item.ageDays))}</span>`)
+      : (item.posted ? `<span class="age-pill">${escapeHtml(item.posted)}</span>` : '');
+
+    return `
+      <div class="seen-row">
+        <div class="seen-row-main">
+          <div class="seen-row-title">
+            ${item.url ? `<a href="${escapeHtml(safeExternalUrl(item.url))}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title)}</a>` : escapeHtml(item.title)}
+          </div>
+          <div class="seen-row-meta">
+            <span class="badge badge-${escapeHtml(item.source || 'bazos')}">${escapeHtml(SOURCE_LABELS[item.source] || item.source || 'trh')}</span>
+            <span class="badge ${tMeta.cls}">${escapeHtml(tMeta.label)}</span>
+            ${ageLabel}
+            ${item.loc ? `<span>${escapeHtml(item.loc)}</span>` : ''}
+            ${item.reason ? `<span class="muted">(${escapeHtml(item.reason)})</span>` : item.rec ? `<span class="muted">· ${escapeHtml(item.rec)}</span>` : ''}
+          </div>
+        </div>
+        <div class="seen-row-right">
+          <span class="seen-row-price">${Number.isFinite(item.priceCzk) ? formatCzk(item.priceCzk) : '—'}</span>
+          ${item.url ? `<a href="${escapeHtml(safeExternalUrl(item.url))}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-xs">Inzerát ↗</a>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('') + (filtered.length > 350 ? `<p class="muted small" style="text-align:center;margin:8px 0 0">Zobrazeno prvních 350 z ${filtered.length} — zpřesni vyhledáváním nahoře.</p>` : '');
+}
+
+async function openSeenListingsModal() {
+  const modal = document.getElementById('seen-modal');
+  const listEl = document.getElementById('seen-list');
+  const subEl = document.getElementById('seen-modal-subtitle');
+  if (!modal) return;
+  modal.classList.remove('hidden');
+
+  if (!state.seenListingsData) {
+    if (subEl) subEl.textContent = 'Načítám seznam všech viděných inzerátů…';
+    if (listEl) listEl.innerHTML = `<div class="empty-state"><p class="muted">Načítání dat…</p></div>`;
+    try {
+      const res = await fetch(`./data/seen_listings.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (res.ok) {
+        state.seenListingsData = await res.json();
+      }
+    } catch {
+      // Záložně zobrazí data ze state.marketComps + state.deals
+    }
+  }
+  renderSeenListingsModal();
+}
+
+function closeSeenModal() {
+  document.getElementById('seen-modal')?.classList.add('hidden');
+}
+
 function handleClearAllDeals() {
   state.localDeals = [];
   saveJsonStorage(LOCAL_DEALS_KEY, []);
   state.deals = [];
+  state.otherDeals = [];
   state.monitorPrefs = {
     ...(state.monitorPrefs || {}),
     clearedAfterIso: new Date().toISOString()
@@ -2188,7 +2463,7 @@ function setupEventListeners() {
   });
   document.getElementById('clear-all-deals-btn')?.addEventListener('click', handleClearAllDeals);
 
-  // Feed filters
+  // Feed filters & tier switch
   document.getElementById('mode-filter-group').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-mode]');
     if (!btn) return;
@@ -2203,6 +2478,34 @@ function setupEventListeners() {
     state.sourceFilter = btn.dataset.source;
     document.querySelectorAll('#source-filter-group .chip').forEach((c) => c.classList.toggle('active', c === btn));
     renderFeed();
+  });
+
+  document.getElementById('cheap-tier-group')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-tier]');
+    if (!btn) return;
+    state.showOtherCheap = btn.dataset.tier === 'all_cheap';
+    if (state.showOtherCheap) {
+      state.onlyGood = false;
+      const onlyGoodEl = document.getElementById('feed-only-good');
+      if (onlyGoodEl) onlyGoodEl.checked = false;
+    }
+    renderFeed();
+    renderHeaderMeta();
+  });
+
+  document.getElementById('feed-other-teaser')?.addEventListener('click', (e) => {
+    if (e.target.closest('#feed-show-other-btn')) {
+      state.showOtherCheap = true;
+      state.onlyGood = false;
+      const onlyGoodEl = document.getElementById('feed-only-good');
+      if (onlyGoodEl) onlyGoodEl.checked = false;
+      renderFeed();
+      renderHeaderMeta();
+    } else if (e.target.closest('#feed-hide-other-btn')) {
+      state.showOtherCheap = false;
+      renderFeed();
+      renderHeaderMeta();
+    }
   });
 
   document.getElementById('feed-search').addEventListener('input', (e) => {
@@ -2226,15 +2529,56 @@ function setupEventListeners() {
   });
 
   document.getElementById('deals-grid').addEventListener('click', (e) => {
+    if (e.target.closest('#feed-empty-show-other-btn')) {
+      state.showOtherCheap = true;
+      state.onlyGood = false;
+      const onlyGoodEl = document.getElementById('feed-only-good');
+      if (onlyGoodEl) onlyGoodEl.checked = false;
+      renderFeed();
+      renderHeaderMeta();
+      return;
+    }
     const btn = e.target.closest('.open-detail-btn');
     if (btn) openDealModal(btn.dataset.dealId);
   });
+
+  // Seen listings modal triggers
+  document.getElementById('header-scan-meta')?.addEventListener('click', (e) => {
+    if (e.target.closest('#header-seen-btn')) openSeenListingsModal();
+  });
+  document.getElementById('feed-kpis')?.addEventListener('click', (e) => {
+    if (e.target.closest('#open-seen-listings-kpi')) openSeenListingsModal();
+  });
+  document.getElementById('status-cards')?.addEventListener('click', (e) => {
+    if (e.target.closest('#status-seen-btn')) openSeenListingsModal();
+  });
+  document.getElementById('seen-cat-group')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-seen-cat]');
+    if (!btn) return;
+    state.seenCategory = btn.dataset.seenCat;
+    document.querySelectorAll('#seen-cat-group .chip').forEach((c) => c.classList.toggle('active', c === btn));
+    renderSeenListingsModal();
+  });
+  document.getElementById('seen-search')?.addEventListener('input', (e) => {
+    state.seenSearchQuery = e.target.value;
+    renderSeenListingsModal();
+  });
+  document.getElementById('seen-sort')?.addEventListener('change', (e) => {
+    state.seenSortBy = e.target.value;
+    renderSeenListingsModal();
+  });
+  document.getElementById('seen-modal-close-btn')?.addEventListener('click', closeSeenModal);
+  document.getElementById('seen-modal-done-btn')?.addEventListener('click', closeSeenModal);
+  document.getElementById('seen-modal-backdrop')?.addEventListener('click', closeSeenModal);
 
   // Modal close
   document.getElementById('modal-close-btn').addEventListener('click', closeModal);
   document.getElementById('modal-backdrop').addEventListener('click', closeModal);
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeModal();
+    if (e.key === 'Escape') {
+      closeModal();
+      closeSeenModal();
+    }
   });
 
   // Watchlists handlers
@@ -2408,6 +2752,7 @@ function setupEventListeners() {
   document.getElementById('az-price').addEventListener('input', () => runQuickAnalyzer());
   document.getElementById('az-currency').addEventListener('change', () => runQuickAnalyzer());
   document.getElementById('az-shipping').addEventListener('input', () => runQuickAnalyzer());
+  document.getElementById('az-age-days')?.addEventListener('change', () => runQuickAnalyzer());
 
   document.getElementById('az-fetch-url-btn')?.addEventListener('click', () => handleAnalyzeUrl({ tryRemoteFetch: true }));
   const azUrlEl = document.getElementById('az-url');
@@ -2519,11 +2864,15 @@ function setupEventListeners() {
     state.analyzerPhotos = [];
     state.analyzerPhotoNote = '';
     state.analyzerFetchedImageUrl = null;
+    state.analyzerPostedDateText = '';
+    state.analyzerViewsCount = null;
     state.analyzerAiResult = null;
     renderAnalyzerPhotoThumbs();
     document.getElementById('az-text').value = '';
     document.getElementById('az-price').value = '';
     document.getElementById('az-shipping').value = '';
+    const ageSel = document.getElementById('az-age-days');
+    if (ageSel) ageSel.value = '';
     runQuickAnalyzer();
   });
 

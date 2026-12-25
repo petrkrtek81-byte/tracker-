@@ -25,6 +25,7 @@ describe('PWA, GitHub Pages & Config Integrity', () => {
       'docs/icons/icon-512.png',
       'docs/icons/apple-touch-icon.png',
       'docs/shared/czGeo.js',
+      'docs/shared/listingAge.js',
       'docs/shared/urlParser.js',
       'docs/data/deals.json',
       'docs/data/status.json',
@@ -135,6 +136,16 @@ describe('PWA, GitHub Pages & Config Integrity', () => {
       'az-photo-input',
       'az-gemini-key',
       'az-gemini-pill',
+      'az-age-days',
+      'cheap-tier-group',
+      'tier-fakt-cheap-btn',
+      'tier-other-cheap-btn',
+      'feed-other-teaser',
+      'seen-modal',
+      'seen-cat-group',
+      'seen-search',
+      'seen-sort',
+      'seen-list',
       'intro-splash',
     ]) {
       assert.ok(html.includes(`id="${id}"`), `Chybí element #${id} v docs/index.html`);
@@ -148,6 +159,8 @@ describe('PWA, GitHub Pages & Config Integrity', () => {
     assert.match(css, /\.az-photo-dropzone\b/);
     assert.match(css, /\.deal-hero\b/);
     assert.match(css, /\.deal-photo-wrap\b/);
+    assert.match(css, /\.deal-age-banner\b/);
+    assert.match(css, /\.seen-row\b/);
 
     for (const symbol of [
       'NOTIFY_PREFS_KEY',
@@ -165,6 +178,9 @@ describe('PWA, GitHub Pages & Config Integrity', () => {
       'handleAnalyzerPhotoFiles',
       'safeImageUrl',
       'renderDealPhotoInner',
+      'getDealAgeMeta',
+      'openSeenListingsModal',
+      'renderSeenListingsModal',
       'callGeminiAnalyzerCheck',
       'probeGitHubLiveRun',
       'initIntroSplash',

@@ -132,6 +132,11 @@
             <button type="button" class="chip" data-source="ebay">eBay</button>
             <button type="button" class="chip" data-source="facebook">Facebook</button>
           </div>
+
+          <div class="chip-group" id="cheap-tier-group" role="group" aria-label="Filtr výhodnosti">
+            <button type="button" class="chip active" data-tier="fakt" id="tier-fakt-cheap-btn">Fakt cheap <span class="chip-count" id="tier-fakt-count">0</span></button>
+            <button type="button" class="chip" data-tier="all_cheap" id="tier-other-cheap-btn">+ I ostatní levné <span class="chip-count" id="tier-other-count">0</span></button>
+          </div>
         </div>
 
         <div class="filter-controls">
@@ -151,12 +156,13 @@
           </select>
           <label class="toggle-inline">
             <input type="checkbox" id="feed-only-good">
-            <span>Jen fakt cheap (skóre ≥ 70)</span>
+            <span>Jen skóre ≥ 70</span>
           </label>
         </div>
       </div>
 
       <div id="deals-grid" class="deals-grid"></div>
+      <div id="feed-other-teaser" class="feed-other-teaser hidden"></div>
     </section>
 
     <!-- 2. HLÍDACÍ PSI (WATCHLISTS) -->
@@ -357,6 +363,19 @@
             </div>
 
             <label class="field">
+              <span>Jak dlouho inzerát visí na bazaru (volitelné — hlídá smlouvání &amp; podezřelé slevy)</span>
+              <select id="az-age-days" class="select">
+                <option value="">Automaticky zjistit z textu / odkazu</option>
+                <option value="0">Dnes (čerstvý inzerát)</option>
+                <option value="7">Asi 1 týden (7 dní)</option>
+                <option value="21">Asi 3 týdny (21 dní — lze smlouvat)</option>
+                <option value="45">1,5 měsíce (45 dní)</option>
+                <option value="90">3 měsíce (90 dní)</option>
+                <option value="180">Půl roku+ (180 dní — ověřit háček!)</option>
+              </select>
+            </label>
+
+            <label class="field">
               <span>Text inzerátu (vyplní se i z fotky / odkazu)</span>
               <textarea id="az-text" class="textarea" rows="7" placeholder="Vlož text z inzerátu, nebo nahraj fotku / odkaz výše… Např.: Herní PC Ryzen 5 5600, RTX 3060 Ti, 16GB DDR4, 1TB NVMe SSD, MSI B550, Seasonic 650W, 10 900 Kč"></textarea>
             </label>
@@ -541,6 +560,45 @@
       </div>
       <div class="modal-foot">
         <button type="button" class="btn btn-ghost btn-sm" id="notify-modal-done-btn">Hotovo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Seen Market Listings Modal -->
+  <div id="seen-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="seen-modal-title">
+    <div class="modal-backdrop" id="seen-modal-backdrop"></div>
+    <div class="modal-dialog modal-dialog-wide">
+      <div class="modal-head">
+        <div>
+          <div class="badges-row"><span class="badge">Živý tržní vzorek</span></div>
+          <h3 id="seen-modal-title">Všechny viděné inzeráty</h3>
+          <p class="muted small" id="seen-modal-subtitle" style="margin:4px 0 0">Načítání seznamu…</p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="seen-modal-close-btn" aria-label="Zavřít přehled viděných inzerátů">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="chip-group" id="seen-cat-group" role="group" aria-label="Kategorie viděných inzerátů">
+          <button type="button" class="chip active" data-seen-cat="all">Vše</button>
+          <button type="button" class="chip" data-seen-cat="moto">Cross moto</button>
+          <button type="button" class="chip" data-seen-cat="pc">Celé PC</button>
+          <button type="button" class="chip" data-seen-cat="gpu">GPU / Monitory</button>
+          <button type="button" class="chip" data-seen-cat="other">Ostatní</button>
+          <button type="button" class="chip" data-seen-cat="filtered_out">Vyřazené filtrem</button>
+        </div>
+        <div class="seen-toolbar">
+          <input type="search" id="seen-search" class="input" placeholder="Hledat název, město, model…">
+          <select id="seen-sort" class="select" aria-label="Řazení viděných inzerátů">
+            <option value="tier">Nejvýhodnější první</option>
+            <option value="price_asc">Nejlevnější první</option>
+            <option value="price_desc">Nejdražší první</option>
+            <option value="age_desc">Nejdéle v inzerci (smlouvání)</option>
+            <option value="age_asc">Nejčerstvější první</option>
+          </select>
+        </div>
+        <div id="seen-list" class="seen-list"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost btn-sm" id="seen-modal-done-btn">Zavřít</button>
       </div>
     </div>
   </div>

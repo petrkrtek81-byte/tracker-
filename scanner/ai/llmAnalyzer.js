@@ -10,10 +10,14 @@ function buildPrompt(listing, mode, deterministicEval, hasImage = false) {
   const imageInstruction = hasImage
     ? '\nMáš k dispozici i přiloženou fotku inzerátu — ověř z ní vizuální stav, kompletnost a případné vady.'
     : '';
-  const baseInfo = `Titulek: ${listing.title}\nCena v Kč: ${deterministicEval.buyPriceCzk ?? 'neuvedena'}\nPopis:\n${(listing.description || '').slice(0, 1400)}${imageInstruction}`;
+  const ageMeta = deterministicEval?.listingAge;
+  const ageLine = ageMeta && Number.isFinite(ageMeta.ageDays)
+    ? `\nStáří inzerátu: ${ageMeta.ageText}${ageMeta.postedDateText ? ` (datum ${ageMeta.postedDateText})` : ''}${Number.isFinite(ageMeta.viewsCount) ? `, zhlédnutí: ${ageMeta.viewsCount}×` : ''}${ageMeta.isStaleMegaRedFlag ? ' — POZOR: vychází extrémně levně, přesto dlouho leží bez kupce!' : ageMeta.isNegotiable ? ' — leží déle, prodejce může slevit.' : ''}`
+    : '';
+  const baseInfo = `Titulek: ${listing.title}\nCena v Kč: ${deterministicEval.buyPriceCzk ?? 'neuvedena'}${ageLine}\nPopis:\n${(listing.description || '').slice(0, 1400)}${imageInstruction}`;
 
   if (mode === 'pc_flip') {
-    return `Jsi český expert na bazarový PC hardware. Oceňuj přísně konzervativně dle reálných prodejních cen (žádné přepálené odhady, ignoruj marketing typu "podobná RTX"). Pokud jde pouze o samotný díl, prázdnou skříň, krabici nebo podvod, nastav isCompletePc: false a isRedFlag: true. Vrať POUZE validní JSON objekt bez markdownu.
+    return `Jsi český expert na bazarový PC hardware. Oceňuj přísně konzervativně dle reálných prodejních cen (žádné přepálené odhady, ignoruj marketing typu "podobná RTX"). Pokud jde pouze o samotný díl, prázdnou skříň, krabici, zálohovou cenu nebo pokud je mega levné PC v inzerci podezřele dlouho bez kupce (skrytá vada/podvod), nastav isRedFlag: true (nebo isCompletePc: false u nekompletního dílu). Vrať POUZE validní JSON objekt bez markdownu.
 ${baseInfo}
 
 Vrať JSON přesně s těmito klíči:
@@ -31,12 +35,12 @@ Vrať JSON přesně s těmito klíči:
   "partsSumEstimateCzk": number,
   "recommendation": "Prodat v celku" | "Rozprodat na díly" | "Nevýhodné",
   "isRedFlag": boolean,
-  "noteCs": "stručný český komentář max 180 znaků"
+  "noteCs": "stručný český komentář (vč. stáří inzerátu/rizika) max 180 znaků"
 }`;
   }
 
   if (mode === 'moto_cross') {
-    return `Jsi český expert na motocross a enduro motorky (KTM, Husqvarna, GasGas, Honda CRF, Yamaha YZ). Ignoruj spam slova ("podobné...") na konci popisu, zkontroluj fotku i text ohledně vzhledu (plasty, ráfky, motor) a nepojízdnosti, oceňuj realisticky dle ČR bazarů a vrať POUZE validní JSON objekt.
+    return `Jsi český expert na motocross a enduro motorky (KTM, Husqvarna, GasGas, Honda CRF, Yamaha YZ). Ignoruj spam slova ("podobné...") na konci popisu, zkontroluj fotku, text i stáří inzerátu (pokud je motorka nápadně levná a visí týdny či měsíce, ověř skrytou závadu, splátky nebo podezřelý popis), oceňuj realisticky dle ČR bazarů a vrať POUZE validní JSON objekt.
 ${baseInfo}
 
 Vrať JSON přesně s těmito klíči:
@@ -51,11 +55,11 @@ Vrať JSON přesně s těmito klíči:
   "isNonRunning": boolean,
   "visualCondition": "Výborný / zachovalý" | "Běžné opotřebení" | "Horší vzhled / kosmetika" | "Neuvedeno",
   "marketAvgCzk": number,
-  "noteCs": "stručný český komentář vč. stavu z fotky max 180 znaků"
+  "noteCs": "stručný český komentář vč. stavu z fotky a stáří max 180 znaků"
 }`;
   }
 
-  return `Oceňuj přísně realisticky dle běžných českých bazarových cen (Bazoš/Sbazar) pro rychlý prodej, zkontroluj fotku i text a vrať POUZE validní JSON:
+  return `Oceňuj přísně realisticky dle běžných českých bazarových cen (Bazoš/Sbazar) pro rychlý prodej, zkontroluj fotku, text i jak dlouho inzerát visí a vrať POUZE validní JSON:
 ${baseInfo}
 {
   "estimatedMarketValueCzk": number,

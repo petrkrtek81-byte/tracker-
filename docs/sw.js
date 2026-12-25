@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dealradar-cz-v18';
+const CACHE_NAME = 'dealradar-cz-v19';
 
 const APP_SHELL_ASSETS = [
   './',
@@ -14,6 +14,7 @@ const APP_SHELL_ASSETS = [
   './shared/currency.js',
   './shared/czGeo.js',
   './shared/filters.js',
+  './shared/listingAge.js',
   './shared/marketComps.js',
   './shared/valuation.js',
   './shared/urlParser.js',

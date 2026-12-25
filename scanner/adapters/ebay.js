@@ -92,6 +92,7 @@ export class EbayAdapter {
       originalAmount: Number.isFinite(itemPrice) ? itemPrice : null,
       originalShippingAmount: Number.isFinite(shipVal) ? shipVal : 0,
       location: locationParts.join(', ') || marketplace.replace('EBAY_', ''),
+      listedAt: raw.itemCreationDate || null,
       postedDateText: raw.itemCreationDate ? raw.itemCreationDate.slice(0, 10) : '',
       imageUrl: raw.thumbnailImages?.[0]?.imageUrl || raw.image?.imageUrl || null,
       buyingOptions: raw.buyingOptions || []

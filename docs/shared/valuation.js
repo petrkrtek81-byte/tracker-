@@ -26,6 +26,7 @@ import {
   lookupMarketCompsForPc,
   stripComparisonFluff
 } from './marketComps.js';
+import { analyzeListingAge } from './listingAge.js';
 
 const DEFAULT_PC_CONFIG = {
   wholeFeeRate: 0.03,
@@ -1113,6 +1114,52 @@ export function isFaktCheapDeal(evaluation, watchlist = {}) {
   return { accepted: true, reason: null };
 }
 
+export function isOtherCheapDeal(evaluation, watchlist = {}) {
+  if (!evaluation || evaluation.filteredOut) {
+    return { accepted: false, reason: evaluation?.filterReason || 'Vyřazeno filtrem' };
+  }
+  if (!evaluation.buyPriceCzk || evaluation.buyPriceCzk <= 0) {
+    return { accepted: false, reason: 'Chybí cena' };
+  }
+  if (evaluation.recommendation === 'Nedostatek dat') {
+    return { accepted: false, reason: 'Nedostatek dat' };
+  }
+
+  if (evaluation.mode === 'pc_flip') {
+    if (!evaluation.looksLikeCompletePc || (evaluation.explicitPartsCount ?? 0) < 2) {
+      return { accepted: false, reason: 'Chybí více komponent kompletního PC' };
+    }
+    const netProfit = Number(evaluation.netProfitCzk ?? -999999);
+    const quickProfit = Number(evaluation.quickSaleProfitCzk ?? -999999);
+    const roiPct = Number(evaluation.roiPct ?? -999);
+    const score = Number(evaluation.score ?? 0);
+    if (score >= 45 || netProfit >= -600 || quickProfit >= -2200 || roiPct >= -3) {
+      return { accepted: true, reason: null };
+    }
+    return { accepted: false, reason: `Vyšší cena PC (zisk ${netProfit} Kč, skóre ${score})` };
+  }
+
+  if (evaluation.mode === 'moto_cross') {
+    if (evaluation.isNonRunning) {
+      return { accepted: false, reason: 'Nepojízdná nebo zadřená motorka' };
+    }
+    const discountPct = Number(evaluation.discountPct ?? -999);
+    const savingsCzk = Number(evaluation.savingsCzk ?? -999999);
+    const score = Number(evaluation.score ?? 0);
+    if ((score >= 46 && discountPct >= -4) || savingsCzk >= -4500 || discountPct >= 0) {
+      return { accepted: true, reason: null };
+    }
+    return { accepted: false, reason: `Vyšší cena motorky (sleva ${discountPct} %, skóre ${score})` };
+  }
+
+  const discountPct = Number(evaluation.discountPct ?? -999);
+  const score = Number(evaluation.score ?? 0);
+  if (score >= 48 || discountPct >= -2) {
+    return { accepted: true, reason: null };
+  }
+  return { accepted: false, reason: `Nedosahuje dobré ceny (skóre ${score})` };
+}
+
 export function evaluateListing(listing, watchlist = {}, options = {}) {
   const mode = watchlist.mode || options.mode || 'general';
   const homePostalCode = options.homePostalCode || watchlist.homePostalCode || DEFAULT_HOME_POSTAL_CODE;
@@ -1121,7 +1168,9 @@ export function evaluateListing(listing, watchlist = {}, options = {}) {
   const country = foreign ? 'SK/EU' : 'CZ';
   const distanceKm = foreign ? null : estimateDistanceKmFromHome(listing?.location || '', homePostalCode);
   const geoMeta = { postalCode, country, distanceKm };
+  const nowMs = options.nowMs ?? Date.now();
 
+  let baseEval;
   if (mode === 'pc_flip') {
     const filterResult = filterListingByMode(listing, { ...watchlist, mode: 'pc_flip' });
     if (!filterResult.accepted) {
@@ -1131,13 +1180,38 @@ export function evaluateListing(listing, watchlist = {}, options = {}) {
         filterReason: filterResult.reason,
         score: 0,
         recommendation: 'Vyřazeno filtrem',
+        isFaktCheap: false,
+        isOtherCheap: false,
         ...geoMeta
       };
     }
-    return { filteredOut: false, filterReason: null, ...evaluatePcFlip(listing, { ...options, watchlist }), ...geoMeta };
+    baseEval = { filteredOut: false, filterReason: null, ...evaluatePcFlip(listing, { ...options, watchlist }), ...geoMeta };
+  } else if (mode === 'moto_cross') {
+    baseEval = { ...evaluateMotoCross(listing, { ...options, watchlist }), ...geoMeta };
+  } else {
+    baseEval = { ...evaluateGeneralDeal(listing, watchlist, options), ...geoMeta };
   }
-  if (mode === 'moto_cross') {
-    return { ...evaluateMotoCross(listing, { ...options, watchlist }), ...geoMeta };
+
+  if (baseEval.filteredOut) {
+    return { ...baseEval, isFaktCheap: false, isOtherCheap: false };
   }
-  return { ...evaluateGeneralDeal(listing, watchlist, options), ...geoMeta };
+
+  const listingAge = analyzeListingAge(listing, baseEval, nowMs);
+  const adjustedScore = listingAge.scoreDelta
+    ? Math.round(clamp((baseEval.score ?? 50) + listingAge.scoreDelta, 8, 99))
+    : baseEval.score;
+
+  const enriched = {
+    ...baseEval,
+    score: adjustedScore,
+    listingAge
+  };
+  const faktCheap = isFaktCheapDeal(enriched, watchlist).accepted;
+  const otherCheap = !faktCheap && isOtherCheapDeal(enriched, watchlist).accepted;
+
+  return {
+    ...enriched,
+    isFaktCheap: faktCheap,
+    isOtherCheap: otherCheap
+  };
 }

@@ -1,5 +1,6 @@
 import { parsePriceFromText } from '../../docs/shared/currency.js';
 import { filterListingByMode } from '../../docs/shared/filters.js';
+import { parseDateStringToIso } from '../../docs/shared/listingAge.js';
 
 const DEFAULT_HEADERS = {
   'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
@@ -115,6 +116,10 @@ export function parseBazosListHtml(html, baseUrl = 'https://pc.bazos.cz') {
 
     const dateMatch = block.match(/\[(\d{1,2}\.\d{1,2}\.\s*\d{4})\]/);
     const postedDateText = dateMatch ? dateMatch[1].replace(/\s+/g, '') : '';
+    const parsedDate = parseDateStringToIso(postedDateText);
+
+    const viewsMatch = block.match(/<div\s+class=(?:"|')?inzeratyview(?:"|')?[^>]*>([\d\s\u00a0]+)\s*x/i);
+    const viewsCount = viewsMatch ? Number.parseInt(viewsMatch[1].replace(/[^\d]/g, ''), 10) : null;
 
     const imgMatch = block.match(/<img[^>]+class=(?:"|')?obrazek(?:"|')?[^>]+src=["']?([^"'\s>]+)["']?/i) ||
       block.match(/<img[^>]+src=["']?(https?:\/\/[^"'\s>]*bazos\.cz\/img\/[^"'\s>]+)["']?/i);
@@ -136,6 +141,8 @@ export function parseBazosListHtml(html, baseUrl = 'https://pc.bazos.cz') {
       originalAmount: parsedPrice.amountCzk,
       location,
       postedDateText,
+      listedAt: parsedDate?.iso || null,
+      viewsCount: Number.isFinite(viewsCount) ? viewsCount : null,
       imageUrl,
       isTop,
       hasFullDetail: false
@@ -154,12 +161,20 @@ export function parseBazosDetailHtml(html) {
   const descMatch = html.match(/<div\s+class=(?:"|')?popisdetail(?:"|')?[^>]*>([\s\S]*?)<\/div>/i);
   const imgMatches = [...html.matchAll(/<img[^>]+src=["']?(https?:\/\/[^"'\s>]*bazos\.cz\/img\/[^"'\s>]+)["']?/gi)];
   const priceMatch = html.match(/Cena:\s*<\/td>\s*<td[^>]*>([\s\S]*?)<\/td>/i);
+  const dateMatch = html.match(/\[(\d{1,2}\.\d{1,2}\.\s*\d{4})\]/);
+  const postedDateText = dateMatch ? dateMatch[1].replace(/\s+/g, '') : null;
+  const parsedDate = postedDateText ? parseDateStringToIso(postedDateText) : null;
+  const viewsMatch = html.match(/Vidělo:\s*<\/td>\s*<td[^>]*>\s*([\d\s\u00a0]+)/i);
+  const viewsCount = viewsMatch ? Number.parseInt(viewsMatch[1].replace(/[^\d]/g, ''), 10) : null;
 
   return {
     title: titleMatch ? stripHtml(titleMatch[1]) : null,
     description: descMatch ? stripHtml(descMatch[1]) : null,
     imageUrl: imgMatches[0]?.[1] || null,
-    priceText: priceMatch ? stripHtml(priceMatch[1]) : null
+    priceText: priceMatch ? stripHtml(priceMatch[1]) : null,
+    postedDateText,
+    listedAt: parsedDate?.iso || null,
+    viewsCount: Number.isFinite(viewsCount) ? viewsCount : null
   };
 }
 
@@ -252,6 +267,9 @@ export class BazosAdapter {
                   if (detail.title) item.title = detail.title;
                   if (detail.description) item.description = detail.description;
                   if (detail.imageUrl) item.imageUrl = detail.imageUrl;
+                  if (detail.postedDateText && !item.postedDateText) item.postedDateText = detail.postedDateText;
+                  if (detail.listedAt && !item.listedAt) item.listedAt = detail.listedAt;
+                  if (Number.isFinite(detail.viewsCount) && !Number.isFinite(item.viewsCount)) item.viewsCount = detail.viewsCount;
                   if (detail.priceText && (item.priceCzk === null || item.priceCzk === undefined)) {
                     const parsed = parsePriceFromText(detail.priceText, 'CZK');
                     if (parsed.amountCzk !== null) {

@@ -149,6 +149,11 @@ export function extractListingFromHtml(html = '', url = '') {
   const imageUrl = meta('og:image') || null;
   const parsedUrl = parseListingUrl(url);
 
+  const dateMatch = raw.match(/\[(\d{1,2}\.\s*\d{1,2}\.\s*\d{4})\]/);
+  const postedDateText = dateMatch ? dateMatch[1].replace(/\s+/g, '') : '';
+  const viewsMatch = raw.match(/class=["']?inzeratyview["']?[^>]*>([\d\s\u00a0]+)\s*x/i);
+  const viewsCount = viewsMatch ? Number.parseInt(viewsMatch[1].replace(/[^\d]/g, ''), 10) : null;
+
   if (!title && !description) return null;
 
   return {
@@ -156,6 +161,8 @@ export function extractListingFromHtml(html = '', url = '') {
     description,
     priceText,
     imageUrl,
+    postedDateText,
+    viewsCount: Number.isFinite(viewsCount) ? viewsCount : null,
     source: parsedUrl?.source || 'web',
     suggestedMode: parsedUrl?.suggestedMode || null,
     suggestedCurrency: parsedUrl?.suggestedCurrency || 'CZK'

@@ -8,14 +8,15 @@ import { EbayAdapter } from './adapters/ebay.js';
 import { FacebookMarketplaceAdapter } from './adapters/facebook.js';
 import { LlmAnalyzer } from './ai/llmAnalyzer.js';
 import { Notifier } from './notify/notifier.js';
-import { buildMarketCompIndex, collectMarketComps, serializeCompIndexSummary } from './marketComps.js';
+import { buildMarketCompIndex, collectMarketComps, serializeCompIndexSummary, serializeSeenListings } from './marketComps.js';
 import { SupabaseBackupClient } from './storage/supabase.js';
-import { evaluateListing, isFaktCheapDeal } from '../docs/shared/valuation.js';
+import { evaluateListing, isFaktCheapDeal, isOtherCheapDeal } from '../docs/shared/valuation.js';
 import { generateFacebookSearchLinks } from '../docs/shared/fbLinks.js';
 
 export const DEALS_PATH = resolve(ROOT_DIR, 'docs/data/deals.json');
 export const STATUS_PATH = resolve(ROOT_DIR, 'docs/data/status.json');
 export const MARKET_COMPS_PATH = resolve(ROOT_DIR, 'docs/data/market_comps.json');
+export const SEEN_LISTINGS_PATH = resolve(ROOT_DIR, 'docs/data/seen_listings.json');
 
 async function readJsonSafe(filePath, fallback) {
   try {
@@ -56,12 +57,14 @@ export function selectBalancedDeals(deals = [], maxRetained = 120) {
 export async function runScanner(options = {}) {
   const startedAt = Date.now();
   const nowIso = new Date(startedAt).toISOString();
+  const ageNowMs = options.nowMs ?? (options.currentYear ? Date.UTC(options.currentYear, 11, 25, 18, 0, 0) : startedAt);
 
   const configPath = options.configPath || CONFIG_PATH;
   const docsWatchlistsPath = options.docsWatchlistsPath || DOCS_WATCHLISTS_PATH;
   const dealsPath = options.dealsPath || DEALS_PATH;
   const statusPath = options.statusPath || STATUS_PATH;
   const marketCompsPath = options.marketCompsPath || resolve(dirname(dealsPath), 'market_comps.json');
+  const seenListingsPath = options.seenListingsPath || resolve(dirname(dealsPath), 'seen_listings.json');
   const dryRun = options.dryRun ?? process.env.DRY_RUN === '1';
   const forceNotify = options.forceNotify ?? process.env.FORCE_NOTIFY === '1';
   const onlyWatchlistId = options.watchlistId ?? (process.env.WATCHLIST_ID || null);
@@ -69,10 +72,12 @@ export async function runScanner(options = {}) {
   const config = await loadConfig(configPath);
   await syncWatchlistsToDocs(config, docsWatchlistsPath);
 
-  const existingDealsPayload = await readJsonSafe(dealsPath, { deals: [] });
+  const existingDealsPayload = await readJsonSafe(dealsPath, { deals: [], otherDeals: [] });
   const existingStatus = await readJsonSafe(statusPath, {});
   const existingRealDeals = existingDealsPayload.deals || [];
+  const existingOtherDeals = existingDealsPayload.otherDeals || [];
   const existingById = new Map(existingRealDeals.map((d) => [d.id, d]));
+  const existingOtherById = new Map(existingOtherDeals.map((d) => [d.id, d]));
   const priorRecentIds = Array.isArray(existingStatus.recentCheckedIds) ? existingStatus.recentCheckedIds : [];
   const seenIds = new Set([...existingRealDeals.map((d) => d.id), ...priorRecentIds]);
 
@@ -100,14 +105,15 @@ export async function runScanner(options = {}) {
       stats: {
         ...(existingStatus.stats || {}),
         activeWatchlists: config.watchlists.filter((w) => w.enabled).length,
-        totalStored: existingRealDeals.length
+        totalStored: existingRealDeals.length,
+        otherDealsStored: existingOtherDeals.length
       },
       facebookSearchLinks: fbSearchLinks,
       recentCheckedIds: priorRecentIds.slice(0, 400)
     };
     await mkdir(dirname(statusPath), { recursive: true });
     await writeFile(statusPath, `${JSON.stringify(pausedStatus, null, 2)}\n`, 'utf8');
-    return { dealsOutput: existingDealsPayload, statusOutput: pausedStatus, marketCompsSummary: null };
+    return { dealsOutput: existingDealsPayload, statusOutput: pausedStatus, marketCompsSummary: null, seenListings: null };
   }
 
   const bazosAdapter = options.bazosAdapter || new BazosAdapter({
@@ -142,11 +148,41 @@ export async function runScanner(options = {}) {
   const runWarnings = [];
   const checkedIdsThisRun = [];
   const processedDealsMap = new Map();
+  const otherDealsMap = new Map();
+  const evaluatedEntriesForSeen = [];
 
   const activeWatchlists = config.watchlists.filter((wl) => {
     if (!wl.enabled) return false;
     if (onlyWatchlistId && wl.id !== onlyWatchlistId) return false;
     return true;
+  });
+
+  const buildDealRecord = (rawItem, wl, evaluation, prevDeal) => ({
+    id: rawItem.id,
+    externalId: rawItem.externalId,
+    source: rawItem.source,
+    watchlistId: wl.id,
+    watchlistName: wl.name,
+    mode: wl.mode,
+    title: rawItem.title,
+    description: rawItem.description || '',
+    url: rawItem.url,
+    location: rawItem.location || 'ČR',
+    postalCode: evaluation.postalCode ?? null,
+    distanceKm: evaluation.distanceKm ?? null,
+    imageUrl: rawItem.imageUrl || prevDeal?.imageUrl || null,
+    postedDateText: rawItem.postedDateText || evaluation.listingAge?.postedDateText || prevDeal?.postedDateText || '',
+    listedAt: rawItem.listedAt || evaluation.listingAge?.listedAt || prevDeal?.listedAt || null,
+    viewsCount: rawItem.viewsCount ?? prevDeal?.viewsCount ?? null,
+    isTop: Boolean(rawItem.isTop || prevDeal?.isTop),
+    priceText: rawItem.priceText || '',
+    currency: rawItem.currency || 'CZK',
+    originalAmount: rawItem.originalAmount ?? null,
+    shippingCzk: rawItem.shippingCzk ?? 0,
+    firstSeenAt: prevDeal?.firstSeenAt || nowIso,
+    lastSeenAt: nowIso,
+    notifiedAt: prevDeal?.notifiedAt || null,
+    evaluation
   });
 
   // 1) Stáhni všechny zdroje + surové tržní inzeráty pro porovnání cen
@@ -201,40 +237,57 @@ export async function runScanner(options = {}) {
   for (const { rawItem, wl } of rawEntries) {
     rawFetchedCount++;
     checkedIdsThisRun.push(rawItem.id);
-    const prevDeal = existingById.get(rawItem.id);
+    const prevDeal = existingById.get(rawItem.id) || existingOtherById.get(rawItem.id);
 
-    let evaluation = evaluateListing(rawItem, wl, {
-      rates: fx.rates,
-      pcFlipConfig: config.settings.pcFlipConfig,
-      currentYear: options.currentYear,
-      homePostalCode: wl.homePostalCode || homePostalCode,
-      compPool: compCollection.compPool,
-      compIndex
-    });
+    let evaluation = evaluateListing(
+      { ...rawItem, firstSeenAt: prevDeal?.firstSeenAt || rawItem.firstSeenAt },
+      wl,
+      {
+        rates: fx.rates,
+        pcFlipConfig: config.settings.pcFlipConfig,
+        currentYear: options.currentYear,
+        nowMs: ageNowMs,
+        homePostalCode: wl.homePostalCode || homePostalCode,
+        compPool: compCollection.compPool,
+        compIndex
+      }
+    );
 
     if (evaluation.filteredOut) {
       filteredOutCount++;
+      evaluatedEntriesForSeen.push({ ...rawItem, mode: wl.mode, evaluation });
       continue;
     }
 
-    const isNew = !prevDeal;
+    const isNew = !existingById.has(rawItem.id);
     const enforceCheap = wl.onlyCheap === true || config.settings.onlyFaktCheap === true;
     if (enforceCheap) {
       const preCheapCheck = isFaktCheapDeal(evaluation, wl);
       if (!preCheapCheck.accepted) {
         filteredOutCount++;
         filteredNotCheapCount++;
+        if (isOtherCheapDeal(evaluation, wl).accepted) {
+          evaluation.analysisProvider = evaluation.analysisProvider || 'catalog-offline';
+          const otherRec = buildDealRecord(rawItem, wl, evaluation, prevDeal);
+          const curOther = otherDealsMap.get(otherRec.id);
+          if (!curOther || (evaluation.score ?? 0) > (curOther.evaluation?.score ?? 0)) {
+            otherDealsMap.set(otherRec.id, otherRec);
+          }
+        }
+        evaluatedEntriesForSeen.push({ ...rawItem, mode: wl.mode, evaluation });
         continue;
       }
     }
 
-    const prevWasOffline = !prevDeal || (prevDeal.evaluation?.analysisProvider || 'catalog-offline') === 'catalog-offline';
+    const prevFaktDeal = existingById.get(rawItem.id);
+    const prevWasOffline = !prevFaktDeal || (prevFaktDeal.evaluation?.analysisProvider || 'catalog-offline') === 'catalog-offline';
     const maxAi = config.settings.maxAiEvaluationsPerRun ?? 12;
     if (prevWasOffline && llmAnalyzer.getProviderName() !== 'catalog-offline' && evaluation.score >= 55 && aiEvaluationsUsed < maxAi) {
       aiEvaluationsUsed++;
       evaluation = await llmAnalyzer.analyze(rawItem, wl.mode, evaluation);
       if (evaluation.filteredOut) {
         filteredOutCount++;
+        evaluatedEntriesForSeen.push({ ...rawItem, mode: wl.mode, evaluation });
         continue;
       }
       if (enforceCheap) {
@@ -242,45 +295,30 @@ export async function runScanner(options = {}) {
         if (!postCheapCheck.accepted) {
           filteredOutCount++;
           filteredNotCheapCount++;
+          evaluation.isFaktCheap = false;
+          if (isOtherCheapDeal(evaluation, wl).accepted) {
+            evaluation.isOtherCheap = true;
+            const otherRec = buildDealRecord(rawItem, wl, evaluation, prevDeal);
+            otherDealsMap.set(otherRec.id, otherRec);
+          }
+          evaluatedEntriesForSeen.push({ ...rawItem, mode: wl.mode, evaluation });
           continue;
         }
       }
-    } else if (!isNew && prevDeal?.evaluation?.analysisProvider && prevDeal.evaluation.analysisProvider !== 'catalog-offline') {
-      evaluation.aiNote = prevDeal.evaluation.aiNote ?? null;
-      evaluation.aiPhotoChecked = prevDeal.evaluation.aiPhotoChecked ?? false;
-      evaluation.analysisProvider = prevDeal.evaluation.analysisProvider;
-      if (prevDeal.evaluation.visualCondition && evaluation.visualTier === 'unspecified') {
-        evaluation.visualCondition = prevDeal.evaluation.visualCondition;
-        evaluation.visualTier = prevDeal.evaluation.visualTier;
+    } else if (!isNew && prevFaktDeal?.evaluation?.analysisProvider && prevFaktDeal.evaluation.analysisProvider !== 'catalog-offline') {
+      evaluation.aiNote = prevFaktDeal.evaluation.aiNote ?? null;
+      evaluation.aiPhotoChecked = prevFaktDeal.evaluation.aiPhotoChecked ?? false;
+      evaluation.analysisProvider = prevFaktDeal.evaluation.analysisProvider;
+      if (prevFaktDeal.evaluation.visualCondition && evaluation.visualTier === 'unspecified') {
+        evaluation.visualCondition = prevFaktDeal.evaluation.visualCondition;
+        evaluation.visualTier = prevFaktDeal.evaluation.visualTier;
       }
     } else {
       evaluation.analysisProvider = evaluation.analysisProvider || 'catalog-offline';
     }
 
-    const dealRecord = {
-      id: rawItem.id,
-      externalId: rawItem.externalId,
-      source: rawItem.source,
-      watchlistId: wl.id,
-      watchlistName: wl.name,
-      mode: wl.mode,
-      title: rawItem.title,
-      description: rawItem.description || '',
-      url: rawItem.url,
-      location: rawItem.location || 'ČR',
-      postalCode: evaluation.postalCode ?? null,
-      distanceKm: evaluation.distanceKm ?? null,
-      imageUrl: rawItem.imageUrl || prevDeal?.imageUrl || null,
-      postedDateText: rawItem.postedDateText || '',
-      priceText: rawItem.priceText || '',
-      currency: rawItem.currency || 'CZK',
-      originalAmount: rawItem.originalAmount ?? null,
-      shippingCzk: rawItem.shippingCzk ?? 0,
-      firstSeenAt: prevDeal?.firstSeenAt || nowIso,
-      lastSeenAt: nowIso,
-      notifiedAt: prevDeal?.notifiedAt || null,
-      evaluation
-    };
+    const dealRecord = buildDealRecord(rawItem, wl, evaluation, prevFaktDeal || prevDeal);
+    evaluatedEntriesForSeen.push({ ...rawItem, mode: wl.mode, evaluation });
 
     const minScore = wl.notifyMinScore ?? config.settings.defaultNotifyMinScore ?? 70;
     if ((isNew || forceNotify) && !dealRecord.notifiedAt && evaluation.score >= minScore) {
@@ -320,6 +358,7 @@ export async function runScanner(options = {}) {
         rates: fx.rates,
         pcFlipConfig: config.settings.pcFlipConfig,
         currentYear: options.currentYear,
+        nowMs: ageNowMs,
         homePostalCode: prevWl.homePostalCode || homePostalCode,
         compPool: compCollection.compPool,
         compIndex
@@ -327,7 +366,14 @@ export async function runScanner(options = {}) {
     );
     if (reEval.filteredOut) continue;
     const prevEnforceCheap = prevWl.onlyCheap === true || config.settings.onlyFaktCheap === true;
-    if (prevEnforceCheap && !isFaktCheapDeal(reEval, prevWl).accepted) continue;
+    if (prevEnforceCheap && !isFaktCheapDeal(reEval, prevWl).accepted) {
+      if (isOtherCheapDeal(reEval, prevWl).accepted && !otherDealsMap.has(prev.id)) {
+        reEval.isFaktCheap = false;
+        reEval.isOtherCheap = true;
+        otherDealsMap.set(prev.id, { ...prev, evaluation: reEval });
+      }
+      continue;
+    }
 
     const maxAi = config.settings.maxAiEvaluationsPerRun ?? 12;
     if ((prev.evaluation?.analysisProvider || 'catalog-offline') === 'catalog-offline' && llmAnalyzer.getProviderName() !== 'catalog-offline' && reEval.score >= 55 && aiEvaluationsUsed < maxAi) {
@@ -353,12 +399,41 @@ export async function runScanner(options = {}) {
       ...prev,
       postalCode: reEval.postalCode ?? prev.postalCode ?? null,
       distanceKm: reEval.distanceKm ?? prev.distanceKm ?? null,
+      listedAt: prev.listedAt || reEval.listingAge?.listedAt || null,
       evaluation: reEval
     });
   }
 
+  for (const prevOther of existingOtherDeals) {
+    if (processedDealsMap.has(prevOther.id) || otherDealsMap.has(prevOther.id)) continue;
+    const prevWl = wlById.get(prevOther.watchlistId) || { mode: prevOther.mode };
+    if (prevWl.enabled === false) continue;
+    const reEval = evaluateListing(
+      { ...prevOther, priceCzk: prevOther.evaluation?.buyPriceCzk ?? null },
+      prevWl,
+      {
+        rates: fx.rates,
+        pcFlipConfig: config.settings.pcFlipConfig,
+        currentYear: options.currentYear,
+        nowMs: ageNowMs,
+        homePostalCode: prevWl.homePostalCode || homePostalCode,
+        compPool: compCollection.compPool,
+        compIndex
+      }
+    );
+    if (!reEval.filteredOut && isOtherCheapDeal(reEval, prevWl).accepted) {
+      reEval.analysisProvider = prevOther.evaluation?.analysisProvider || 'catalog-offline';
+      otherDealsMap.set(prevOther.id, { ...prevOther, evaluation: reEval });
+    }
+  }
+
   const maxRetained = config.settings.maxDealsRetained || 120;
   const finalDeals = selectBalancedDeals([...processedDealsMap.values()], maxRetained);
+  const finalIds = new Set(finalDeals.map((d) => d.id));
+  const finalOtherDeals = selectBalancedDeals(
+    [...otherDealsMap.values()].filter((d) => !finalIds.has(d.id)),
+    80
+  );
 
   const durationMs = Date.now() - startedAt;
   const fbSearchLinks = generateFacebookSearchLinks(config.watchlists, config.settings.defaultCityFb);
@@ -368,13 +443,22 @@ export async function runScanner(options = {}) {
     marketCompsPoolSize: compCollection.poolCount,
     marketTotalReported: compCollection.totalMarketReported,
     count: finalDeals.length,
-    deals: finalDeals
+    otherCount: finalOtherDeals.length,
+    deals: finalDeals,
+    otherDeals: finalOtherDeals
   };
 
   const marketCompsSummary = serializeCompIndexSummary(compIndex, {
     generatedAt: nowIso,
     poolCount: compCollection.poolCount,
     totalMarketReported: compCollection.totalMarketReported
+  });
+
+  const seenListings = serializeSeenListings(compCollection.compPool, evaluatedEntriesForSeen, {
+    generatedAt: nowIso,
+    poolCount: compCollection.poolCount,
+    totalMarketReported: compCollection.totalMarketReported,
+    nowMs: ageNowMs
   });
 
   const nextRecentCheckedIds = [...new Set([...checkedIdsThisRun, ...priorRecentIds])].slice(0, 400);
@@ -398,6 +482,8 @@ export async function runScanner(options = {}) {
       filteredNotCheap: filteredNotCheapCount,
       newDeals: newDealsCount,
       totalStored: finalDeals.length,
+      otherDealsStored: finalOtherDeals.length,
+      seenListingsStored: seenListings.count,
       notified: notifiedCount,
       aiEvaluationsUsed,
       bazosDetailFetches: bazosAdapter.detailFetchesUsed ?? 0,
@@ -424,8 +510,10 @@ export async function runScanner(options = {}) {
   await mkdir(dirname(dealsPath), { recursive: true });
   await mkdir(dirname(statusPath), { recursive: true });
   await mkdir(dirname(marketCompsPath), { recursive: true });
+  await mkdir(dirname(seenListingsPath), { recursive: true });
   await writeFile(dealsPath, `${JSON.stringify(dealsOutput, null, 2)}\n`, 'utf8');
   await writeFile(marketCompsPath, `${JSON.stringify(marketCompsSummary, null, 2)}\n`, 'utf8');
+  await writeFile(seenListingsPath, `${JSON.stringify(seenListings)}\n`, 'utf8');
 
   const backupRes = dryRun
     ? {
@@ -450,14 +538,14 @@ export async function runScanner(options = {}) {
 
   await writeFile(statusPath, `${JSON.stringify(statusOutput, null, 2)}\n`, 'utf8');
 
-  return { dealsOutput, statusOutput, marketCompsSummary };
+  return { dealsOutput, statusOutput, marketCompsSummary, seenListings };
 }
 
 const isCli = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isCli) {
   const { statusOutput } = await runScanner();
   console.log(
-    `[DealRadar] Dokončeno za ${statusOutput.durationMs} ms | Nalezeno nových: ${statusOutput.stats.newDeals} | Vyřazeno filtrem: ${statusOutput.stats.filteredOut} | Uloženo: ${statusOutput.stats.totalStored} | Notifikací: ${statusOutput.stats.notified}`
+    `[DealRadar] Dokončeno za ${statusOutput.durationMs} ms | Nalezeno nových: ${statusOutput.stats.newDeals} | Vyřazeno filtrem: ${statusOutput.stats.filteredOut} | Uloženo: ${statusOutput.stats.totalStored} (+${statusOutput.stats.otherDealsStored} ostatních levných) | Viděno: ${statusOutput.stats.seenListingsStored} | Notifikací: ${statusOutput.stats.notified}`
   );
   if (statusOutput.warnings.length) {
     console.warn('[DealRadar] Varování:', statusOutput.warnings.join(' | '));

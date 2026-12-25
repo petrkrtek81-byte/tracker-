@@ -6,8 +6,10 @@ import {
   evaluatePcFlip,
   extractMotoSpecs,
   extractPcComponents,
-  isFaktCheapDeal
+  isFaktCheapDeal,
+  isOtherCheapDeal
 } from '../docs/shared/valuation.js';
+import { analyzeListingAge } from '../docs/shared/listingAge.js';
 import { filterMotoCrossListing } from '../docs/shared/filters.js';
 import { parsePriceFromText, convertToCzk, DEFAULT_RATES } from '../docs/shared/currency.js';
 
@@ -376,5 +378,55 @@ describe('General mode evaluation', () => {
     assert.equal(fantic.modelLine, 'XX');
     assert.equal(fantic.displacementCc, 125);
     assert.ok(Number.isFinite(fantic.distanceKm) && fantic.distanceKm <= 30);
+  });
+
+  it('analyzuje stáří inzerátu (smlouvání po týdnech vs. červená vlajka u půlročního mega cheap) a isOtherCheapDeal', () => {
+    const nowMs = Date.UTC(2026, 11, 25, 18, 0, 0);
+    const motoWl = { mode: 'moto_cross', countryFilter: 'CZ', onlyCheap: true };
+
+    // Běžná dobrá motorka visí 32 dní -> jde smlouvat
+    const staleNormal = evaluateListing(
+      {
+        title: 'KTM SX-F 250 2021',
+        description: 'Najeto 110 mth, běžné kosmetické oděrky.',
+        priceCzk: 99000,
+        postedDateText: '23.11.2026',
+        location: 'Praha, 110 00'
+      },
+      motoWl,
+      { currentYear: 2026, nowMs }
+    );
+    assert.equal(staleNormal.listingAge.status, 'negotiable');
+    assert.equal(staleNormal.listingAge.isNegotiable, true);
+    assert.equal(staleNormal.listingAge.isStaleMegaRedFlag, false);
+    assert.ok(staleNormal.listingAge.suggestedOfferCzk < 99000);
+    assert.equal(isOtherCheapDeal(staleNormal, motoWl).accepted, true);
+
+    // Mega cheap motorka visí půl roku (185 dní) -> červená vlajka & penalizace skóre
+    const zombieMega = evaluateListing(
+      {
+        title: 'KTM EXC 300 2022',
+        description: 'Super cena.',
+        priceCzk: 79000,
+        postedDateText: '23.06.2026',
+        location: 'Brno, 602 00'
+      },
+      motoWl,
+      { currentYear: 2026, nowMs }
+    );
+    assert.equal(zombieMega.listingAge.isMegaCheap, true);
+    assert.equal(zombieMega.listingAge.isStaleMegaRedFlag, true);
+    assert.equal(zombieMega.listingAge.status, 'stale_mega_redflag');
+    assert.ok(zombieMega.listingAge.scoreDelta <= -15);
+    assert.match(zombieMega.listingAge.note, /POZOR|Proč/i);
+
+    // Relativní text z FB Marketplace ("před půl rokem")
+    const fbRel = analyzeListingAge(
+      { title: 'Herní PC', description: 'Zveřejněno před půl rokem, ihned k odběru.' },
+      { buyPriceCzk: 6500, discountPct: 35, quickSaleProfitCzk: 2500, roiPct: 40 },
+      nowMs
+    );
+    assert.equal(fbRel.ageDays, 180);
+    assert.equal(fbRel.isStaleMegaRedFlag, true);
   });
 });

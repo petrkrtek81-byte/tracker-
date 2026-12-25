@@ -7,6 +7,7 @@ import { buildBazosSearchUrl, parseBazosListHtml, parseBazosTotalCount } from '.
 import { filterMotoCrossListing, filterPcFlipListing, isSoldOrUnavailable, isWtbListing, normalizeText } from '../docs/shared/filters.js';
 import { classifyGeneralSubject, computeCompStats } from '../docs/shared/marketComps.js';
 import { extractMotoSpecs, extractPcComponents } from '../docs/shared/valuation.js';
+import { parseDateStringToIso, parseListingDateInfo } from '../docs/shared/listingAge.js';
 
 const SBAZAR_API = 'https://www.sbazar.cz/api/v1/items/search';
 
@@ -43,6 +44,9 @@ export async function fetchSbazarComps(phrase, fetchImpl = globalThis.fetch, lim
       if (r.is_reserved) continue;
 
       const seo = r.category?.seo_name || 'ostatni';
+      const rawDate = r.create_date || r.edit_date || null;
+      const parsedDate = rawDate ? parseDateStringToIso(String(rawDate)) : null;
+      const location = [r.locality?.municipality, r.locality?.district].filter(Boolean)[0] || '';
       items.push({
         id: `sbazar:${r.id}`,
         externalId: String(r.id),
@@ -51,6 +55,9 @@ export async function fetchSbazarComps(phrase, fetchImpl = globalThis.fetch, lim
         title: String(r.name),
         description: '',
         priceCzk,
+        location,
+        listedAt: parsedDate?.iso || null,
+        postedDateText: parsedDate?.dateText || '',
         url: `https://www.sbazar.cz/${seo}/detail/${r.id}`
       });
     }
@@ -223,6 +230,7 @@ export function buildMarketCompIndex(compPool = []) {
           priceCzk: item.priceCzk,
           year: specs.year,
           mth: specs.mth,
+          postedDateText: item.postedDateText || '',
           source: item.source || 'bazos',
           url: item.url || null
         };
@@ -247,6 +255,7 @@ export function buildMarketCompIndex(compPool = []) {
           title: item.title,
           priceCzk: item.priceCzk,
           cpuReleaseYear: comps.cpuReleaseYear,
+          postedDateText: item.postedDateText || '',
           source: item.source || 'bazos',
           url: item.url || null
         });
@@ -316,5 +325,102 @@ export function serializeCompIndexSummary(compIndex, meta = {}) {
     gpu: summarizeGroup(compIndex.gpu, 100),
     monitor: summarizeGroup(compIndex.monitor, 100),
     pcWhole: summarizeGroup(compIndex.pcWhole, 100)
+  };
+}
+
+/**
+ * Uloží seznam všech viděných a porovnaných inzerátů z posledního běhu (pro rozkliknutí "747 inzerátů" v PWA).
+ */
+export function serializeSeenListings(compPool = [], evaluatedEntries = [], meta = {}) {
+  const nowMs = meta.nowMs || Date.now();
+  const evalMap = new Map();
+  for (const entry of evaluatedEntries) {
+    if (!entry?.id || evalMap.has(entry.id)) continue;
+    evalMap.set(entry.id, entry);
+  }
+
+  const seenMap = new Map();
+  const upsertItem = (raw) => {
+    if (!raw || !raw.id) return;
+    const prev = seenMap.get(raw.id);
+    if (!prev) {
+      seenMap.set(raw.id, raw);
+      return;
+    }
+    if (!prev.url && raw.url) prev.url = raw.url;
+    if (!prev.location && raw.location) prev.location = raw.location;
+    if (!prev.postedDateText && raw.postedDateText) prev.postedDateText = raw.postedDateText;
+    if (!prev.listedAt && raw.listedAt) prev.listedAt = raw.listedAt;
+    if (!Number.isFinite(prev.priceCzk) && Number.isFinite(raw.priceCzk)) prev.priceCzk = raw.priceCzk;
+  };
+
+  for (const entry of evaluatedEntries) upsertItem(entry);
+  for (const item of compPool) upsertItem(item);
+
+  const items = [];
+  for (const raw of seenMap.values()) {
+    const evalInfo = evalMap.get(raw.id);
+    const ev = evalInfo?.evaluation || null;
+
+    let category = 'other';
+    if (evalInfo?.mode === 'moto_cross' || raw.mode === 'moto_cross' || raw.subdomain === 'motorky' || /motocykl/i.test(raw.categoryName || '')) {
+      category = 'moto';
+    } else if (evalInfo?.mode === 'pc_flip' || raw.mode === 'pc_flip' || /pc sestav/i.test(raw.categoryName || '')) {
+      category = 'pc';
+    } else {
+      const subj = classifyGeneralSubject(raw);
+      if (subj?.type === 'gpu') category = 'gpu';
+      else if (subj?.type === 'monitor') category = 'monitor';
+      else if (filterPcFlipListing(raw, { minPriceCzk: 2000, maxPriceCzk: 150000 }).accepted) category = 'pc';
+      else if (filterMotoCrossListing(raw, { minPriceCzk: 15000, maxPriceCzk: 450000 }).accepted) category = 'moto';
+    }
+
+    const dateInfo = parseListingDateInfo(raw, nowMs);
+    const tier = ev?.filteredOut
+      ? 'filtered_out'
+      : ev?.isFaktCheap
+        ? 'fakt_cheap'
+        : ev?.isOtherCheap
+          ? 'other_cheap'
+          : evalInfo
+            ? 'checked'
+            : 'market_comp';
+
+    const row = {
+      id: raw.id,
+      title: String(raw.title || '').slice(0, 120),
+      priceCzk: Number.isFinite(ev?.buyPriceCzk) ? Math.round(ev.buyPriceCzk) : (Number.isFinite(raw.priceCzk) ? Math.round(raw.priceCzk) : null),
+      source: raw.source || 'bazos',
+      category,
+      tier,
+      url: raw.url || null
+    };
+    if (raw.location) row.loc = String(raw.location).slice(0, 48);
+    if (dateInfo.postedDateText) row.posted = dateInfo.postedDateText;
+    if (Number.isFinite(dateInfo.ageDays)) row.ageDays = dateInfo.ageDays;
+    if (Number.isFinite(raw.viewsCount)) row.views = raw.viewsCount;
+    if (ev?.recommendation) row.rec = ev.recommendation;
+    if (ev?.filterReason) row.reason = String(ev.filterReason).slice(0, 80);
+    if (ev?.listingAge?.isStaleMegaRedFlag) row.redFlag = true;
+    else if (ev?.listingAge?.isNegotiable) row.negotiable = true;
+
+    items.push(row);
+  }
+
+  // Omez rozumně na 900 položek, preferuj nejdříve hodnocené (fakt_cheap / other_cheap) a pak nejčerstvější/trh
+  const tierRank = { fakt_cheap: 0, other_cheap: 1, checked: 2, market_comp: 3, filtered_out: 4 };
+  items.sort((a, b) => {
+    const td = (tierRank[a.tier] ?? 9) - (tierRank[b.tier] ?? 9);
+    if (td !== 0) return td;
+    return (a.priceCzk ?? 9e9) - (b.priceCzk ?? 9e9);
+  });
+
+  const sliced = items.slice(0, 900);
+  return {
+    generatedAt: meta.generatedAt || new Date().toISOString(),
+    poolCount: meta.poolCount || sliced.length,
+    totalMarketReported: meta.totalMarketReported || sliced.length,
+    count: sliced.length,
+    items: sliced
   };
 }

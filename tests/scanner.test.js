@@ -469,5 +469,124 @@ describe('LlmAnalyzer & Notifier', () => {
       await rm(workDir, { recursive: true, force: true });
     }
   });
+
+  it('ukládá ostatní levné nabídky do otherDeals, vytváří seen_listings.json a označuje půlroční mega cheap červenou vlajkou', async () => {
+    const workDir = await mkdtemp(resolve(tmpdir(), 'dealradar-seen-'));
+    try {
+      const configPath = resolve(workDir, 'watchlists.json');
+      const docsWatchlistsPath = resolve(workDir, 'docs-watchlists.json');
+      const dealsPath = resolve(workDir, 'deals.json');
+      const statusPath = resolve(workDir, 'status.json');
+      const seenPath = resolve(workDir, 'seen_listings.json');
+
+      await writeFile(configPath, JSON.stringify({
+        version: 1,
+        settings: { currency: 'CZK', homePostalCode: '41712', onlyFaktCheap: true, bazosDelayMs: 0 },
+        watchlists: [
+          {
+            id: 'pc-wl',
+            name: 'PC Sestavy',
+            mode: 'pc_flip',
+            enabled: true,
+            onlyCheap: true,
+            sources: ['bazos'],
+            queries: ['herní pc'],
+            notifyMinScore: 70
+          }
+        ]
+      }));
+
+      const bazosAdapter = {
+        delayMs: 0,
+        detailFetchesUsed: 0,
+        async politePause() {},
+        async searchWatchlist() {
+          return {
+            status: 'ok',
+            totalMarketReported: 120,
+            rawListings: [],
+            items: [
+              {
+                id: 'bazos:fresh-steal',
+                externalId: 'fresh-steal',
+                source: 'bazos',
+                title: 'Herní PC Ryzen 5 5600 RTX 3060 Ti 16GB 1TB SSD',
+                description: 'Kompletní sestava B550 Seasonic 650W',
+                priceCzk: 7500,
+                currency: 'CZK',
+                location: 'Teplice, 415 01',
+                postedDateText: '24.12.2026',
+                viewsCount: 45,
+                url: 'https://pc.bazos.cz/inzerat/1001/fresh.php'
+              },
+              {
+                id: 'bazos:other-cheap',
+                externalId: 'other-cheap',
+                source: 'bazos',
+                title: 'Herní PC Ryzen 5 5600 RTX 3060 Ti 16GB 1TB SSD',
+                description: 'Kompletní sestava B550 Seasonic 650W',
+                priceCzk: 11200,
+                currency: 'CZK',
+                location: 'Most, 434 01',
+                postedDateText: '25.11.2026',
+                viewsCount: 310,
+                url: 'https://pc.bazos.cz/inzerat/1002/other.php'
+              },
+              {
+                id: 'bazos:halfyear-zombie',
+                externalId: 'halfyear-zombie',
+                source: 'bazos',
+                title: 'Herní PC Ryzen 5 5600 RTX 3060 Ti 16GB 1TB SSD',
+                description: 'Kompletní sestava B550 Seasonic 650W',
+                priceCzk: 6900,
+                currency: 'CZK',
+                location: 'Brno, 602 00',
+                postedDateText: '20.06.2026',
+                viewsCount: 1850,
+                url: 'https://pc.bazos.cz/inzerat/1003/zombie.php'
+              }
+            ]
+          };
+        }
+      };
+
+      const offlineMockFetch = async () => ({ ok: false, status: 404, text: async () => '', json: async () => ({}) });
+      const res = await runScanner({
+        configPath,
+        docsWatchlistsPath,
+        dealsPath,
+        statusPath,
+        seenListingsPath: seenPath,
+        fetch: offlineMockFetch,
+        currentYear: 2026,
+        nowMs: Date.UTC(2026, 11, 25, 18, 0, 0),
+        ratesResult: { rates: { CZK: 1, EUR: 25, USD: 23, GBP: 29 }, source: 'test' },
+        bazosAdapter,
+        ebayAdapter: { hasCredentials: () => false },
+        fbAdapter: { hasCredentials: () => false },
+        llmAnalyzer: new LlmAnalyzer({ geminiKey: '', openaiKey: '' }),
+        notifier: { getConfiguredChannels: () => [], notifyDeal: async () => ({ sent: [], errors: [] }) }
+      });
+
+      assert.ok(res.dealsOutput.deals.some((d) => d.id === 'bazos:fresh-steal'));
+      assert.ok(res.dealsOutput.otherDeals.some((d) => d.id === 'bazos:other-cheap'));
+      const otherDeal = res.dealsOutput.otherDeals.find((d) => d.id === 'bazos:other-cheap');
+      assert.equal(otherDeal.evaluation.listingAge.isNegotiable, true);
+      assert.equal(otherDeal.evaluation.listingAge.status, 'negotiable');
+
+      const zombie = [...res.dealsOutput.deals, ...res.dealsOutput.otherDeals].find((d) => d.id === 'bazos:halfyear-zombie');
+      assert.ok(zombie, 'Půlroční mega cheap musí zůstat k nahlédnutí s varováním');
+      assert.equal(zombie.evaluation.listingAge.isStaleMegaRedFlag, true);
+      assert.equal(zombie.evaluation.listingAge.status, 'stale_mega_redflag');
+      assert.ok(zombie.evaluation.score < res.dealsOutput.deals.find((d) => d.id === 'bazos:fresh-steal').evaluation.score);
+
+      const savedSeen = JSON.parse(await readFile(seenPath, 'utf8'));
+      assert.equal(savedSeen.count, 3);
+      assert.ok(savedSeen.items.some((x) => x.id === 'bazos:other-cheap' && x.tier === 'other_cheap' && x.negotiable === true));
+      assert.ok(savedSeen.items.some((x) => x.id === 'bazos:halfyear-zombie' && x.redFlag === true));
+    } finally {
+      await rm(workDir, { recursive: true, force: true });
+    }
+  });
 });
 
