@@ -24,15 +24,19 @@ export class SupabaseBackupClient {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
     try {
+      const headers = {
+        apikey: this.apiKey,
+        'Content-Type': 'application/json',
+        ...(init.headers || {})
+      };
+      if (!this.apiKey.startsWith('sb_')) {
+        headers.Authorization = `Bearer ${this.apiKey}`;
+      }
+
       const res = await this.fetch(`${this.url}/rest/v1/${path}`, {
         ...init,
         signal: controller.signal,
-        headers: {
-          apikey: this.apiKey,
-          Authorization: `Bearer ${this.apiKey}`,
-          'Content-Type': 'application/json',
-          ...(init.headers || {})
-        }
+        headers
       });
       if (!res.ok) {
         const body = await res.text().catch(() => '');

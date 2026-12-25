@@ -370,6 +370,20 @@ describe('LlmAnalyzer & Notifier', () => {
       const noSupaRes = await noSupa.backupScanSnapshot({ deals: [] });
       assert.equal(noSupaRes.status, 'not_configured');
 
+      // Nový sb_secret_ klíč se posílá jen v apikey (ne v Authorization: Bearer)
+      const seenHeaders = [];
+      const sbSecretClient = new SupabaseBackupClient({
+        url: 'https://demo.supabase.co',
+        apiKey: 'sb_secret_test_key_123',
+        fetch: async (_url, init) => {
+          seenHeaders.push(init.headers);
+          return { ok: true, text: async () => '' };
+        }
+      });
+      await sbSecretClient.request('dealradar_scan_runs?limit=1');
+      assert.equal(seenHeaders[0].apikey, 'sb_secret_test_key_123');
+      assert.equal(seenHeaders[0].Authorization, undefined);
+
       // Pozastavený skener nezmění existující deals.json a zapíše status 'paused'
       const rawCfg = JSON.parse(await readFile(configPath, 'utf8'));
       rawCfg.settings.scannerEnabled = false;

@@ -68,6 +68,7 @@ const state = {
   onlyGood: false,
   fbCity: 'prague',
   monitorPrefs: loadMonitorPrefs(),
+  supabaseLive: null,
   deferredInstallPrompt: null,
   lastAnalyzerResult: null
 };
@@ -151,6 +152,57 @@ async function fetchInitialData() {
   renderAll();
   updateNotificationUi();
   checkNewDealsAndNotify(getCombinedDeals().filter((d) => !d.isManual));
+
+  probeSupabaseLiveStatus().then(() => {
+    renderMonitorControlBar();
+    renderStatusTab();
+  });
+}
+
+async function probeSupabaseLiveStatus() {
+  const settings = state.watchlistsConfig?.settings || {};
+  const url = String(settings.supabaseUrl || '').replace(/\/+$/, '');
+  const pubKey = String(settings.supabasePublishableKey || '').trim();
+  if (!url || !pubKey) {
+    state.supabaseLive = null;
+    return null;
+  }
+  try {
+    const res = await fetch(`${url}/rest/v1/dealradar_scan_runs?select=ran_at,total_stored,new_deals&order=ran_at.desc&limit=1`, {
+      headers: { apikey: pubKey },
+      cache: 'no-cache'
+    });
+    if (res.ok) {
+      const rows = await res.json().catch(() => []);
+      state.supabaseLive = {
+        url,
+        connected: true,
+        tablesReady: true,
+        latestRun: Array.isArray(rows) && rows[0] ? rows[0] : null,
+        error: null
+      };
+      return state.supabaseLive;
+    }
+    const txt = await res.text().catch(() => '');
+    const missingTable = res.status === 404 || txt.includes('PGRST205');
+    state.supabaseLive = {
+      url,
+      connected: missingTable,
+      tablesReady: false,
+      latestRun: null,
+      error: missingTable ? 'missing_schema' : `HTTP ${res.status}`
+    };
+    return state.supabaseLive;
+  } catch (err) {
+    state.supabaseLive = {
+      url,
+      connected: false,
+      tablesReady: false,
+      latestRun: null,
+      error: err.message
+    };
+    return state.supabaseLive;
+  }
 }
 
 function getCombinedDeals() {
@@ -179,18 +231,22 @@ function getDealGainMetric(deal) {
 }
 
 function getSupabaseBackupSummaryText(st) {
+  const live = state.supabaseLive;
   const supa = st?.backup?.supabase;
-  if (!supa) return 'Supabase čeká na klíče';
-  if (supa.ok && supa.backedUpAt) {
-    return `Supabase ✓ (${formatRelativeTime(supa.backedUpAt)})`;
+  const bestAt = live?.latestRun?.ran_at || (supa?.ok ? supa.backedUpAt : null);
+  if (bestAt) {
+    return `Supabase ✓ (${formatRelativeTime(bestAt)})`;
   }
-  if (supa.status === 'error') {
+  if (supa?.status === 'error') {
     return 'Supabase ⚠️ chyba zálohy';
   }
-  if (supa.enabled) {
-    return 'Supabase připraven';
+  if (live?.connected && !live?.tablesReady) {
+    return 'Supabase napojen · čeká na schema.sql';
   }
-  return 'Supabase čeká na klíče (Secrets)';
+  if (live?.tablesReady || supa?.enabled) {
+    return 'Supabase připraven (čeká na secret klíč)';
+  }
+  return 'Supabase čeká na nastavení';
 }
 
 function renderMonitorControlBar() {
@@ -1133,21 +1189,32 @@ function renderStatusTab() {
   `;
 
   const supa = st?.backup?.supabase;
+  const live = state.supabaseLive;
   const supaBadge = document.getElementById('supabase-status-badge');
   const supaSummary = document.getElementById('supabase-status-summary');
   if (supaBadge && supaSummary) {
-    if (supa?.ok && supa?.backedUpAt) {
+    const backedAt = live?.latestRun?.ran_at || (supa?.ok ? supa.backedUpAt : null);
+    if (backedAt) {
       supaBadge.className = 'badge badge-bazos';
       supaBadge.textContent = 'Zálohováno ✓';
-      supaSummary.textContent = `Poslední záloha do Supabase proběhla ${formatRelativeTime(supa.backedUpAt)} (${supa.dealsUpserted ?? 0} nabídek).`;
+      const storedCount = live?.latestRun?.total_stored ?? supa?.dealsUpserted ?? 0;
+      supaSummary.textContent = `Poslední záloha do Supabase (${live?.url || 'připojeno'}) proběhla ${formatRelativeTime(backedAt)} (${storedCount} nabídek).`;
     } else if (supa?.status === 'error') {
       supaBadge.className = 'badge badge-facebook';
       supaBadge.textContent = 'Chyba zálohy';
       supaSummary.textContent = `Chyba při záloze do Supabase: ${supa.error || 'zkontroluj SUPABASE_URL a SUPABASE_SERVICE_ROLE_KEY'}.`;
+    } else if (live?.connected && !live?.tablesReady) {
+      supaBadge.className = 'badge badge-mode';
+      supaBadge.textContent = 'Napojeno · chybí tabulky';
+      supaSummary.textContent = `Projekt ${live.url} je dostupný a publishable klíč funguje. Ještě spusť jednou supabase/schema.sql v SQL Editoru a vlož secret klíč (SUPABASE_SERVICE_ROLE_KEY) do GitHub Secrets.`;
+    } else if (live?.tablesReady) {
+      supaBadge.className = 'badge badge-bazos';
+      supaBadge.textContent = 'Tabulky připravené ✓';
+      supaSummary.textContent = `Tabulky v ${live.url} existují — čeká se na první zápis (ujisti se, že je v GitHub Secrets uložený SUPABASE_SERVICE_ROLE_KEY).`;
     } else {
       supaBadge.className = 'badge badge-mode';
-      supaBadge.textContent = supa?.enabled ? 'Připraveno' : 'Čeká na klíče v GitHub Secrets';
-      supaSummary.textContent = 'Schéma supabase/schema.sql i klient jsou připraveny. Po přidání SUPABASE_URL a SUPABASE_SERVICE_ROLE_KEY do GitHub Secrets se bude zálohovat každých 10 minut.';
+      supaBadge.textContent = supa?.enabled ? 'Připraveno' : 'Čeká na klíč v GitHub Secrets';
+      supaSummary.textContent = 'SUPABASE_URL je připraveno. Pro zálohu každých 10 minut spusť supabase/schema.sql a přidej SUPABASE_SERVICE_ROLE_KEY do GitHub Secrets.';
     }
   }
 
