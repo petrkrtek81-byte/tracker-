@@ -1,6 +1,6 @@
 {
-  "lastRunAt": "2026-12-25T01:35:38.856Z",
-  "durationMs": 33353,
+  "lastRunAt": "2026-12-25T08:43:05.134Z",
+  "durationMs": 39053,
   "trigger": "schedule",
   "repository": "petrkrtek81-byte/tracker-",
   "aiProvider": "catalog-offline",
@@ -40,19 +40,19 @@
       "TRY": 0.445
     },
     "source": "cnb",
-    "fetchedAt": "2026-12-25T01:35:39.584Z"
+    "fetchedAt": "2026-12-25T08:43:06.216Z"
   },
   "stats": {
     "activeWatchlists": 3,
     "rawFetched": 334,
-    "filteredOut": 8,
-    "newDeals": 207,
+    "filteredOut": 6,
+    "newDeals": 211,
     "totalStored": 120,
     "notified": 0,
     "aiEvaluationsUsed": 0,
     "bazosDetailFetches": 12,
-    "marketCompsPoolSize": 983,
-    "marketTotalReported": 6800
+    "marketCompsPoolSize": 967,
+    "marketTotalReported": 6793
   },
   "sources": {
     "bazos": {
