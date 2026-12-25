@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-25T15:07:27.772Z",
-  "marketCompsPoolSize": 748,
-  "marketTotalReported": 6458,
+  "generatedAt": "2026-12-25T17:47:03.017Z",
+  "marketCompsPoolSize": 736,
+  "marketTotalReported": 6520,
   "count": 2,
   "deals": [
     {
@@ -24,7 +24,7 @@
       "originalAmount": 104999,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-25T15:04:43.664Z",
-      "lastSeenAt": "2026-12-25T15:07:27.772Z",
+      "lastSeenAt": "2026-12-25T17:47:03.017Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -125,7 +125,7 @@
       "originalAmount": 107000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-25T15:04:43.664Z",
-      "lastSeenAt": "2026-12-25T15:07:27.772Z",
+      "lastSeenAt": "2026-12-25T17:47:03.017Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
