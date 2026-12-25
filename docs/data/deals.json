@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-25T18:01:42.751Z",
-  "marketCompsPoolSize": 733,
-  "marketTotalReported": 6532,
+  "generatedAt": "2026-12-25T20:39:30.425Z",
+  "marketCompsPoolSize": 739,
+  "marketTotalReported": 6561,
   "count": 2,
   "deals": [
     {
@@ -24,7 +24,7 @@
       "originalAmount": 104999,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-25T15:04:43.664Z",
-      "lastSeenAt": "2026-12-25T18:01:42.751Z",
+      "lastSeenAt": "2026-12-25T20:39:30.425Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
@@ -42,8 +42,8 @@
         "isPreferredBrand": true,
         "isNonRunning": false,
         "estimatedRepairCostCzk": 0,
-        "visualTier": "unspecified",
-        "visualCondition": "Vzhled neuveden (ověřit foto)",
+        "visualTier": "excellent",
+        "visualCondition": "Výborný / zachovalý (AI z fotky)",
         "mechanicalCondition": "Pojízdná (neuvedeny závady)",
         "marketAvgCzk": 140500,
         "marketMedianCzk": 140500,
@@ -98,11 +98,13 @@
         "discountPct": 25,
         "recommendation": "Výhodná koupě",
         "score": 90,
-        "summaryReason": "KTM SX-F 450 (2024) – trh ~140 500 Kč (z 5 stejných inzerátů), 100% prodej (-20 %): 112 500 Kč. Vzhled: Vzhled neuveden (ověřit foto).",
+        "summaryReason": "KTM SX-F 450 (2024) – trh ~140 500 Kč (z 5 stejných inzerátů), 100% prodej (-20 %): 112 500 Kč. Vzhled: Vzhled neuveden (ověřit foto). AI: Motocykl na fotce vypadá velmi zachovale. Podezřele nízká cena (105k Kč) oproti běžnému trhu ročníku 2024 (cca 165k+) a vágní popis naznačují rizikový inzerát.",
         "postalCode": "51401",
         "country": "CZ",
         "distanceKm": 110,
-        "analysisProvider": "catalog-offline"
+        "aiNote": "Motocykl na fotce vypadá velmi zachovale. Podezřele nízká cena (105k Kč) oproti běžnému trhu ročníku 2024 (cca 165k+) a vágní popis naznačují rizikový inzerát.",
+        "aiPhotoChecked": true,
+        "analysisProvider": "gemini"
       }
     },
     {
@@ -125,7 +127,7 @@
       "originalAmount": 107000,
       "shippingCzk": 0,
       "firstSeenAt": "2026-12-25T15:04:43.664Z",
-      "lastSeenAt": "2026-12-25T18:01:42.751Z",
+      "lastSeenAt": "2026-12-25T20:39:30.425Z",
       "notifiedAt": null,
       "evaluation": {
         "mode": "moto_cross",
