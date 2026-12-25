@@ -411,7 +411,9 @@ function renderMonitorControlBar() {
     } else if (!active) {
       nextCheckEl.textContent = 'Automatická kontrola pozastavena';
     } else if (staleMin !== null && staleMin >= 22) {
-      nextCheckEl.textContent = 'GitHub free cron pozdržel spuštění · klikni „Zkontrolovat teď“';
+      nextCheckEl.textContent = hasPat
+        ? 'GitHub free cron pozdržel spuštění · klikni „Zkontrolovat teď“'
+        : 'GitHub free cron čeká ve frontě · běží sám bez klíče';
     } else if (lastRunIso) {
       const nextTs = new Date(lastRunIso).getTime() + intervalMin * 60000;
       const remMin = Math.ceil((nextTs - Date.now()) / 60000);
@@ -434,9 +436,11 @@ function renderMonitorControlBar() {
     setMonitorFeedback(
       hasPat
         ? 'GitHub free cron tento interval opozdil. Kliknutím na „Zkontrolovat teď“ spustíš sken hned.'
-        : 'GitHub free cron občas pozdrží běh (i o pár hodin). Pro okamžité spuštění tlačítkem zadej GitHub PAT (uloží se jen zde) nebo otevři Actions:',
-      { showPatInput: !hasPat }
+        : 'GitHub free cron tento interval mírně pozdržel — automat běží sám na pozadí i bez klíče. Případně můžeš sken spustit ručně v Actions ↗',
+      { showPatInput: false }
     );
+  } else if (!ghRunning) {
+    setMonitorFeedback('');
   }
 }
 
@@ -871,7 +875,7 @@ function openDealModal(dealId) {
   const modalDistKm = deal.distanceKm ?? e.distanceKm;
   const modalDistLabel = Number.isFinite(modalDistKm) ? ` (~${Math.round(modalDistKm)} km od 417 12)` : '';
   const modalImgHtml = renderDealPhotoInner(deal);
-  const modalProviderLabel = e.analysisProvider === 'gemini' ? 'Gemini 2.5 Flash' : (e.analysisProvider || 'offline');
+  const modalProviderLabel = e.analysisProvider === 'gemini' ? 'Gemini 3.5 Flash' : (e.analysisProvider || 'offline');
 
   document.getElementById('modal-body').innerHTML = `
     <div class="modal-hero">
@@ -1449,6 +1453,39 @@ async function handleAnalyzeUrl({ tryRemoteFetch = true } = {}) {
   }
 }
 
+async function postGeminiJson(parts, apiKey) {
+  const models = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-flash-lite-latest', 'gemini-2.5-flash'];
+  let lastErr = null;
+  for (const model of models) {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts }],
+        generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
+      })
+    });
+    if (!res.ok) {
+      lastErr = new Error(`Gemini HTTP ${res.status}`);
+      if (res.status === 404 || res.status === 429 || res.status === 503) continue;
+      throw lastErr;
+    }
+    const payload = await res.json();
+    const respParts = payload?.candidates?.[0]?.content?.parts || [];
+    const rawJson = (
+      respParts.find((p) => !p.thought && typeof p.text === 'string')?.text
+      || respParts.find((p) => typeof p.text === 'string')?.text
+      || ''
+    )
+      .replace(/^```json\s*/i, '')
+      .replace(/^```\s*/i, '')
+      .replace(/```\s*$/i, '')
+      .trim();
+    return JSON.parse(rawJson);
+  }
+  throw lastErr || new Error('Gemini API nedostupné');
+}
+
 async function callGeminiVisionForPhotos(photos, apiKey) {
   const parts = photos.slice(0, 3).map((p) => ({
     inline_data: {
@@ -1468,18 +1505,7 @@ async function callGeminiVisionForPhotos(photos, apiKey) {
 }`
   });
 
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts }],
-      generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
-    })
-  });
-  if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
-  const payload = await res.json();
-  const rawJson = payload?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-  return JSON.parse(rawJson);
+  return postGeminiJson(parts, apiKey);
 }
 
 async function analyzeAttachedPhotos() {
@@ -1621,18 +1647,7 @@ Vrať POUZE čistý JSON:
 }`
   });
 
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts }],
-      generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
-    })
-  });
-  if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
-  const payload = await res.json();
-  const rawJson = payload?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-  return JSON.parse(rawJson);
+  return postGeminiJson(parts, apiKey);
 }
 
 function runQuickAnalyzer({ withAi = false } = {}) {
@@ -1723,7 +1738,7 @@ function runQuickAnalyzer({ withAi = false } = {}) {
   const aiNoteBanner = evalRes.aiNote
     ? `<div class="deal-ai-note" style="margin-top:10px"><strong>Gemini AI kontrola:</strong> ${escapeHtml(evalRes.aiNote)}</div>`
     : (withAi && geminiKey && (!state.analyzerAiResult || state.analyzerAiResult.sig !== aiSig)
-      ? `<div class="deal-ai-note" id="az-ai-pending" style="margin-top:10px"><strong>Gemini AI:</strong> Prověřuji text i fotku přes Gemini 2.5 Flash…</div>`
+      ? `<div class="deal-ai-note" id="az-ai-pending" style="margin-top:10px"><strong>Gemini AI:</strong> Prověřuji text i fotku přes Gemini 3.5 Flash…</div>`
       : '');
 
   const photoBesideVerdict = previewImg
@@ -1906,10 +1921,10 @@ function renderStatusTab() {
 
   const aiActive = st?.aiProvider === 'gemini' || st?.aiProvider === 'openai';
   const aiLabel = st?.aiProvider === 'gemini'
-    ? 'Gemini 2.5 Flash ✓'
+    ? 'Gemini 3.5 Flash ✓'
     : st?.aiProvider === 'openai'
       ? 'OpenAI ✓'
-      : 'Čeká na GEMINI_API_KEY';
+      : 'Čeká na první AI běh';
 
   document.getElementById('status-cards').innerHTML = `
     <div class="surface-card">
@@ -2034,8 +2049,8 @@ async function handleScanNowClick() {
       await triggerGitHubScan();
     } else {
       setMonitorFeedback(
-        'Aktuální data ze serveru jsou načtená. Aby tlačítko „Zkontrolovat teď“ spustilo nový živý sken na GitHubu, vlož sem GitHub PAT nebo klikni na Actions:',
-        { showPatInput: true }
+        '✓ Nejnovější data načtena. Automat na GitHubu hlídá sám na pozadí i bez klíče (ruční start případně v Actions ↗).',
+        { showPatInput: false }
       );
     }
   } finally {
@@ -2378,7 +2393,7 @@ function setupEventListeners() {
       pill.className = `badge ${hasKey ? 'badge-ai' : 'badge-mode'}`;
     }
     if (st && hasKey && !st.textContent) {
-      st.textContent = '✓ Gemini 2.5 Flash je připravený v tomto prohlížeči.';
+      st.textContent = '✓ Gemini 3.5 Flash je připravený v tomto prohlížeči.';
     }
   };
 

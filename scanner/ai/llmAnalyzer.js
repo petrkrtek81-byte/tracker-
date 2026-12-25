@@ -79,7 +79,7 @@ export class LlmAnalyzer {
     this.fetch = options.fetch || globalThis.fetch;
     this.geminiKey = options.geminiKey ?? process.env.GEMINI_API_KEY ?? '';
     this.openaiKey = options.openaiKey ?? process.env.OPENAI_API_KEY ?? '';
-    this.geminiModel = options.geminiModel || process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+    this.geminiModel = options.geminiModel || process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
     this.openaiModel = options.openaiModel || process.env.OPENAI_MODEL || 'gpt-4o-mini';
     this.includeImage = options.includeImage !== false;
   }
@@ -127,23 +127,45 @@ export class LlmAnalyzer {
   }
 
   async callGemini(prompt, imagePart = null) {
-    const url = `${GEMINI_ENDPOINT}/${encodeURIComponent(this.geminiModel)}:generateContent?key=${encodeURIComponent(this.geminiKey)}`;
     const parts = imagePart ? [imagePart, { text: prompt }] : [{ text: prompt }];
-    const res = await this.fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts }],
-        generationConfig: {
-          temperature: 0.1,
-          responseMimeType: 'application/json'
+    const candidates = [...new Set([
+      this.geminiModel,
+      'gemini-3.5-flash-lite',
+      'gemini-3.5-flash',
+      'gemini-flash-lite-latest',
+      'gemini-2.5-flash'
+    ])].filter(Boolean);
+
+    let lastErr = null;
+    for (const model of candidates) {
+      const url = `${GEMINI_ENDPOINT}/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(this.geminiKey)}`;
+      const res = await this.fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: {
+            temperature: 0.1,
+            responseMimeType: 'application/json'
+          }
+        })
+      });
+      if (!res.ok) {
+        lastErr = new Error(`Gemini HTTP ${res.status}`);
+        if (res.status === 404 || res.status === 429 || res.status === 503) {
+          continue;
         }
-      })
-    });
-    if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
-    const data = await res.json();
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    return extractJsonFromLlmText(rawText);
+        throw lastErr;
+      }
+      const data = await res.json();
+      const respParts = data?.candidates?.[0]?.content?.parts || [];
+      const rawText = respParts.find((p) => !p.thought && typeof p.text === 'string')?.text
+        || respParts.find((p) => typeof p.text === 'string')?.text
+        || '';
+      this.activeGeminiModel = model;
+      return extractJsonFromLlmText(rawText);
+    }
+    throw lastErr || new Error('Gemini API nedostupné');
   }
 
   async callOpenAI(prompt) {

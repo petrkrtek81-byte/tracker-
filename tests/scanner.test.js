@@ -195,8 +195,29 @@ describe('LlmAnalyzer & Notifier', () => {
     assert.equal(motoRes.visualTier, 'excellent');
     assert.match(motoRes.visualCondition, /AI z fotky/);
 
+    const fallbackCalls = [];
+    const fallbackAnalyzer = new LlmAnalyzer({
+      geminiKey: 'gk-test',
+      geminiModel: 'gemini-2.5-flash',
+      fetch: async (url) => {
+        fallbackCalls.push(String(url));
+        if (String(url).includes('gemini-2.5-flash')) return { ok: false, status: 404 };
+        return {
+          ok: true,
+          json: async () => ({
+            candidates: [{ content: { parts: [{ thought: true, text: 'interni uvaha' }, { text: JSON.stringify({ estimatedMarketValueCzk: 5000, isGoodDeal: true, noteCs: 'Fallback 3.5 ok' }) }] } }]
+          })
+        };
+      }
+    });
+    const fbRes = await fallbackAnalyzer.analyze({ title: 'Test PC', description: '' }, 'general', { score: 80, recommendation: 'Výhodná cena' });
+    assert.equal(fbRes.analysisProvider, 'gemini');
+    assert.equal(fbRes.aiNote, 'Fallback 3.5 ok');
+    assert.ok(fallbackCalls.some((u) => u.includes('gemini-3.5-flash-lite')));
+
     const brokenOpenAI = new LlmAnalyzer({
       fetch: async () => ({ ok: false, status: 500 }),
+      geminiKey: '',
       openaiKey: 'ok-test'
     });
     assert.equal(brokenOpenAI.getProviderName(), 'openai');

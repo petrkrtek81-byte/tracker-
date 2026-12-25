@@ -255,9 +255,9 @@
 
             <hr class="divider">
 
-            <details class="gh-sync-box" open>
-              <summary>Uložit přímo přes GitHub API (volitelné)</summary>
-              <p class="muted small">Token zůstává uložen <strong>pouze v paměti tohoto prohlížeče</strong> (localStorage) a neposílá se nikam kromě <code>api.github.com</code>.</p>
+            <details class="gh-sync-box">
+              <summary>Pokročilé: Přímé uložení na GitHub (nepovinné)</summary>
+              <p class="muted small"><strong>Aplikace funguje naplno i bez jakéhokoli GitHub klíče.</strong> Hlídání na pozadí běží z GitHubu automaticky samo a změny se ukládají ihned v prohlížeči. Token potřebuješ jen pokud chceš z mobilu přepsat soubor přímo v repozitáři.</p>
               <div class="form-grid compact">
                 <label class="field">
                   <span>Repozitář (owner/repo)</span>
@@ -268,7 +268,7 @@
                   <input type="text" id="gh-branch" class="input" value="main">
                 </label>
                 <label class="field">
-                  <span>GitHub PAT token (Contents: Read &amp; Write)</span>
+                  <span>GitHub PAT token (jen nepovinné)</span>
                   <input type="password" id="gh-token" class="input" placeholder="github_pat_..." autocomplete="off">
                 </label>
                 <div class="btn-stack">
@@ -370,9 +370,9 @@
                 <span>Gemini AI kontrola (text i fotky)</span>
                 <span class="badge badge-mode" id="az-gemini-pill">Nepřipojeno</span>
               </summary>
-              <p class="muted small">S klíčem Gemini 2.5 Flash (zdarma na <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio ↗</a>, ukládá se jen v prohlížeči) AI automaticky prověří jak přiloženou fotku (vzhled, kompletnost PC/motorky), tak podezřelé popisy.</p>
+              <p class="muted small">S klíčem Gemini 3.5 Flash (zdarma na <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio ↗</a>, ukládá se jen v prohlížeči) AI automaticky prověří jak přiloženou fotku (vzhled, kompletnost PC/motorky), tak podezřelé popisy.</p>
               <div class="inline-add-row">
-                <input type="password" id="az-gemini-key" class="input" placeholder="AIza... (klíč z Google AI Studio)" autocomplete="off">
+                <input type="password" id="az-gemini-key" class="input" placeholder="Klíč Gemini (AQ... nebo AIza...)" autocomplete="off">
                 <button type="button" class="btn btn-secondary btn-sm" id="az-save-gemini-btn">Uložit</button>
               </div>
               <small class="hint" id="az-gemini-status"></small>
