@@ -1454,34 +1454,51 @@ async function handleAnalyzeUrl({ tryRemoteFetch = true } = {}) {
 }
 
 async function postGeminiJson(parts, apiKey) {
-  const models = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-flash-lite-latest', 'gemini-2.5-flash'];
+  const models = [
+    'gemini-3.5-flash-lite',
+    'gemini-3.5-flash',
+    'gemini-3.6-flash',
+    'gemini-3.7-flash',
+    'gemini-3.8-flash',
+    'gemini-flash-lite-latest',
+    'gemini-flash-latest'
+  ];
   let lastErr = null;
   for (const model of models) {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts }],
-        generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
-      })
-    });
-    if (!res.ok) {
-      lastErr = new Error(`Gemini HTTP ${res.status}`);
-      if (res.status === 404 || res.status === 429 || res.status === 503) continue;
-      throw lastErr;
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
+        })
+      });
+      if (!res.ok) {
+        lastErr = new Error(`Gemini ${model} HTTP ${res.status}`);
+        continue;
+      }
+      const payload = await res.json();
+      const respParts = payload?.candidates?.[0]?.content?.parts || [];
+      const rawJson = (
+        respParts.find((p) => !p.thought && typeof p.text === 'string')?.text
+        || respParts.find((p) => typeof p.text === 'string')?.text
+        || ''
+      )
+        .replace(/^```json\s*/i, '')
+        .replace(/^```\s*/i, '')
+        .replace(/```\s*$/i, '')
+        .trim();
+      const parsed = JSON.parse(rawJson);
+      if (!parsed || typeof parsed !== 'object') {
+        lastErr = new Error(`Gemini ${model} neplatný JSON`);
+        continue;
+      }
+      return parsed;
+    } catch (err) {
+      lastErr = err;
+      continue;
     }
-    const payload = await res.json();
-    const respParts = payload?.candidates?.[0]?.content?.parts || [];
-    const rawJson = (
-      respParts.find((p) => !p.thought && typeof p.text === 'string')?.text
-      || respParts.find((p) => typeof p.text === 'string')?.text
-      || ''
-    )
-      .replace(/^```json\s*/i, '')
-      .replace(/^```\s*/i, '')
-      .replace(/```\s*$/i, '')
-      .trim();
-    return JSON.parse(rawJson);
   }
   throw lastErr || new Error('Gemini API nedostupné');
 }

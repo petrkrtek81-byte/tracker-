@@ -218,6 +218,16 @@ export async function runScanner(options = {}) {
     }
 
     const isNew = !prevDeal;
+    const enforceCheap = wl.onlyCheap === true || config.settings.onlyFaktCheap === true;
+    if (enforceCheap) {
+      const preCheapCheck = isFaktCheapDeal(evaluation, wl);
+      if (!preCheapCheck.accepted) {
+        filteredOutCount++;
+        filteredNotCheapCount++;
+        continue;
+      }
+    }
+
     const prevWasOffline = !prevDeal || (prevDeal.evaluation?.analysisProvider || 'catalog-offline') === 'catalog-offline';
     const maxAi = config.settings.maxAiEvaluationsPerRun ?? 12;
     if (prevWasOffline && llmAnalyzer.getProviderName() !== 'catalog-offline' && evaluation.score >= 55 && aiEvaluationsUsed < maxAi) {
@@ -226,6 +236,14 @@ export async function runScanner(options = {}) {
       if (evaluation.filteredOut) {
         filteredOutCount++;
         continue;
+      }
+      if (enforceCheap) {
+        const postCheapCheck = isFaktCheapDeal(evaluation, wl);
+        if (!postCheapCheck.accepted) {
+          filteredOutCount++;
+          filteredNotCheapCount++;
+          continue;
+        }
       }
     } else if (!isNew && prevDeal?.evaluation?.analysisProvider && prevDeal.evaluation.analysisProvider !== 'catalog-offline') {
       evaluation.aiNote = prevDeal.evaluation.aiNote ?? null;
@@ -237,16 +255,6 @@ export async function runScanner(options = {}) {
       }
     } else {
       evaluation.analysisProvider = evaluation.analysisProvider || 'catalog-offline';
-    }
-
-    const enforceCheap = wl.onlyCheap === true || config.settings.onlyFaktCheap === true;
-    if (enforceCheap) {
-      const cheapCheck = isFaktCheapDeal(evaluation, wl);
-      if (!cheapCheck.accepted) {
-        filteredOutCount++;
-        filteredNotCheapCount++;
-        continue;
-      }
     }
 
     const dealRecord = {
@@ -318,11 +326,15 @@ export async function runScanner(options = {}) {
       }
     );
     if (reEval.filteredOut) continue;
+    const prevEnforceCheap = prevWl.onlyCheap === true || config.settings.onlyFaktCheap === true;
+    if (prevEnforceCheap && !isFaktCheapDeal(reEval, prevWl).accepted) continue;
+
     const maxAi = config.settings.maxAiEvaluationsPerRun ?? 12;
     if ((prev.evaluation?.analysisProvider || 'catalog-offline') === 'catalog-offline' && llmAnalyzer.getProviderName() !== 'catalog-offline' && reEval.score >= 55 && aiEvaluationsUsed < maxAi) {
       aiEvaluationsUsed++;
       reEval = await llmAnalyzer.analyze(prev, prevWl.mode, reEval);
       if (reEval.filteredOut) continue;
+      if (prevEnforceCheap && !isFaktCheapDeal(reEval, prevWl).accepted) continue;
     } else {
       reEval = {
         ...reEval,
@@ -336,10 +348,6 @@ export async function runScanner(options = {}) {
           : reEval.visualTier,
         analysisProvider: prev.evaluation?.analysisProvider || 'catalog-offline'
       };
-    }
-    if (prevWl.onlyCheap === true || config.settings.onlyFaktCheap === true) {
-      const cheapCheck = isFaktCheapDeal(reEval, prevWl);
-      if (!cheapCheck.accepted) continue;
     }
     processedDealsMap.set(prev.id, {
       ...prev,

@@ -198,22 +198,25 @@ describe('LlmAnalyzer & Notifier', () => {
     const fallbackCalls = [];
     const fallbackAnalyzer = new LlmAnalyzer({
       geminiKey: 'gk-test',
-      geminiModel: 'gemini-2.5-flash',
+      geminiModel: 'gemini-3.5-flash-lite',
       fetch: async (url) => {
         fallbackCalls.push(String(url));
-        if (String(url).includes('gemini-2.5-flash')) return { ok: false, status: 404 };
+        if (String(url).includes('gemini-3.5-flash-lite')) return { ok: false, status: 500 };
+        if (String(url).includes('gemini-3.5-flash:')) {
+          return { ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: 'INVALID_JSON' }] } }] }) };
+        }
         return {
           ok: true,
           json: async () => ({
-            candidates: [{ content: { parts: [{ thought: true, text: 'interni uvaha' }, { text: JSON.stringify({ estimatedMarketValueCzk: 5000, isGoodDeal: true, noteCs: 'Fallback 3.5 ok' }) }] } }]
+            candidates: [{ content: { parts: [{ thought: true, text: 'interni uvaha' }, { text: JSON.stringify({ estimatedMarketValueCzk: 5000, isGoodDeal: true, noteCs: 'Fallback 3.6 ok' }) }] } }]
           })
         };
       }
     });
     const fbRes = await fallbackAnalyzer.analyze({ title: 'Test PC', description: '' }, 'general', { score: 80, recommendation: 'Výhodná cena' });
     assert.equal(fbRes.analysisProvider, 'gemini');
-    assert.equal(fbRes.aiNote, 'Fallback 3.5 ok');
-    assert.ok(fallbackCalls.some((u) => u.includes('gemini-3.5-flash-lite')));
+    assert.equal(fbRes.aiNote, 'Fallback 3.6 ok');
+    assert.ok(fallbackCalls.some((u) => u.includes('gemini-3.6-flash')));
 
     const brokenOpenAI = new LlmAnalyzer({
       fetch: async () => ({ ok: false, status: 500 }),
@@ -386,6 +389,15 @@ describe('LlmAnalyzer & Notifier', () => {
         }
       };
 
+      const aiCheckedIds = [];
+      const spyAnalyzer = {
+        getProviderName: () => 'gemini',
+        async analyze(listing, _mode, ev) {
+          aiCheckedIds.push(listing.id);
+          return { ...ev, analysisProvider: 'gemini', aiNote: 'OK' };
+        }
+      };
+
       const res = await runScanner({
         configPath,
         docsWatchlistsPath,
@@ -397,7 +409,7 @@ describe('LlmAnalyzer & Notifier', () => {
         bazosAdapter: fakeBazosAdapter,
         ebayAdapter: { hasCredentials: () => false },
         fbAdapter: { hasCredentials: () => false },
-        llmAnalyzer: new LlmAnalyzer({ geminiKey: '', openaiKey: '' }),
+        llmAnalyzer: spyAnalyzer,
         notifier: mockNotifier,
         supabaseClient: new SupabaseBackupClient({
           url: 'https://demo.supabase.co',
@@ -408,6 +420,8 @@ describe('LlmAnalyzer & Notifier', () => {
 
       assert.equal(res.dealsOutput.count, 2);
       assert.deepEqual(res.dealsOutput.deals.map((d) => d.id).sort(), ['bazos:moto-cz-2', 'bazos:pc-cheap-1']);
+      assert.deepEqual(aiCheckedIds.sort(), ['bazos:moto-cz-2', 'bazos:pc-cheap-1']);
+      assert.equal(res.statusOutput.stats.aiEvaluationsUsed, 2);
       assert.deepEqual(notifiedDeals.sort(), ['bazos:moto-cz-2', 'bazos:pc-cheap-1']);
       assert.equal(res.statusOutput.stats.filteredNotCheap, 1);
       assert.equal(res.statusOutput.backup.supabase.ok, true);

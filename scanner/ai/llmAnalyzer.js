@@ -132,38 +132,48 @@ export class LlmAnalyzer {
       this.geminiModel,
       'gemini-3.5-flash-lite',
       'gemini-3.5-flash',
+      'gemini-3.6-flash',
+      'gemini-3.7-flash',
+      'gemini-3.8-flash',
       'gemini-flash-lite-latest',
-      'gemini-2.5-flash'
+      'gemini-flash-latest'
     ])].filter(Boolean);
 
     let lastErr = null;
     for (const model of candidates) {
-      const url = `${GEMINI_ENDPOINT}/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(this.geminiKey)}`;
-      const res = await this.fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts }],
-          generationConfig: {
-            temperature: 0.1,
-            responseMimeType: 'application/json'
-          }
-        })
-      });
-      if (!res.ok) {
-        lastErr = new Error(`Gemini HTTP ${res.status}`);
-        if (res.status === 404 || res.status === 429 || res.status === 503) {
+      try {
+        const url = `${GEMINI_ENDPOINT}/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(this.geminiKey)}`;
+        const res = await this.fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: {
+              temperature: 0.1,
+              responseMimeType: 'application/json'
+            }
+          })
+        });
+        if (!res.ok) {
+          lastErr = new Error(`Gemini ${model} HTTP ${res.status}`);
           continue;
         }
-        throw lastErr;
+        const data = await res.json();
+        const respParts = data?.candidates?.[0]?.content?.parts || [];
+        const rawText = respParts.find((p) => !p.thought && typeof p.text === 'string')?.text
+          || respParts.find((p) => typeof p.text === 'string')?.text
+          || '';
+        const parsed = extractJsonFromLlmText(rawText);
+        if (!parsed || typeof parsed !== 'object') {
+          lastErr = new Error(`Gemini ${model} prázdný výstup`);
+          continue;
+        }
+        this.activeGeminiModel = model;
+        return parsed;
+      } catch (err) {
+        lastErr = err;
+        continue;
       }
-      const data = await res.json();
-      const respParts = data?.candidates?.[0]?.content?.parts || [];
-      const rawText = respParts.find((p) => !p.thought && typeof p.text === 'string')?.text
-        || respParts.find((p) => typeof p.text === 'string')?.text
-        || '';
-      this.activeGeminiModel = model;
-      return extractJsonFromLlmText(rawText);
     }
     throw lastErr || new Error('Gemini API nedostupné');
   }
