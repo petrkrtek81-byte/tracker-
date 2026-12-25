@@ -1287,7 +1287,7 @@ async function handleAnalyzeUrl({ tryRemoteFetch = true } = {}) {
   try {
     const supaUrl = String(state.watchlistsConfig?.settings?.supabaseUrl || '').replace(/\/+$/, '');
     const supaKey = String(state.watchlistsConfig?.settings?.supabasePublishableKey || '').trim();
-    if (supaUrl && supaKey) {
+    if (supaUrl && supaKey && !state.edgeFetchUnavailable) {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 4500);
       try {
@@ -1297,7 +1297,9 @@ async function handleAnalyzeUrl({ tryRemoteFetch = true } = {}) {
           body: JSON.stringify({ url: parsed.url }),
           signal: ctrl.signal
         });
-        if (edgeRes.ok) {
+        if (edgeRes.status === 404) {
+          state.edgeFetchUnavailable = true;
+        } else if (edgeRes.ok) {
           const data = await edgeRes.json();
           if (data?.title || data?.description) fetchedListing = data;
         }
@@ -1308,7 +1310,7 @@ async function handleAnalyzeUrl({ tryRemoteFetch = true } = {}) {
       }
     }
 
-    if (!fetchedListing) {
+    if (!fetchedListing && parsed.source === 'web') {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 4500);
       try {
