@@ -1,6 +1,6 @@
 {
-  "lastRunAt": "2026-12-24T21:07:10.886Z",
-  "durationMs": 39049,
+  "lastRunAt": "2026-12-25T01:35:38.856Z",
+  "durationMs": 33353,
   "trigger": "schedule",
   "repository": "petrkrtek81-byte/tracker-",
   "aiProvider": "catalog-offline",
@@ -40,24 +40,24 @@
       "TRY": 0.445
     },
     "source": "cnb",
-    "fetchedAt": "2026-12-24T21:07:11.996Z"
+    "fetchedAt": "2026-12-25T01:35:39.584Z"
   },
   "stats": {
     "activeWatchlists": 3,
-    "rawFetched": 332,
-    "filteredOut": 7,
-    "newDeals": 206,
+    "rawFetched": 334,
+    "filteredOut": 8,
+    "newDeals": 207,
     "totalStored": 120,
     "notified": 0,
     "aiEvaluationsUsed": 0,
     "bazosDetailFetches": 12,
-    "marketCompsPoolSize": 982,
-    "marketTotalReported": 6850
+    "marketCompsPoolSize": 983,
+    "marketTotalReported": 6800
   },
   "sources": {
     "bazos": {
       "status": "ok",
-      "fetched": 332,
+      "fetched": 334,
       "warnings": []
     },
     "ebay": {
