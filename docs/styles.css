@@ -1759,18 +1759,6 @@ code {
     flex-direction: column;
     align-items: stretch;
   }
-  .deal-hero {
-    grid-template-columns: 98px minmax(0, 1fr);
-    gap: 12px;
-  }
-  .deal-photo-wrap {
-    min-height: 98px;
-  }
-  .modal-hero,
-  .az-verdict-hero {
-    grid-template-columns: 88px minmax(0, 1fr);
-    gap: 12px;
-  }
   .verdict-box {
     flex-direction: column;
     align-items: flex-start;
@@ -1815,13 +1803,12 @@ code {
   display: grid;
   grid-template-columns: 118px minmax(0, 1fr);
   gap: 14px;
-  align-items: stretch;
+  align-items: start;
 }
 
 .deal-photo-wrap {
   position: relative;
   width: 100%;
-  min-height: 118px;
   aspect-ratio: 1 / 1;
   border-radius: 12px;
   overflow: hidden;
@@ -1864,7 +1851,7 @@ code {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 7px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -1894,7 +1881,7 @@ code {
   display: grid;
   grid-template-columns: 112px minmax(0, 1fr);
   gap: 14px;
-  align-items: center;
+  align-items: start;
 }
 
 .modal-hero-photo,
@@ -1924,6 +1911,18 @@ code {
   flex-direction: column;
   gap: 8px;
   min-width: 0;
+}
+
+@media (max-width: 768px) {
+  .deal-hero {
+    grid-template-columns: 98px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .modal-hero,
+  .az-verdict-hero {
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 12px;
+  }
 }
 
 /* Analyzer URL & Photo inputs */
