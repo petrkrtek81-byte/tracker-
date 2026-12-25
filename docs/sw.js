@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dealradar-cz-v6';
+const CACHE_NAME = 'dealradar-cz-v7';
 
 const APP_SHELL_ASSETS = [
   './',
@@ -12,6 +12,7 @@ const APP_SHELL_ASSETS = [
   './icons/apple-touch-icon.png',
   './shared/catalog.js',
   './shared/currency.js',
+  './shared/czGeo.js',
   './shared/filters.js',
   './shared/marketComps.js',
   './shared/valuation.js',

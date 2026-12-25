@@ -48,6 +48,28 @@ export function sanitizeWatchlist(wl) {
     notifyMinScore: Number.isFinite(Number(wl.notifyMinScore)) ? Number(wl.notifyMinScore) : 72
   };
 
+  if (wl.countryFilter) {
+    cleaned.countryFilter = String(wl.countryFilter);
+  } else if (mode === 'moto_cross') {
+    cleaned.countryFilter = 'CZ';
+  }
+
+  if (wl.homePostalCode) {
+    cleaned.homePostalCode = String(wl.homePostalCode).replace(/\s+/g, '');
+  }
+
+  if (typeof wl.onlyCheap === 'boolean') {
+    cleaned.onlyCheap = wl.onlyCheap;
+  }
+
+  if (wl.maxDistanceKm !== null && wl.maxDistanceKm !== undefined && wl.maxDistanceKm !== '' && Number.isFinite(Number(wl.maxDistanceKm)) && Number(wl.maxDistanceKm) > 0) {
+    cleaned.maxDistanceKm = Number(wl.maxDistanceKm);
+  } else if (wl.maxDistanceKm === null) {
+    cleaned.maxDistanceKm = null;
+  } else {
+    delete cleaned.maxDistanceKm;
+  }
+
   if (mode === 'moto_cross') {
     delete cleaned.ebayMarketplace;
     delete cleaned.ebayCategoryIds;
@@ -85,7 +107,11 @@ export async function loadConfig(configPath = CONFIG_PATH) {
     settings: {
       currency: 'CZK',
       defaultCityFb: 'prague',
-      defaultNotifyMinScore: 72,
+      homePostalCode: '41712',
+      scanIntervalMinutes: 10,
+      scannerEnabled: true,
+      onlyFaktCheap: false,
+      defaultNotifyMinScore: 70,
       maxDealsRetained: 120,
       bazosDelayMs: 750,
       bazosMaxDetailFetchesPerRun: 12,

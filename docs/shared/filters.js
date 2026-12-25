@@ -2,6 +2,8 @@
  * Filtry pro odstranění šumu a nechtěných inzerátů (Cross Motorky, Levné PC, Obecné).
  */
 
+import { DEFAULT_HOME_POSTAL_CODE, estimateDistanceKmFromHome, isSlovakOrForeignLocation } from './czGeo.js';
+
 export function normalizeText(value) {
   if (!value) return '';
   return String(value)
@@ -62,7 +64,7 @@ const MOTO_DESC_PART_ONLY_PATTERNS = [
   /\b(?:rozprodam\s+(?:na\s+)?dily|prodam\s+(?:nahradni\s+)?dily|pouze\s+dily|cena\s+za\s+kus|prodam\s+vyfuk|prodam\s+plasty|prodam\s+helmu|prodam\s+boty)\b/
 ];
 
-const MOTO_POSITIVE_SIGNAL = /\b(?:ktm\s*(?:sx|sxf|sx-f|exc|excf|exc-f|xc|xc-w|xcw|freeride)|husqvarna\s*(?:tc|fc|te|fe)|gas\s*gas\s*(?:mc|ec)|honda\s*(?:crf|cr\s*\d)|yamaha\s*(?:yz|yzf|wr\s*\d)|kawasaki\s*(?:kx|kxf)|suzuki\s*(?:rm|rmz|rm-z)|beta\s*rr|sherco\s*se|tm\s*racing|fantic|motokros|motocross|enduro)\b/;
+const MOTO_POSITIVE_SIGNAL = /\b(?:ktm\s*(?:sx|sxf|sx-f|exc|excf|exc-f|xc|xc-w|xcw|freeride)|husqvarna\s*(?:tc|fc|te|fe)|gas\s*gas\s*(?:mc|ec)|honda\s*(?:crf|cr\s*\d)|yamaha\s*(?:yz|yzf|wr\s*\d)|kawasaki\s*(?:kx|kxf)|suzuki\s*(?:rm|rmz|rm-z)|beta\s*rr|fantic\s*(?:xef|xe|xx)|sherco\s*se|tm\s*racing|motokros|motocross|enduro)\b/;
 
 /**
  * Přísný filtr pro režim Cross Motorky (odstraní díly, výfuky, plasty, helmy, boty, pitbiky, skútry, silniční moto).
@@ -85,6 +87,17 @@ export function filterMotoCrossListing(listing, watchlist = {}) {
   }
   if (isSoldOrUnavailable(listing.title)) {
     return { accepted: false, reason: 'Inzerát je již prodán nebo rezervován' };
+  }
+
+  if (watchlist.countryFilter === 'CZ' && isSlovakOrForeignLocation(listing.location, listing.url)) {
+    return { accepted: false, reason: `Mimo ČR (${listing.location || 'Slovensko / zahraničí'})` };
+  }
+
+  if (Number.isFinite(watchlist.maxDistanceKm) && watchlist.maxDistanceKm > 0) {
+    const dist = estimateDistanceKmFromHome(listing.location, watchlist.homePostalCode || DEFAULT_HOME_POSTAL_CODE);
+    if (dist !== null && dist > watchlist.maxDistanceKm) {
+      return { accepted: false, reason: `Příliš daleko (${dist} km > ${watchlist.maxDistanceKm} km od ${watchlist.homePostalCode || DEFAULT_HOME_POSTAL_CODE})` };
+    }
   }
 
   for (const kw of MOTO_HARD_DISQUALIFIERS) {

@@ -10,6 +10,7 @@ import { EbayAdapter } from '../scanner/adapters/ebay.js';
 import { FacebookMarketplaceAdapter } from '../scanner/adapters/facebook.js';
 import { LlmAnalyzer } from '../scanner/ai/llmAnalyzer.js';
 import { Notifier } from '../scanner/notify/notifier.js';
+import { SupabaseBackupClient } from '../scanner/storage/supabase.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const fixture = (name) => readFile(resolve(__dirname, 'fixtures', name), 'utf8');
@@ -200,6 +201,192 @@ describe('LlmAnalyzer & Notifier', () => {
     assert.deepEqual(out.sent, ['ntfy', 'telegram', 'discord']);
     assert.equal(out.errors.length, 0);
     assert.equal(hitUrls.length, 3);
+  });
+
+  it('vynutí filtr fakt cheap, uloží PSČ vzdálenost, zálohuje do Supabase a respektuje pozastavení', async () => {
+    const workDir = await mkdtemp(resolve(tmpdir(), 'dealradar-cheap-'));
+    try {
+      const configPath = resolve(workDir, 'watchlists.json');
+      const docsWatchlistsPath = resolve(workDir, 'docs-watchlists.json');
+      const dealsPath = resolve(workDir, 'deals.json');
+      const statusPath = resolve(workDir, 'status.json');
+
+      await writeFile(configPath, JSON.stringify({
+        version: 1,
+        settings: {
+          currency: 'CZK',
+          homePostalCode: '41712',
+          scanIntervalMinutes: 10,
+          scannerEnabled: true,
+          onlyFaktCheap: true,
+          bazosDelayMs: 0
+        },
+        watchlists: [
+          {
+            id: 'pc-cheap',
+            name: 'PC Celá',
+            mode: 'pc_flip',
+            enabled: true,
+            onlyCheap: true,
+            sources: ['bazos'],
+            queries: ['herní pc'],
+            notifyMinScore: 70
+          },
+          {
+            id: 'moto-cz',
+            name: 'Moto ČR',
+            mode: 'moto_cross',
+            enabled: true,
+            onlyCheap: true,
+            countryFilter: 'CZ',
+            homePostalCode: '41712',
+            sources: ['bazos'],
+            queries: ['ktm exc'],
+            notifyMinScore: 72
+          }
+        ]
+      }));
+
+      const supaCalls = [];
+      const mockFetch = async (url, init = {}) => {
+        if (String(url).startsWith('https://demo.supabase.co/rest/v1/')) {
+          supaCalls.push({ url: String(url), method: init.method || 'GET', body: JSON.parse(init.body || '[]') });
+          return { ok: true, text: async () => '' };
+        }
+        return { ok: false, status: 404, text: async () => '' };
+      };
+
+      const fakeBazosAdapter = {
+        delayMs: 0,
+        detailFetchesUsed: 0,
+        async politePause() {},
+        async searchWatchlist(wl) {
+          if (wl.mode === 'pc_flip') {
+            return {
+              status: 'ok',
+              totalMarketReported: 20,
+              rawListings: [],
+              items: [
+                {
+                  id: 'bazos:pc-cheap-1',
+                  externalId: 'pc-cheap-1',
+                  source: 'bazos',
+                  title: 'Herní PC Ryzen 5 5600 RTX 3060 Ti 16GB 1TB SSD',
+                  description: 'Kompletní herní pc sestava B550 Seasonic 650W',
+                  priceCzk: 7800,
+                  currency: 'CZK',
+                  location: 'Brno, 602 00',
+                  url: 'https://pc.bazos.cz/inzerat/pc1/pc.php'
+                },
+                {
+                  id: 'bazos:pc-expensive-2',
+                  externalId: 'pc-expensive-2',
+                  source: 'bazos',
+                  title: 'Herní PC Ryzen 5 5600 RTX 3060 Ti 16GB 1TB SSD',
+                  description: 'Kompletní herní pc sestava B550 Seasonic 650W',
+                  priceCzk: 19500,
+                  currency: 'CZK',
+                  location: 'Praha, 110 00',
+                  url: 'https://pc.bazos.cz/inzerat/pc2/pc.php'
+                }
+              ]
+            };
+          }
+          return {
+            status: 'ok',
+            totalMarketReported: 15,
+            rawListings: [],
+            items: [
+              {
+                id: 'bazos:moto-sk-1',
+                externalId: 'moto-sk-1',
+                source: 'bazos',
+                title: 'KTM EXC 300 2021',
+                description: 'Top stav 75 mth',
+                priceCzk: 75000,
+                currency: 'CZK',
+                location: 'Bratislava, SK',
+                url: 'https://motocykle.bazos.sk/inzerat/m1/ktm.php'
+              },
+              {
+                id: 'bazos:moto-cz-2',
+                externalId: 'moto-cz-2',
+                source: 'bazos',
+                title: 'KTM EXC 300 2021 Top stav',
+                description: 'Najeto 80 mth, výborný stav',
+                priceCzk: 82000,
+                currency: 'CZK',
+                location: 'Teplice, 415 01',
+                url: 'https://motorky.bazos.cz/inzerat/m2/ktm.php'
+              }
+            ]
+          };
+        }
+      };
+
+      const notifiedDeals = [];
+      const mockNotifier = {
+        getConfiguredChannels: () => ['ntfy'],
+        async notifyDeal(d) {
+          notifiedDeals.push(d.id);
+          return { sent: ['ntfy'], errors: [] };
+        }
+      };
+
+      const res = await runScanner({
+        configPath,
+        docsWatchlistsPath,
+        dealsPath,
+        statusPath,
+        fetch: mockFetch,
+        currentYear: 2026,
+        ratesResult: { rates: { CZK: 1, EUR: 25, USD: 23, GBP: 29 }, source: 'test' },
+        bazosAdapter: fakeBazosAdapter,
+        ebayAdapter: { hasCredentials: () => false },
+        fbAdapter: { hasCredentials: () => false },
+        llmAnalyzer: new LlmAnalyzer({ geminiKey: '', openaiKey: '' }),
+        notifier: mockNotifier,
+        supabaseClient: new SupabaseBackupClient({
+          url: 'https://demo.supabase.co',
+          apiKey: 'srv-role-secret',
+          fetch: mockFetch
+        })
+      });
+
+      assert.equal(res.dealsOutput.count, 2);
+      assert.deepEqual(res.dealsOutput.deals.map((d) => d.id).sort(), ['bazos:moto-cz-2', 'bazos:pc-cheap-1']);
+      assert.deepEqual(notifiedDeals.sort(), ['bazos:moto-cz-2', 'bazos:pc-cheap-1']);
+      assert.equal(res.statusOutput.stats.filteredNotCheap, 1);
+      assert.equal(res.statusOutput.backup.supabase.ok, true);
+      assert.equal(res.statusOutput.backup.supabase.dealsUpserted, 2);
+      assert.equal(supaCalls.length, 4);
+      const motoSaved = res.dealsOutput.deals.find((d) => d.id === 'bazos:moto-cz-2');
+      assert.equal(motoSaved.postalCode, '41501');
+      assert.ok(Number.isFinite(motoSaved.distanceKm) && motoSaved.distanceKm <= 20);
+      assert.equal(res.statusOutput.recentCheckedIds.length, 4);
+
+      // Bez klíčů Supabase nespadne
+      const noSupa = new SupabaseBackupClient({ url: '', apiKey: '' });
+      const noSupaRes = await noSupa.backupScanSnapshot({ deals: [] });
+      assert.equal(noSupaRes.status, 'not_configured');
+
+      // Pozastavený skener nezmění existující deals.json a zapíše status 'paused'
+      const rawCfg = JSON.parse(await readFile(configPath, 'utf8'));
+      rawCfg.settings.scannerEnabled = false;
+      await writeFile(configPath, JSON.stringify(rawCfg));
+      const pausedRes = await runScanner({
+        configPath,
+        docsWatchlistsPath,
+        dealsPath,
+        statusPath,
+        fetch: mockFetch,
+        ratesResult: { rates: { CZK: 1, EUR: 25, USD: 23, GBP: 29 }, source: 'test' }
+      });
+      assert.equal(pausedRes.statusOutput.status, 'paused');
+      assert.equal(pausedRes.dealsOutput.count, 2);
+    } finally {
+      await rm(workDir, { recursive: true, force: true });
+    }
   });
 });
 

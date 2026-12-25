@@ -3,9 +3,13 @@
   "settings": {
     "currency": "CZK",
     "defaultCityFb": "prague",
-    "defaultNotifyMinScore": 72,
+    "homePostalCode": "41712",
+    "scanIntervalMinutes": 10,
+    "scannerEnabled": true,
+    "onlyFaktCheap": true,
+    "defaultNotifyMinScore": 70,
     "maxDealsRetained": 120,
-    "bazosDelayMs": 450,
+    "bazosDelayMs": 400,
     "bazosMaxDetailFetchesPerRun": 12,
     "maxAiEvaluationsPerRun": 8,
     "pcFlipConfig": {
@@ -20,9 +24,11 @@
   "watchlists": [
     {
       "id": "pc-flip-gaming",
-      "name": "Levné PC & Herní sestavy",
+      "name": "Celá PC & Herní sestavy (celá ČR)",
       "mode": "pc_flip",
       "enabled": true,
+      "onlyCheap": true,
+      "countryFilter": "all",
       "sources": [
         "bazos",
         "ebay",
@@ -51,21 +57,23 @@
         "probook",
         "ipad",
         "tablet",
-        "koupím",
-        "sháním",
         "prázdná skříň",
         "jen skříň",
         "nefunkční na díly",
         "vadná deska",
         "bez záruky rozbitý"
       ],
-      "notifyMinScore": 72
+      "notifyMinScore": 70
     },
     {
       "id": "moto-cross-ktm",
-      "name": "Cross Motorky (KTM / Enduro)",
+      "name": "Cross Motorky (pouze ČR, vzdálenost od 417 12)",
       "mode": "moto_cross",
       "enabled": true,
+      "onlyCheap": true,
+      "countryFilter": "CZ",
+      "homePostalCode": "41712",
+      "maxDistanceKm": null,
       "sources": [
         "bazos",
         "facebook"
@@ -91,13 +99,14 @@
         "koupím",
         "sháním"
       ],
-      "notifyMinScore": 74
+      "notifyMinScore": 72
     },
     {
       "id": "general-deals",
-      "name": "Obecné hledání (GPU / Monitory / Elektronika)",
+      "name": "Obecné hledání (vypnuto – díly na PC nechci)",
       "mode": "general",
-      "enabled": true,
+      "enabled": false,
+      "onlyCheap": true,
       "sources": [
         "bazos",
         "ebay",

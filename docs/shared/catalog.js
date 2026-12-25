@@ -316,5 +316,14 @@ export const MOTO_CATALOG = [
     models: [
       { code: 'RR', type: 'enduro', regex: /\brr\s*\d{3}\b/i, base2024: { 125: 124000, 200: 134000, 250: 146000, 300: 155000, 350: 155000, 390: 158000, 430: 160000, 480: 162000 } }
     ]
+  },
+  {
+    brand: 'Fantic',
+    priority: false,
+    models: [
+      { code: 'XEF', type: 'enduro', regex: /\bxef\s*\d{2,3}\b/i, base2024: { 125: 76000, 250: 125000, 450: 145000 } },
+      { code: 'XE', type: 'enduro', regex: /\bxe\s*\d{2,3}\b/i, base2024: { 125: 125000 } },
+      { code: 'XX', type: 'mx', regex: /\bxx\s*\d{2,3}f?\b/i, base2024: { 125: 112000, 250: 128000 } }
+    ]
   }
 ];

@@ -24,10 +24,13 @@ describe('PWA, GitHub Pages & Config Integrity', () => {
       'docs/icons/icon-192.png',
       'docs/icons/icon-512.png',
       'docs/icons/apple-touch-icon.png',
+      'docs/shared/czGeo.js',
       'docs/data/deals.json',
       'docs/data/status.json',
       'docs/data/watchlists.json',
       'config/watchlists.json',
+      'supabase/schema.sql',
+      'scanner/storage/supabase.js',
       '.github/workflows/scan.yml',
       '.github/workflows/test.yml',
       'README.md'
@@ -54,19 +57,38 @@ describe('PWA, GitHub Pages & Config Integrity', () => {
     }
   });
 
-  it('config/watchlists.json je synchronizován do docs/data/watchlists.json a moto_cross neobsahuje ebay', async () => {
+  it('config/watchlists.json je synchronizován do docs/data/watchlists.json, ctí PSČ 41712, ČR moto a bez eBay', async () => {
     const cfg = JSON.parse(await readFile(resolve(ROOT, 'config/watchlists.json'), 'utf8'));
     const docsCfg = JSON.parse(await readFile(resolve(ROOT, 'docs/data/watchlists.json'), 'utf8'));
     assert.deepEqual(cfg, docsCfg);
 
+    assert.equal(cfg.settings.homePostalCode, '41712');
+    assert.equal(cfg.settings.scanIntervalMinutes, 10);
+    assert.equal(cfg.settings.onlyFaktCheap, true);
+
     const moto = cfg.watchlists.find((w) => w.mode === 'moto_cross');
     assert.ok(moto, 'Chybí přednastavený režim moto_cross');
     assert.equal(moto.sources.includes('ebay'), false);
-    assert.ok(cfg.watchlists.some((w) => w.mode === 'pc_flip'));
-    assert.ok(cfg.watchlists.some((w) => w.mode === 'general'));
+    assert.equal(moto.countryFilter, 'CZ');
+    assert.equal(moto.onlyCheap, true);
+
+    const pc = cfg.watchlists.find((w) => w.mode === 'pc_flip');
+    assert.ok(pc);
+    assert.equal(pc.onlyCheap, true);
+
+    const general = cfg.watchlists.find((w) => w.mode === 'general');
+    assert.ok(general);
+    assert.equal(general.enabled, false);
   });
 
-  it('PWA obsahuje kompletní podporu oznámení pro iOS (banner, modal, SW notificationclick)', async () => {
+  it('scan.yml běží každých 10 minut a předává Supabase secrets', async () => {
+    const yml = await readFile(resolve(ROOT, '.github/workflows/scan.yml'), 'utf8');
+    assert.match(yml, /\*\/10 \* \* \* \*/);
+    assert.match(yml, /SUPABASE_URL/);
+    assert.match(yml, /SUPABASE_SERVICE_ROLE_KEY/);
+  });
+
+  it('PWA obsahuje kompletní podporu oznámení pro iOS, ovládací lištu hlídání, filtr vzdálenosti a Supabase stav', async () => {
     const [sw, html, css, app] = await Promise.all([
       readFile(resolve(ROOT, 'docs/sw.js'), 'utf8'),
       readFile(resolve(ROOT, 'docs/index.html'), 'utf8'),
@@ -92,21 +114,38 @@ describe('PWA, GitHub Pages & Config Integrity', () => {
       'notify-ntfy-topic',
       'notify-copy-topic-btn',
       'notify-open-ntfy-link',
+      'monitor-control-bar',
+      'monitor-state-badge',
+      'monitor-last-check-text',
+      'monitor-next-check-text',
+      'monitor-backup-text',
+      'monitor-toggle-btn',
+      'monitor-scan-now-btn',
+      'clear-all-deals-btn',
+      'moto-distance-filter',
+      'supabase-status-card',
+      'supabase-status-summary',
+      'supabase-status-badge',
     ]) {
       assert.ok(html.includes(`id="${id}"`), `Chybí element #${id} v docs/index.html`);
     }
 
     assert.match(css, /\.notify-banner\b/);
     assert.match(css, /\.btn-notify-on\b/);
+    assert.match(css, /\.monitor-bar\b/);
 
     for (const symbol of [
       'NOTIFY_PREFS_KEY',
+      'MONITOR_PREFS_KEY',
       'isIosDevice',
       'isStandalonePwa',
       'showSystemNotification',
       'requestBrowserNotifications',
       'checkNewDealsAndNotify',
       'setupNotificationFeature',
+      'renderMonitorControlBar',
+      'handleToggleMonitor',
+      'handleClearAllDeals',
     ]) {
       assert.ok(app.includes(symbol), `Chybí symbol ${symbol} v docs/app.js`);
     }

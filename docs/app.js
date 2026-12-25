@@ -6,6 +6,7 @@ const LOCAL_DEALS_KEY = 'dealradar_local_deals_v1';
 const WATCHLISTS_OVERRIDE_KEY = 'dealradar_watchlists_override_v1';
 const GH_SETTINGS_KEY = 'dealradar_gh_settings_v1';
 const NOTIFY_PREFS_KEY = 'dealradar_notify_prefs_v1';
+const MONITOR_PREFS_KEY = 'dealradar_monitor_prefs_v1';
 
 const MODE_LABELS = {
   pc_flip: 'Levné PC',
@@ -19,23 +20,6 @@ const SOURCE_LABELS = {
   ebay: 'eBay',
   facebook: 'Facebook',
   manual: 'Ruční nález'
-};
-
-const state = {
-  deals: [],
-  localDeals: loadJsonStorage(LOCAL_DEALS_KEY, []),
-  status: null,
-  marketComps: null,
-  watchlistsConfig: null,
-  activeTab: 'feed',
-  modeFilter: 'all',
-  sourceFilter: 'all',
-  searchQuery: '',
-  sortBy: 'score',
-  onlyGood: false,
-  fbCity: 'prague',
-  deferredInstallPrompt: null,
-  lastAnalyzerResult: null
 };
 
 function loadJsonStorage(key, fallback) {
@@ -54,6 +38,39 @@ function saveJsonStorage(key, val) {
     // Ignorovat v případě plného úložiště
   }
 }
+
+function loadMonitorPrefs() {
+  const saved = loadJsonStorage(MONITOR_PREFS_KEY, null);
+  return {
+    active: true,
+    clearedAfterIso: null,
+    intervalMinutes: 10,
+    ...(saved && typeof saved === 'object' ? saved : {})
+  };
+}
+
+function saveMonitorPrefs(prefs) {
+  saveJsonStorage(MONITOR_PREFS_KEY, prefs);
+}
+
+const state = {
+  deals: [],
+  localDeals: loadJsonStorage(LOCAL_DEALS_KEY, []),
+  status: null,
+  marketComps: null,
+  watchlistsConfig: null,
+  activeTab: 'feed',
+  modeFilter: 'all',
+  sourceFilter: 'all',
+  searchQuery: '',
+  sortBy: 'score',
+  motoDistanceMaxKm: 'all',
+  onlyGood: false,
+  fbCity: 'prague',
+  monitorPrefs: loadMonitorPrefs(),
+  deferredInstallPrompt: null,
+  lastAnalyzerResult: null
+};
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -133,15 +150,22 @@ async function fetchInitialData() {
 
   renderAll();
   updateNotificationUi();
-  checkNewDealsAndNotify(state.deals);
+  checkNewDealsAndNotify(getCombinedDeals().filter((d) => !d.isManual));
 }
 
 function getCombinedDeals() {
+  const clearedAfterTs = state.monitorPrefs?.clearedAfterIso
+    ? new Date(state.monitorPrefs.clearedAfterIso).getTime()
+    : 0;
   const merged = [...state.localDeals, ...state.deals];
   const seen = new Set();
   return merged.filter((d) => {
-    if (seen.has(d.id)) return false;
+    if (!d || seen.has(d.id)) return false;
     seen.add(d.id);
+    if (clearedAfterTs > 0 && !d.isManual) {
+      const ts = new Date(d.lastSeenAt || d.firstSeenAt || state.status?.lastRunAt || 0).getTime();
+      if (Number.isFinite(ts) && ts > 0 && ts <= clearedAfterTs) return false;
+    }
     return true;
   });
 }
@@ -154,15 +178,84 @@ function getDealGainMetric(deal) {
   return -999999;
 }
 
+function getSupabaseBackupSummaryText(st) {
+  const supa = st?.backup?.supabase;
+  if (!supa) return 'Supabase čeká na klíče';
+  if (supa.ok && supa.backedUpAt) {
+    return `Supabase ✓ (${formatRelativeTime(supa.backedUpAt)})`;
+  }
+  if (supa.status === 'error') {
+    return 'Supabase ⚠️ chyba zálohy';
+  }
+  if (supa.enabled) {
+    return 'Supabase připraven';
+  }
+  return 'Supabase čeká na klíče (Secrets)';
+}
+
+function renderMonitorControlBar() {
+  const st = state.status;
+  const active = state.monitorPrefs?.active !== false && st?.paused !== true;
+  const intervalMin = st?.scanIntervalMinutes || state.watchlistsConfig?.settings?.scanIntervalMinutes || 10;
+
+  const badgeEl = document.getElementById('monitor-state-badge');
+  const toggleBtn = document.getElementById('monitor-toggle-btn');
+  const lastCheckEl = document.getElementById('monitor-last-check-text');
+  const nextCheckEl = document.getElementById('monitor-next-check-text');
+  const backupEl = document.getElementById('monitor-backup-text');
+
+  if (badgeEl) {
+    badgeEl.className = `monitor-pill ${active ? 'monitor-pill-on' : 'monitor-pill-off'}`;
+    badgeEl.textContent = active ? `🟢 Hlídání ZAPNUTÉ (${intervalMin} min)` : '⏸ Hlídání POZASTAVENO';
+  }
+  if (toggleBtn) {
+    toggleBtn.textContent = active ? '⏸ Pozastavit hlídání' : `🟢 Zapnout hlídání (${intervalMin} min)`;
+    toggleBtn.className = `btn btn-sm ${active ? 'btn-secondary' : 'btn-primary'}`;
+  }
+
+  if (lastCheckEl) {
+    if (st?.lastRunAt) {
+      const hm = new Date(st.lastRunAt).toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
+      lastCheckEl.textContent = `Poslední kontrola: ${formatRelativeTime(st.lastRunAt)} (${hm})`;
+    } else if (st?.clearedAt) {
+      lastCheckEl.textContent = `Smazáno (${formatRelativeTime(st.clearedAt)}) — čeká na další sken`;
+    } else {
+      lastCheckEl.textContent = 'Poslední kontrola: zatím neproběhla';
+    }
+  }
+
+  if (nextCheckEl) {
+    if (!active) {
+      nextCheckEl.textContent = 'Automatická kontrola pozastavena';
+    } else if (st?.lastRunAt) {
+      const nextTs = new Date(st.lastRunAt).getTime() + intervalMin * 60000;
+      const remMin = Math.ceil((nextTs - Date.now()) / 60000);
+      nextCheckEl.textContent = remMin > 0
+        ? `Interval: každých ${intervalMin} min (další za ~${remMin} min)`
+        : `Interval: každých ${intervalMin} min (další běh každou chvíli)`;
+    } else {
+      nextCheckEl.textContent = `Interval: každých ${intervalMin} min`;
+    }
+  }
+
+  if (backupEl) {
+    const ghIso = st?.backup?.githubSyncedAt || st?.lastRunAt || st?.clearedAt;
+    const ghText = ghIso ? `GitHub ${formatRelativeTime(ghIso)}` : 'GitHub připraven';
+    const supaText = getSupabaseBackupSummaryText(st);
+    backupEl.textContent = `Záloha: ${ghText} · ${supaText}`;
+  }
+}
+
 function renderHeaderMeta() {
   const el = document.getElementById('header-scan-meta');
   const poolInfo = state.status?.stats?.marketCompsPoolSize
     ? ` · porovnáno ${state.status.stats.marketCompsPoolSize.toLocaleString('cs-CZ')} cen`
     : '';
+  const shownCount = getCombinedDeals().length;
   if (state.status?.lastRunAt) {
-    el.textContent = `Poslední sken: ${formatRelativeTime(state.status.lastRunAt)} · ${state.deals.length} nabídek${poolInfo}`;
+    el.textContent = `Kontrola: ${formatRelativeTime(state.status.lastRunAt)} · ${shownCount} nabídek${poolInfo}`;
   } else {
-    el.textContent = `${state.deals.length} nabídek${poolInfo}`;
+    el.textContent = `${shownCount} nabídek${poolInfo}`;
   }
 }
 
@@ -178,7 +271,7 @@ function renderFeed() {
 
   document.getElementById('feed-kpis').innerHTML = `
     <div class="kpi-card">
-      <div class="kpi-label">Výhodné nabídky (≥70 b.)</div>
+      <div class="kpi-label">Fakt cheap nabídky (≥70 b.)</div>
       <div class="kpi-val">${goodDeals.length} <span class="muted small">/ ${allDeals.length}</span></div>
       <div class="kpi-sub">Po odfiltrování šumu &amp; kontrole -20%</div>
     </div>
@@ -195,10 +288,15 @@ function renderFeed() {
   `;
 
   const q = state.searchQuery.trim().toLowerCase();
+  const maxDistKm = state.motoDistanceMaxKm !== 'all' ? Number(state.motoDistanceMaxKm) : null;
   const filtered = allDeals.filter((deal) => {
     if (state.modeFilter !== 'all' && deal.mode !== state.modeFilter) return false;
     if (state.sourceFilter !== 'all' && deal.source !== state.sourceFilter) return false;
     if (state.onlyGood && (deal.evaluation?.score ?? 0) < 70) return false;
+    if (maxDistKm !== null && deal.mode === 'moto_cross') {
+      const dist = deal.distanceKm ?? deal.evaluation?.distanceKm;
+      if (!Number.isFinite(dist) || dist > maxDistKm) return false;
+    }
     if (q) {
       const hay = `${deal.title} ${deal.description} ${deal.location} ${deal.evaluation?.model || ''} ${deal.evaluation?.subjectLabel || ''}`.toLowerCase();
       if (!hay.includes(q)) return false;
@@ -209,6 +307,11 @@ function renderFeed() {
   filtered.sort((a, b) => {
     if (state.sortBy === 'profit') return getDealGainMetric(b) - getDealGainMetric(a);
     if (state.sortBy === 'price_asc') return (a.evaluation?.buyPriceCzk ?? 9e9) - (b.evaluation?.buyPriceCzk ?? 9e9);
+    if (state.sortBy === 'distance_asc') {
+      const da = Number.isFinite(a.distanceKm ?? a.evaluation?.distanceKm) ? (a.distanceKm ?? a.evaluation?.distanceKm) : 9e9;
+      const db = Number.isFinite(b.distanceKm ?? b.evaluation?.distanceKm) ? (b.distanceKm ?? b.evaluation?.distanceKm) : 9e9;
+      return da - db;
+    }
     if (state.sortBy === 'newest') return String(b.lastSeenAt || '').localeCompare(String(a.lastSeenAt || ''));
     return (b.evaluation?.score ?? 0) - (a.evaluation?.score ?? 0);
   });
@@ -217,8 +320,10 @@ function renderFeed() {
   if (filtered.length === 0) {
     grid.innerHTML = `
       <div class="empty-state">
-        <h3>Žádné nabídky neodpovídají filtru</h3>
-        <p class="muted">Zkus změnit filtry, nebo vlož vlastní inzerát do <strong>Rychlého analyzátoru</strong>.</p>
+        <h3>${allDeals.length === 0 ? 'Seznam nabídek je vyčištěný (0 inzerátů)' : 'Žádné nabídky neodpovídají filtru'}</h3>
+        <p class="muted">${allDeals.length === 0
+          ? 'Zapni hlídání nahoře nebo vyčkej na 10minutovou kontrolu — zobrazí se jen fakt cheap celá PC a crossky v ČR.'
+          : 'Zkus změnit filtry, nebo vlož vlastní inzerát do <strong>Rychlého analyzátoru</strong>.'}</p>
       </div>
     `;
     return;
@@ -359,6 +464,10 @@ function renderDealCard(deal) {
   const linkBtn = deal.url && deal.url !== '#'
     ? `<a href="${escapeHtml(safeExternalUrl(deal.url))}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Inzerát ↗</a>`
     : '';
+  const distKm = deal.distanceKm ?? e.distanceKm;
+  const distanceBadge = Number.isFinite(distKm)
+    ? `<span class="distance-badge">~${Math.round(distKm)} km od 417 12</span>`
+    : '';
 
   return `
     <article class="deal-card" data-deal-id="${escapeHtml(deal.id)}">
@@ -370,6 +479,7 @@ function renderDealCard(deal) {
         <h3 class="deal-title">${escapeHtml(deal.title)}</h3>
         <div class="deal-meta">
           <span>📍 ${escapeHtml(deal.location || 'ČR')}</span>
+          ${distanceBadge}
           ${deal.postedDateText ? `<span>🕒 ${escapeHtml(deal.postedDateText)}</span>` : ''}
         </div>
       </div>
@@ -534,10 +644,13 @@ function openDealModal(dealId) {
     `;
   }
 
+  const modalDistKm = deal.distanceKm ?? e.distanceKm;
+  const modalDistLabel = Number.isFinite(modalDistKm) ? ` (~${Math.round(modalDistKm)} km od 417 12)` : '';
+
   document.getElementById('modal-body').innerHTML = `
     <div class="price-row">
       <span class="price-main">${e.buyPriceCzk ? formatCzk(e.buyPriceCzk) : 'Cena neuvedena'}</span>
-      <span class="muted small">📍 ${escapeHtml(deal.location || 'ČR')} · ${escapeHtml(e.analysisProvider || 'offline')}</span>
+      <span class="muted small">📍 ${escapeHtml(deal.location || 'ČR')}${escapeHtml(modalDistLabel)} · ${escapeHtml(e.analysisProvider || 'offline')}</span>
     </div>
     <p class="small" style="margin:0">${escapeHtml(e.summaryReason || '')}</p>
     ${evalBlock}
@@ -1003,13 +1116,13 @@ function renderStatusTab() {
   document.getElementById('status-cards').innerHTML = `
     <div class="surface-card">
       <div class="kpi-label">Poslední GitHub Actions sken</div>
-      <div class="kpi-val" style="font-size:1.05rem">${st?.lastRunAt ? escapeHtml(new Date(st.lastRunAt).toLocaleString('cs-CZ')) : 'Zatím nespuštěno'}</div>
-      <div class="kpi-sub">Spouštěč: ${escapeHtml(st?.trigger || '—')} · Doba: ${st?.durationMs ?? 0} ms</div>
+      <div class="kpi-val" style="font-size:1.05rem">${st?.lastRunAt ? escapeHtml(formatRelativeTime(st.lastRunAt)) : (st?.clearedAt ? 'Vyčištěno' : 'Zatím nespuštěno')}</div>
+      <div class="kpi-sub">${st?.lastRunAt ? `${escapeHtml(new Date(st.lastRunAt).toLocaleString('cs-CZ'))} · ` : ''}Interval: ${st?.scanIntervalMinutes || 10} min · Doba: ${st?.durationMs ?? 0} ms</div>
     </div>
     <div class="surface-card">
       <div class="kpi-label">Statistika posledního běhu</div>
       <div class="kpi-val" style="font-size:1.05rem">${stats.newDeals ?? 0} nových · ${stats.filteredOut ?? 0} odfiltrováno</div>
-      <div class="kpi-sub">Porovnáno: ${(stats.marketCompsPoolSize ?? 0).toLocaleString('cs-CZ')} cen (${(stats.marketTotalReported ?? 0).toLocaleString('cs-CZ')} na trhu)</div>
+      <div class="kpi-sub">Domovské PSČ: ${escapeHtml(st?.homePostalCode || '41712')} · Porovnáno: ${(stats.marketCompsPoolSize ?? 0).toLocaleString('cs-CZ')} cen</div>
     </div>
     <div class="surface-card">
       <div class="kpi-label">Kurzy &amp; AI / Notifikace</div>
@@ -1018,6 +1131,25 @@ function renderStatusTab() {
     </div>
     ${sourceCards}
   `;
+
+  const supa = st?.backup?.supabase;
+  const supaBadge = document.getElementById('supabase-status-badge');
+  const supaSummary = document.getElementById('supabase-status-summary');
+  if (supaBadge && supaSummary) {
+    if (supa?.ok && supa?.backedUpAt) {
+      supaBadge.className = 'badge badge-bazos';
+      supaBadge.textContent = 'Zálohováno ✓';
+      supaSummary.textContent = `Poslední záloha do Supabase proběhla ${formatRelativeTime(supa.backedUpAt)} (${supa.dealsUpserted ?? 0} nabídek).`;
+    } else if (supa?.status === 'error') {
+      supaBadge.className = 'badge badge-facebook';
+      supaBadge.textContent = 'Chyba zálohy';
+      supaSummary.textContent = `Chyba při záloze do Supabase: ${supa.error || 'zkontroluj SUPABASE_URL a SUPABASE_SERVICE_ROLE_KEY'}.`;
+    } else {
+      supaBadge.className = 'badge badge-mode';
+      supaBadge.textContent = supa?.enabled ? 'Připraveno' : 'Čeká na klíče v GitHub Secrets';
+      supaSummary.textContent = 'Schéma supabase/schema.sql i klient jsou připraveny. Po přidání SUPABASE_URL a SUPABASE_SERVICE_ROLE_KEY do GitHub Secrets se bude zálohovat každých 10 minut.';
+    }
+  }
 
   const citySelect = document.getElementById('fb-city-select');
   if (!citySelect.options.length) {
@@ -1044,6 +1176,7 @@ function renderStatusTab() {
 
 function renderAll() {
   renderHeaderMeta();
+  renderMonitorControlBar();
   renderFeed();
   renderWatchlists();
   renderStatusTab();
@@ -1055,14 +1188,71 @@ function switchTab(tabName) {
   document.querySelectorAll('.nav-btn, .mnav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
 }
 
+async function handleToggleMonitor() {
+  const nextActive = !(state.monitorPrefs?.active !== false);
+  state.monitorPrefs = {
+    ...(state.monitorPrefs || {}),
+    active: nextActive
+  };
+  saveMonitorPrefs(state.monitorPrefs);
+  renderMonitorControlBar();
+
+  if (nextActive) {
+    if (hasNotificationApi() && Notification.permission === 'default') {
+      await requestBrowserNotifications();
+    }
+    await fetchInitialData();
+    const token = document.getElementById('gh-token')?.value.trim();
+    if (token) {
+      await triggerGitHubScan();
+    }
+  }
+}
+
+async function handleScanNowClick() {
+  const btn = document.getElementById('monitor-scan-now-btn');
+  const prevText = btn ? btn.textContent : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '⏳ Kontroluji…';
+  }
+  try {
+    await fetchInitialData();
+    const token = document.getElementById('gh-token')?.value.trim();
+    if (token) {
+      await triggerGitHubScan();
+    }
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = prevText || '🔄 Zkontrolovat teď';
+    }
+  }
+}
+
+function handleClearAllDeals() {
+  state.localDeals = [];
+  saveJsonStorage(LOCAL_DEALS_KEY, []);
+  state.deals = [];
+  state.monitorPrefs = {
+    ...(state.monitorPrefs || {}),
+    clearedAfterIso: new Date().toISOString()
+  };
+  saveMonitorPrefs(state.monitorPrefs);
+  renderAll();
+}
+
 function setupEventListeners() {
   // Tab navigation
   document.querySelectorAll('.nav-btn, .mnav-btn').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
 
-  // Refresh data
+  // Refresh data & Monitor controls
   document.getElementById('refresh-data-btn').addEventListener('click', fetchInitialData);
+  document.getElementById('monitor-toggle-btn')?.addEventListener('click', handleToggleMonitor);
+  document.getElementById('monitor-scan-now-btn')?.addEventListener('click', handleScanNowClick);
+  document.getElementById('clear-all-deals-btn')?.addEventListener('click', handleClearAllDeals);
 
   // Feed filters
   document.getElementById('mode-filter-group').addEventListener('click', (e) => {
@@ -1088,6 +1278,11 @@ function setupEventListeners() {
 
   document.getElementById('feed-sort').addEventListener('change', (e) => {
     state.sortBy = e.target.value;
+    renderFeed();
+  });
+
+  document.getElementById('moto-distance-filter')?.addEventListener('change', (e) => {
+    state.motoDistanceMaxKm = e.target.value;
     renderFeed();
   });
 
@@ -1548,13 +1743,14 @@ async function requestBrowserNotifications() {
     if (result === 'granted') {
       const prefs = loadNotifyPrefs();
       prefs.enabled = true;
+      prefs.initialized = true;
       prefs.dismissedBanner = true;
       const existingIds = (state.deals || []).map((d) => d.id).filter(Boolean);
       prefs.notifiedIds = Array.from(new Set([...(prefs.notifiedIds || []), ...existingIds])).slice(-300);
       saveNotifyPrefs(prefs);
       updateNotificationUi();
       await showSystemNotification('DealRadar CZ: Oznámení aktivní 🔔', {
-        body: `Budeme hlásit nové výhodné nabídky se skóre ≥ ${prefs.minScore}.`,
+        body: `Budeme hlásit nové výhodné nabídky každých 10 min (skóre ≥ ${prefs.minScore}).`,
         tag: 'dealradar-welcome',
         data: { url: './' },
       });
@@ -1574,15 +1770,21 @@ async function checkNewDealsAndNotify(dealsList) {
   const list = Array.isArray(dealsList) ? dealsList : [];
   const seen = new Set(prefs.notifiedIds || []);
 
-  if (seen.size === 0 && list.length > 0) {
+  if (!prefs.initialized && seen.size === 0 && list.length > 2) {
+    prefs.initialized = true;
     prefs.notifiedIds = list.map((d) => d.id).filter(Boolean).slice(-300);
     saveNotifyPrefs(prefs);
     return;
   }
+  prefs.initialized = true;
+
+  const getScore = (d) => Number(d?.evaluation?.score ?? d?.score ?? 0);
+  const getPrice = (d) => d?.evaluation?.buyPriceCzk ?? d?.priceCzk ?? null;
+  const minScore = Number(prefs.minScore || 70);
 
   const freshDeals = list
-    .filter((d) => d && d.id && !seen.has(d.id) && Number(d.score || 0) >= Number(prefs.minScore || 72))
-    .sort((a, b) => Number(b.score || 0) - Number(a.score || 0));
+    .filter((d) => d && d.id && !seen.has(d.id) && getScore(d) >= minScore)
+    .sort((a, b) => getScore(b) - getScore(a));
 
   for (const d of list) {
     if (d?.id) seen.add(d.id);
@@ -1594,16 +1796,17 @@ async function checkNewDealsAndNotify(dealsList) {
 
   if (freshDeals.length === 1) {
     const deal = freshDeals[0];
-    const priceText = deal.priceCzk ? `${Math.round(deal.priceCzk).toLocaleString('cs-CZ')} Kč` : '';
+    const p = getPrice(deal);
+    const priceText = Number.isFinite(p) ? `${Math.round(p).toLocaleString('cs-CZ')} Kč` : '';
     await showSystemNotification(`🔥 ${deal.title || 'Nová výhodná nabídka'}`, {
-      body: `Skóre ${Math.round(deal.score)}/100${priceText ? ` • ${priceText}` : ''}`,
+      body: `Skóre ${Math.round(getScore(deal))}/100${priceText ? ` • ${priceText}` : ''}`,
       tag: `deal-${deal.id}`,
       data: { url: deal.url || './' },
     });
   } else {
     const top = freshDeals[0];
-    await showSystemNotification(`🔥 ${freshDeals.length} nových výhodných nabídek`, {
-      body: `Top: ${top.title} (skóre ${Math.round(top.score)}/100)`,
+    await showSystemNotification(`🔥 ${freshDeals.length} nových fakt cheap nabídek`, {
+      body: `Top: ${top.title} (skóre ${Math.round(getScore(top))}/100)`,
       tag: 'dealradar-batch',
       data: { url: './' },
     });
@@ -1687,16 +1890,27 @@ function setupNotificationFeature() {
   });
 
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && navigator.onLine) {
-      fetchInitialData();
+    if (document.visibilityState === 'visible') {
+      renderHeaderMeta();
+      renderMonitorControlBar();
+      if (state.monitorPrefs?.active !== false && navigator.onLine) {
+        fetchInitialData();
+      }
     }
   });
 
   setInterval(() => {
-    if (!document.hidden && navigator.onLine) {
+    if (state.monitorPrefs?.active !== false && !document.hidden && navigator.onLine) {
       fetchInitialData();
     }
-  }, 5 * 60 * 1000);
+  }, 10 * 60 * 1000);
+
+  setInterval(() => {
+    if (!document.hidden) {
+      renderHeaderMeta();
+      renderMonitorControlBar();
+    }
+  }, 15 * 1000);
 
   updateNotificationUi();
 }

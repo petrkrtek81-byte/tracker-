@@ -59,6 +59,26 @@
 
     <!-- 1. NABÍDKY (FEED) -->
     <section id="tab-feed" class="tab-panel active">
+      <div class="monitor-bar" id="monitor-control-bar">
+        <div class="monitor-top">
+          <div class="monitor-status-group">
+            <span class="monitor-pill monitor-pill-on" id="monitor-state-badge">🟢 Hlídání ZAPNUTÉ</span>
+            <div class="monitor-meta" id="monitor-meta-row">
+              <span id="monitor-last-check-text">Poslední kontrola: zatím neproběhla</span>
+              <span class="dot-sep">·</span>
+              <span id="monitor-next-check-text">Interval: každých 10 min</span>
+              <span class="dot-sep">·</span>
+              <span id="monitor-backup-text">Záloha: GitHub připraven · Supabase čeká na klíče</span>
+            </div>
+          </div>
+          <div class="monitor-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="monitor-toggle-btn">⏸ Pozastavit hlídání</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="monitor-scan-now-btn">🔄 Zkontrolovat teď</button>
+            <button type="button" class="btn btn-ghost btn-sm btn-danger-soft" id="clear-all-deals-btn">🗑 Smazat vše</button>
+          </div>
+        </div>
+      </div>
+
       <div class="kpi-strip" id="feed-kpis"></div>
 
       <div class="filter-panel">
@@ -84,11 +104,18 @@
             <option value="score">Nejvyšší skóre</option>
             <option value="profit">Nejvyšší zisk / úspora</option>
             <option value="price_asc">Nejnižší cena</option>
+            <option value="distance_asc">Nejblíže k PSČ 417 12</option>
             <option value="newest">Nejnovější</option>
+          </select>
+          <select id="moto-distance-filter" class="select" aria-label="Vzdálenost motorek od PSČ 417 12">
+            <option value="all">Motorky: Celá ČR (od 417 12)</option>
+            <option value="50">Motorky: Do 50 km od 417 12</option>
+            <option value="100">Motorky: Do 100 km od 417 12</option>
+            <option value="150">Motorky: Do 150 km od 417 12</option>
           </select>
           <label class="toggle-inline">
             <input type="checkbox" id="feed-only-good">
-            <span>Jen výhodné (skóre ≥ 70)</span>
+            <span>Jen fakt cheap (skóre ≥ 70)</span>
           </label>
         </div>
       </div>
@@ -293,6 +320,21 @@
 
       <div class="status-grid" id="status-cards"></div>
 
+      <div class="surface-card mt-lg" id="supabase-status-card">
+        <div class="card-head-row">
+          <div>
+            <h3>🗄️ Záloha do Supabase (přehled &amp; propojení)</h3>
+            <p class="muted small" id="supabase-status-summary">Načítání stavu zálohy Supabase…</p>
+          </div>
+          <span class="badge" id="supabase-status-badge">Kontroluji…</span>
+        </div>
+        <ol class="guide-steps small">
+          <li>V projektu <strong>Supabase → SQL Editor</strong> jednou spusť obsah souboru <code>supabase/schema.sql</code> z tohoto repozitáře (vytvoří tabulky <code>dealradar_watchlists</code>, <code>dealradar_deals</code>, <code>dealradar_scan_runs</code> a <code>dealradar_market_comps</code>).</li>
+          <li>V GitHub repozitáři přidej v <em>Settings → Secrets and variables → Actions</em> dva secrets: <code>SUPABASE_URL</code> (URL projektu <code>https://xxx.supabase.co</code>) a <code>SUPABASE_SERVICE_ROLE_KEY</code> (tajný klíč <code>service_role</code>).</li>
+          <li>Jakmile jsou oba secrets uložené, každá kontrola v GitHub Actions (každých 10 minut) automaticky zálohuje nálezy, tržní benchmarky i historii běhů do Supabase i zpět do GitHubu.</li>
+        </ol>
+      </div>
+
       <div class="surface-card mt-lg">
         <div class="card-head-row">
           <div>
@@ -311,10 +353,11 @@
         <h3>Rychlý návod pro provoz 100% zdarma na GitHubu</h3>
         <ol class="guide-steps">
           <li><strong>GitHub Pages:</strong> V repozitáři otevři <em>Settings → Pages</em>, nastav Source na <em>Deploy from a branch</em>, větev <code>main</code> a složku <code>/docs</code>.</li>
-          <li><strong>Povolení zápisu pro Actions:</strong> V <em>Settings → Actions → General → Workflow permissions</em> vyber <em>Read and write permissions</em>, aby cron skript mohl zapisovat nové nabídky do <code>docs/data/</code>.</li>
+          <li><strong>Povolení zápisu pro Actions:</strong> V <em>Settings → Actions → General → Workflow permissions</em> vyber <em>Read and write permissions</em>, aby cron skript mohl každých 10 minut zapisovat nové nabídky do <code>docs/data/</code>.</li>
           <li><strong>GitHub Secrets (Settings → Secrets and variables → Actions):</strong>
             <ul>
               <li><code>NTFY_TOPIC</code> — unikátní název kanálu na <a href="https://ntfy.sh" target="_blank" rel="noopener">ntfy.sh</a> pro okamžité push notifikace na mobil zdarma bez registrace.</li>
+              <li><code>SUPABASE_URL</code> a <code>SUPABASE_SERVICE_ROLE_KEY</code> — záloha dat a historie kontrol do Supabase při každém běhu.</li>
               <li><code>GEMINI_API_KEY</code> nebo <code>OPENAI_API_KEY</code> — volitelné AI dočítání a kontrola podezřelých inzerátů (bez klíče funguje offline katalog).</li>
               <li><code>EBAY_CLIENT_ID</code> a <code>EBAY_CLIENT_SECRET</code> — volitelné oficiální klíče pro eBay Browse API (trh <code>EBAY_DE</code>).</li>
               <li><code>APIFY_TOKEN</code> — volitelný token pro automatické stahování Facebook Marketplace.</li>

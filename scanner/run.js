@@ -9,7 +9,8 @@ import { FacebookMarketplaceAdapter } from './adapters/facebook.js';
 import { LlmAnalyzer } from './ai/llmAnalyzer.js';
 import { Notifier } from './notify/notifier.js';
 import { buildMarketCompIndex, collectMarketComps, serializeCompIndexSummary } from './marketComps.js';
-import { evaluateListing } from '../docs/shared/valuation.js';
+import { SupabaseBackupClient } from './storage/supabase.js';
+import { evaluateListing, isFaktCheapDeal } from '../docs/shared/valuation.js';
 import { generateFacebookSearchLinks } from '../docs/shared/fbLinks.js';
 
 export const DEALS_PATH = resolve(ROOT_DIR, 'docs/data/deals.json');
@@ -69,12 +70,45 @@ export async function runScanner(options = {}) {
   await syncWatchlistsToDocs(config, docsWatchlistsPath);
 
   const existingDealsPayload = await readJsonSafe(dealsPath, { deals: [] });
+  const existingStatus = await readJsonSafe(statusPath, {});
   const existingRealDeals = existingDealsPayload.deals || [];
   const existingById = new Map(existingRealDeals.map((d) => [d.id, d]));
-  const seenIds = new Set(existingRealDeals.map((d) => d.id));
+  const priorRecentIds = Array.isArray(existingStatus.recentCheckedIds) ? existingStatus.recentCheckedIds : [];
+  const seenIds = new Set([...existingRealDeals.map((d) => d.id), ...priorRecentIds]);
 
   const fetchImpl = options.fetch || globalThis.fetch;
   const fx = options.ratesResult || await fetchExchangeRates(fetchImpl);
+  const notifier = options.notifier || new Notifier({ fetch: fetchImpl });
+  const llmAnalyzer = options.llmAnalyzer || new LlmAnalyzer({ fetch: fetchImpl });
+  const supabaseClient = options.supabaseClient || new SupabaseBackupClient({ fetch: fetchImpl });
+
+  if (config.settings.scannerEnabled === false && !options.ignorePause) {
+    const fbSearchLinks = generateFacebookSearchLinks(config.watchlists, config.settings.defaultCityFb);
+    const pausedStatus = {
+      ...existingStatus,
+      status: 'paused',
+      paused: true,
+      lastAttemptAt: nowIso,
+      lastRunAt: existingStatus.lastRunAt || null,
+      scanIntervalMinutes: config.settings.scanIntervalMinutes || 10,
+      homePostalCode: config.settings.homePostalCode || '41712',
+      trigger: process.env.GITHUB_EVENT_NAME || (dryRun ? 'dry_run' : 'local'),
+      repository: process.env.GITHUB_REPOSITORY || existingStatus.repository || null,
+      aiProvider: llmAnalyzer.getProviderName(),
+      notificationChannels: notifier.getConfiguredChannels(),
+      exchangeRates: fx,
+      stats: {
+        ...(existingStatus.stats || {}),
+        activeWatchlists: config.watchlists.filter((w) => w.enabled).length,
+        totalStored: existingRealDeals.length
+      },
+      facebookSearchLinks: fbSearchLinks,
+      recentCheckedIds: priorRecentIds.slice(0, 400)
+    };
+    await mkdir(dirname(statusPath), { recursive: true });
+    await writeFile(statusPath, `${JSON.stringify(pausedStatus, null, 2)}\n`, 'utf8');
+    return { dealsOutput: existingDealsPayload, statusOutput: pausedStatus, marketCompsSummary: null };
+  }
 
   const bazosAdapter = options.bazosAdapter || new BazosAdapter({
     fetch: fetchImpl,
@@ -86,8 +120,6 @@ export async function runScanner(options = {}) {
     fetch: fetchImpl,
     city: config.settings.defaultCityFb
   });
-  const llmAnalyzer = options.llmAnalyzer || new LlmAnalyzer({ fetch: fetchImpl });
-  const notifier = options.notifier || new Notifier({ fetch: fetchImpl });
 
   const adaptersBySource = {
     bazos: bazosAdapter,
@@ -103,10 +135,12 @@ export async function runScanner(options = {}) {
 
   let rawFetchedCount = 0;
   let filteredOutCount = 0;
+  let filteredNotCheapCount = 0;
   let newDealsCount = 0;
   let notifiedCount = 0;
   let aiEvaluationsUsed = 0;
   const runWarnings = [];
+  const checkedIdsThisRun = [];
   const processedDealsMap = new Map();
 
   const activeWatchlists = config.watchlists.filter((wl) => {
@@ -163,14 +197,17 @@ export async function runScanner(options = {}) {
   const compIndex = buildMarketCompIndex(compCollection.compPool);
 
   // 3) Vyhodnoť všechny stažené položky proti živému tržnímu indexu
+  const homePostalCode = config.settings.homePostalCode || '41712';
   for (const { rawItem, wl } of rawEntries) {
     rawFetchedCount++;
+    checkedIdsThisRun.push(rawItem.id);
     const prevDeal = existingById.get(rawItem.id);
 
     let evaluation = evaluateListing(rawItem, wl, {
       rates: fx.rates,
       pcFlipConfig: config.settings.pcFlipConfig,
       currentYear: options.currentYear,
+      homePostalCode: wl.homePostalCode || homePostalCode,
       compPool: compCollection.compPool,
       compIndex
     });
@@ -193,6 +230,16 @@ export async function runScanner(options = {}) {
       evaluation.analysisProvider = evaluation.analysisProvider || 'catalog-offline';
     }
 
+    const enforceCheap = wl.onlyCheap === true || config.settings.onlyFaktCheap === true;
+    if (enforceCheap) {
+      const cheapCheck = isFaktCheapDeal(evaluation, wl);
+      if (!cheapCheck.accepted) {
+        filteredOutCount++;
+        filteredNotCheapCount++;
+        continue;
+      }
+    }
+
     const dealRecord = {
       id: rawItem.id,
       externalId: rawItem.externalId,
@@ -204,6 +251,8 @@ export async function runScanner(options = {}) {
       description: rawItem.description || '',
       url: rawItem.url,
       location: rawItem.location || 'ČR',
+      postalCode: evaluation.postalCode ?? null,
+      distanceKm: evaluation.distanceKm ?? null,
       imageUrl: rawItem.imageUrl || null,
       postedDateText: rawItem.postedDateText || '',
       priceText: rawItem.priceText || '',
@@ -216,7 +265,7 @@ export async function runScanner(options = {}) {
       evaluation
     };
 
-    const minScore = wl.notifyMinScore ?? config.settings.defaultNotifyMinScore ?? 72;
+    const minScore = wl.notifyMinScore ?? config.settings.defaultNotifyMinScore ?? 70;
     if ((isNew || forceNotify) && !dealRecord.notifiedAt && evaluation.score >= minScore) {
       if (!dryRun) {
         const notifyRes = await notifier.notifyDeal(dealRecord);
@@ -254,13 +303,20 @@ export async function runScanner(options = {}) {
         rates: fx.rates,
         pcFlipConfig: config.settings.pcFlipConfig,
         currentYear: options.currentYear,
+        homePostalCode: prevWl.homePostalCode || homePostalCode,
         compPool: compCollection.compPool,
         compIndex
       }
     );
     if (reEval.filteredOut) continue;
+    if (prevWl.onlyCheap === true || config.settings.onlyFaktCheap === true) {
+      const cheapCheck = isFaktCheapDeal(reEval, prevWl);
+      if (!cheapCheck.accepted) continue;
+    }
     processedDealsMap.set(prev.id, {
       ...prev,
+      postalCode: reEval.postalCode ?? prev.postalCode ?? null,
+      distanceKm: reEval.distanceKm ?? prev.distanceKm ?? null,
       evaluation: {
         ...reEval,
         aiNote: prev.evaluation?.aiNote ?? null,
@@ -289,9 +345,15 @@ export async function runScanner(options = {}) {
     totalMarketReported: compCollection.totalMarketReported
   });
 
+  const nextRecentCheckedIds = [...new Set([...checkedIdsThisRun, ...priorRecentIds])].slice(0, 400);
+
   const statusOutput = {
+    status: 'ok',
+    paused: false,
     lastRunAt: nowIso,
     durationMs,
+    scanIntervalMinutes: config.settings.scanIntervalMinutes || 10,
+    homePostalCode,
     trigger: process.env.GITHUB_EVENT_NAME || (dryRun ? 'dry_run' : 'local'),
     repository: process.env.GITHUB_REPOSITORY || null,
     aiProvider: llmAnalyzer.getProviderName(),
@@ -301,6 +363,7 @@ export async function runScanner(options = {}) {
       activeWatchlists: activeWatchlists.length,
       rawFetched: rawFetchedCount,
       filteredOut: filteredOutCount,
+      filteredNotCheap: filteredNotCheapCount,
       newDeals: newDealsCount,
       totalStored: finalDeals.length,
       notified: notifiedCount,
@@ -311,6 +374,18 @@ export async function runScanner(options = {}) {
     },
     sources: sourceStats,
     facebookSearchLinks: fbSearchLinks,
+    recentCheckedIds: nextRecentCheckedIds,
+    backup: {
+      githubSyncedAt: nowIso,
+      supabase: existingStatus.backup?.supabase || {
+        enabled: supabaseClient.hasCredentials(),
+        ok: false,
+        status: supabaseClient.hasCredentials() ? 'pending' : 'not_configured',
+        backedUpAt: null,
+        dealsUpserted: 0,
+        error: null
+      }
+    },
     warnings: runWarnings
   };
 
@@ -318,8 +393,30 @@ export async function runScanner(options = {}) {
   await mkdir(dirname(statusPath), { recursive: true });
   await mkdir(dirname(marketCompsPath), { recursive: true });
   await writeFile(dealsPath, `${JSON.stringify(dealsOutput, null, 2)}\n`, 'utf8');
-  await writeFile(statusPath, `${JSON.stringify(statusOutput, null, 2)}\n`, 'utf8');
   await writeFile(marketCompsPath, `${JSON.stringify(marketCompsSummary, null, 2)}\n`, 'utf8');
+
+  const backupRes = dryRun
+    ? {
+        enabled: supabaseClient.hasCredentials(),
+        ok: false,
+        status: 'skipped_dry_run',
+        backedUpAt: null,
+        dealsUpserted: 0,
+        error: null
+      }
+    : await supabaseClient.backupScanSnapshot({
+        watchlists: config.watchlists,
+        deals: finalDeals,
+        statusOutput,
+        marketCompsSummary
+      });
+
+  statusOutput.backup.supabase = backupRes;
+  if (backupRes.enabled && !backupRes.ok && backupRes.error) {
+    runWarnings.push(`Supabase záloha selhala: ${backupRes.error}`);
+  }
+
+  await writeFile(statusPath, `${JSON.stringify(statusOutput, null, 2)}\n`, 'utf8');
 
   return { dealsOutput, statusOutput, marketCompsSummary };
 }

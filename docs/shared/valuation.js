@@ -13,6 +13,12 @@ import {
 import { DEFAULT_RATES, extractPriceFromDescription, formatCzk, parsePriceFromText } from './currency.js';
 import { filterListingByMode, normalizeText, stripTagSpam } from './filters.js';
 import {
+  DEFAULT_HOME_POSTAL_CODE,
+  estimateDistanceKmFromHome,
+  extractPostalCode,
+  isSlovakOrForeignLocation
+} from './czGeo.js';
+import {
   classifyGeneralSubject,
   computeQuickSalePrice,
   lookupMarketCompsForGeneral,
@@ -633,7 +639,7 @@ export function extractMotoSpecs(text) {
       const hasBrandWord = brandRx.test(sourceNorm);
 
       for (const model of brandEntry.models) {
-        if (model.regex.test(sourceRaw) && (hasBrandWord || brandEntry.brand === 'KTM' || /^(?:crf|yz|kx|rm|tc|fc|te|fe|ec|mc)/i.test(model.code))) {
+        if (model.regex.test(sourceRaw) && (hasBrandWord || brandEntry.brand === 'KTM' || /^(?:crf|yz|kx|rm|tc|fc|te|fe|ec|mc|xef)/i.test(model.code))) {
           return { brandEntry, model };
         }
       }
@@ -650,11 +656,11 @@ export function extractMotoSpecs(text) {
     isPreferredBrand = hit.brandEntry.priority;
   }
 
-  // Kubatura (ccm) – rozpozná "SXF 250", "KTM 150 EXC", "KTM 525" i "300 ccm"
+  // Kubatura (ccm) – rozpozná "SXF 250", "KTM 150 EXC", "KTM 525", "Fantic XX 125" i "300 ccm"
   let displacementCc = null;
   const ccPatterns = [
-    /\b(?:sx|sx-f|sxf|exc|exc-f|excf|xc-w|tc|fc|te|fe|ec|mc|crf|cr|yz|yzf|wr|kx|kxf|rm|rmz|rr)\s*[\-]?\s*(50|65|85|125|150|200|250|300|350|390|400|430|450|480|500|501|520|525|530)\s*[frx]?\b/i,
-    /\b(?:ktm|husqvarna|gas\s*gas|beta|yamaha|honda|kawasaki|suzuki)\s+(50|65|85|125|150|200|250|300|350|390|400|430|450|480|500|501|520|525|530)\b/i,
+    /\b(?:sx|sx-f|sxf|exc|exc-f|excf|xc-w|tc|fc|te|fe|ec|mc|crf|cr|yz|yzf|wr|kx|kxf|rm|rmz|rr|xef|xe|xx)\s*[\-]?\s*(50|65|85|125|150|200|250|300|350|390|400|430|450|480|500|501|520|525|530)\s*[frx]?\b/i,
+    /\b(?:ktm|husqvarna|gas\s*gas|fantic|beta|yamaha|honda|kawasaki|suzuki)\s+(50|65|85|125|150|200|250|300|350|390|400|430|450|480|500|501|520|525|530)\b/i,
     /\b(50|65|85|125|150|200|250|300|350|390|400|430|450|480|500|501|520|525|530)\s*(?:ccm|cc|cm3|kubik)/i
   ];
   for (const src of [titleClean, rawClean]) {
@@ -1036,8 +1042,83 @@ export function evaluateGeneralDeal(listing, watchlist = {}, options = {}) {
   };
 }
 
+/**
+ * Přísný filtr „fakt cheap“: propustí jen inzeráty pod hranicí 100% rychlého prodeje (-20 %)
+ * nebo s opravdu výrazným čistým ziskem / slevou.
+ */
+export function isFaktCheapDeal(evaluation, watchlist = {}) {
+  if (!evaluation || evaluation.filteredOut) {
+    return { accepted: false, reason: evaluation?.filterReason || 'Vyřazeno filtrem' };
+  }
+
+  const minScore = Number.isFinite(Number(watchlist.notifyMinScore))
+    ? Math.max(65, Number(watchlist.notifyMinScore))
+    : (evaluation.mode === 'moto_cross' ? 72 : evaluation.mode === 'general' ? 75 : 70);
+
+  if (evaluation.mode === 'pc_flip') {
+    if (!evaluation.buyPriceCzk || evaluation.buyPriceCzk <= 0) {
+      return { accepted: false, reason: 'Chybí pevná cena (nelze ověřit, že je PC fakt cheap)' };
+    }
+    if (evaluation.recommendation === 'Nedostatek dat' || evaluation.recommendation === 'Nevýhodné') {
+      return { accepted: false, reason: `Není fakt cheap (${evaluation.recommendation})` };
+    }
+    const quickProfit = Number(evaluation.quickSaleProfitCzk ?? -999999);
+    const netProfit = Number(evaluation.netProfitCzk ?? 0);
+    const roiPct = Number(evaluation.roiPct ?? 0);
+    const scoreOk = (evaluation.score ?? 0) >= minScore;
+    const bargainOk = quickProfit >= 350 || (netProfit >= 1800 && roiPct >= 22);
+    if (!scoreOk || !bargainOk) {
+      return {
+        accepted: false,
+        reason: `Malý zisk pro 100% prodej (${quickProfit} Kč při -20 %, skóre ${evaluation.score})`
+      };
+    }
+    return { accepted: true, reason: null };
+  }
+
+  if (evaluation.mode === 'moto_cross') {
+    if (evaluation.isNonRunning) {
+      return { accepted: false, reason: 'Nepojízdná nebo zadřená motorka' };
+    }
+    if (!evaluation.year) {
+      return { accepted: false, reason: 'Chybí ročník (nelze spolehlivě určit tržní cenu)' };
+    }
+    if (!evaluation.buyPriceCzk || evaluation.buyPriceCzk <= 0) {
+      return { accepted: false, reason: 'Chybí cena motorky' };
+    }
+    const quickSavings = Number(evaluation.quickSaleSavingsCzk ?? -999999);
+    const discountPct = Number(evaluation.discountPct ?? 0);
+    const savingsCzk = Number(evaluation.savingsCzk ?? 0);
+    const scoreOk = (evaluation.score ?? 0) >= minScore;
+    const bargainOk = quickSavings >= 0 || (discountPct >= 16 && savingsCzk >= 14000);
+    if (!scoreOk || !bargainOk) {
+      return {
+        accepted: false,
+        reason: `Cena není výrazně pod trhem (sleva ${discountPct} %, skóre ${evaluation.score})`
+      };
+    }
+    return { accepted: true, reason: null };
+  }
+
+  if (!evaluation.buyPriceCzk || evaluation.buyPriceCzk <= 0) {
+    return { accepted: false, reason: 'Chybí cena' };
+  }
+  const quickSavings = Number(evaluation.quickSaleSavingsCzk ?? -999999);
+  if ((evaluation.score ?? 0) < minScore || quickSavings < 0) {
+    return { accepted: false, reason: `Nedosahuje hranice fakt cheap (skóre ${evaluation.score})` };
+  }
+  return { accepted: true, reason: null };
+}
+
 export function evaluateListing(listing, watchlist = {}, options = {}) {
   const mode = watchlist.mode || options.mode || 'general';
+  const homePostalCode = options.homePostalCode || watchlist.homePostalCode || DEFAULT_HOME_POSTAL_CODE;
+  const postalCode = extractPostalCode(listing?.location || '');
+  const foreign = isSlovakOrForeignLocation(listing?.location || '', listing?.url || '');
+  const country = foreign ? 'SK/EU' : 'CZ';
+  const distanceKm = foreign ? null : estimateDistanceKmFromHome(listing?.location || '', homePostalCode);
+  const geoMeta = { postalCode, country, distanceKm };
+
   if (mode === 'pc_flip') {
     const filterResult = filterListingByMode(listing, { ...watchlist, mode: 'pc_flip' });
     if (!filterResult.accepted) {
@@ -1046,13 +1127,14 @@ export function evaluateListing(listing, watchlist = {}, options = {}) {
         filteredOut: true,
         filterReason: filterResult.reason,
         score: 0,
-        recommendation: 'Vyřazeno filtrem'
+        recommendation: 'Vyřazeno filtrem',
+        ...geoMeta
       };
     }
-    return { filteredOut: false, filterReason: null, ...evaluatePcFlip(listing, { ...options, watchlist }) };
+    return { filteredOut: false, filterReason: null, ...evaluatePcFlip(listing, { ...options, watchlist }), ...geoMeta };
   }
   if (mode === 'moto_cross') {
-    return evaluateMotoCross(listing, { ...options, watchlist });
+    return { ...evaluateMotoCross(listing, { ...options, watchlist }), ...geoMeta };
   }
-  return evaluateGeneralDeal(listing, watchlist, options);
+  return { ...evaluateGeneralDeal(listing, watchlist, options), ...geoMeta };
 }

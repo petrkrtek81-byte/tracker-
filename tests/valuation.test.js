@@ -5,7 +5,8 @@ import {
   evaluateMotoCross,
   evaluatePcFlip,
   extractMotoSpecs,
-  extractPcComponents
+  extractPcComponents,
+  isFaktCheapDeal
 } from '../docs/shared/valuation.js';
 import { filterMotoCrossListing } from '../docs/shared/filters.js';
 import { parsePriceFromText, convertToCzk, DEFAULT_RATES } from '../docs/shared/currency.js';
@@ -276,5 +277,92 @@ describe('General mode evaluation', () => {
     assert.equal(stats.compsCount, 5);
     assert.equal(stats.quickSalePriceCzk, Math.round(stats.medianCzk * 0.80 / 100) * 100);
     assert.ok(collectMarketComps && lookupMarketCompsForGeneral);
+  });
+
+  it('filtruje fakt cheap nabídky, zamítá SK motorky, počítá km od 417 12 a rozpozná Fantic', () => {
+    const pcWl = { mode: 'pc_flip', onlyCheap: true, notifyMinScore: 70 };
+    const cheapPc = evaluateListing(
+      {
+        title: 'Herní PC Ryzen 5 5600, RTX 3060 Ti 8GB, 16GB DDR4, 1TB NVMe SSD',
+        description: 'Kompletní sestava B550 Seasonic 650W.',
+        priceCzk: 7900,
+        location: 'Praha, 110 00'
+      },
+      pcWl,
+      { currentYear: 2026 }
+    );
+    assert.equal(cheapPc.filteredOut, false);
+    assert.equal(isFaktCheapDeal(cheapPc, pcWl).accepted, true);
+
+    const priceyPc = evaluateListing(
+      {
+        title: 'Herní PC Ryzen 5 5600, RTX 3060 Ti 8GB, 16GB DDR4, 1TB NVMe SSD',
+        description: 'Kompletní sestava B550 Seasonic 650W.',
+        priceCzk: 17500,
+        location: 'Praha, 110 00'
+      },
+      pcWl,
+      { currentYear: 2026 }
+    );
+    assert.equal(isFaktCheapDeal(priceyPc, pcWl).accepted, false);
+
+    const motoWl = { mode: 'moto_cross', countryFilter: 'CZ', homePostalCode: '41712', onlyCheap: true };
+    const czMoto = evaluateListing(
+      {
+        title: 'KTM EXC 300 2021 Top stav',
+        description: 'Najeto 85 mth, pravidelný servis, super stav.',
+        priceCzk: 85000,
+        location: 'Teplice, 415 01',
+        url: 'https://motorky.bazos.cz/inzerat/999001/ktm.php'
+      },
+      motoWl,
+      { currentYear: 2026 }
+    );
+    assert.equal(czMoto.filteredOut, false);
+    assert.equal(czMoto.country, 'CZ');
+    assert.ok(Number.isFinite(czMoto.distanceKm) && czMoto.distanceKm <= 20);
+    assert.equal(isFaktCheapDeal(czMoto, motoWl).accepted, true);
+
+    const skMoto = evaluateListing(
+      {
+        title: 'KTM EXC 300 2021',
+        description: 'Top stav, 80 mth.',
+        priceCzk: 75000,
+        location: 'Bratislava, SK',
+        url: 'https://motocykle.bazos.sk/inzerat/123/ktm.php'
+      },
+      motoWl,
+      { currentYear: 2026 }
+    );
+    assert.equal(skMoto.filteredOut, true);
+    assert.equal(skMoto.country, 'SK/EU');
+
+    const nonRunningMoto = evaluateListing(
+      {
+        title: 'KTM SX-F 250 2021 zadřený motor',
+        description: 'Motor ko, nepojízdná motorka.',
+        priceCzk: 45000,
+        location: 'Praha, 110 00'
+      },
+      motoWl,
+      { currentYear: 2026 }
+    );
+    assert.equal(isFaktCheapDeal(nonRunningMoto, motoWl).accepted, false);
+
+    const fantic = evaluateListing(
+      {
+        title: 'Fantic XX 125 2022',
+        description: 'Najeto 75 mth, hezký stav.',
+        priceCzk: 79000,
+        location: 'Ústí nad Labem, 400 01'
+      },
+      motoWl,
+      { currentYear: 2026 }
+    );
+    assert.equal(fantic.filteredOut, false);
+    assert.equal(fantic.brand, 'Fantic');
+    assert.equal(fantic.modelLine, 'XX');
+    assert.equal(fantic.displacementCc, 125);
+    assert.ok(Number.isFinite(fantic.distanceKm) && fantic.distanceKm <= 30);
   });
 });

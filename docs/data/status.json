@@ -1,7 +1,12 @@
 {
-  "lastRunAt": "2026-12-25T08:43:05.134Z",
-  "durationMs": 39053,
-  "trigger": "schedule",
+  "status": "cleared",
+  "paused": false,
+  "lastRunAt": null,
+  "clearedAt": "2026-12-25T14:52:00.000Z",
+  "durationMs": 0,
+  "scanIntervalMinutes": 10,
+  "homePostalCode": "41712",
+  "trigger": "reset_clean",
   "repository": "petrkrtek81-byte/tracker-",
   "aiProvider": "catalog-offline",
   "notificationChannels": [],
@@ -40,24 +45,25 @@
       "TRY": 0.445
     },
     "source": "cnb",
-    "fetchedAt": "2026-12-25T08:43:06.216Z"
+    "fetchedAt": "2026-12-24T16:14:50.317Z"
   },
   "stats": {
-    "activeWatchlists": 3,
-    "rawFetched": 334,
-    "filteredOut": 6,
-    "newDeals": 211,
-    "totalStored": 120,
+    "activeWatchlists": 2,
+    "rawFetched": 0,
+    "filteredOut": 0,
+    "filteredNotCheap": 0,
+    "newDeals": 0,
+    "totalStored": 0,
     "notified": 0,
     "aiEvaluationsUsed": 0,
-    "bazosDetailFetches": 12,
-    "marketCompsPoolSize": 967,
-    "marketTotalReported": 6793
+    "bazosDetailFetches": 0,
+    "marketCompsPoolSize": 982,
+    "marketTotalReported": 6844
   },
   "sources": {
     "bazos": {
-      "status": "ok",
-      "fetched": 334,
+      "status": "ready",
+      "fetched": 0,
       "warnings": []
     },
     "ebay": {
@@ -74,7 +80,7 @@
   "facebookSearchLinks": [
     {
       "watchlistId": "pc-flip-gaming",
-      "watchlistName": "Levné PC & Herní sestavy",
+      "watchlistName": "Levné PC & Herní sestavy (celá PC)",
       "mode": "pc_flip",
       "query": "herní pc",
       "city": "prague",
@@ -82,7 +88,7 @@
     },
     {
       "watchlistId": "pc-flip-gaming",
-      "watchlistName": "Levné PC & Herní sestavy",
+      "watchlistName": "Levné PC & Herní sestavy (celá PC)",
       "mode": "pc_flip",
       "query": "pc sestava",
       "city": "prague",
@@ -90,7 +96,7 @@
     },
     {
       "watchlistId": "pc-flip-gaming",
-      "watchlistName": "Levné PC & Herní sestavy",
+      "watchlistName": "Levné PC & Herní sestavy (celá PC)",
       "mode": "pc_flip",
       "query": "počítač ryzen",
       "city": "prague",
@@ -98,7 +104,7 @@
     },
     {
       "watchlistId": "moto-cross-ktm",
-      "watchlistName": "Cross Motorky (KTM / Enduro)",
+      "watchlistName": "Cross Motorky ČR (KTM / Enduro)",
       "mode": "moto_cross",
       "query": "ktm sx",
       "city": "prague",
@@ -106,7 +112,7 @@
     },
     {
       "watchlistId": "moto-cross-ktm",
-      "watchlistName": "Cross Motorky (KTM / Enduro)",
+      "watchlistName": "Cross Motorky ČR (KTM / Enduro)",
       "mode": "moto_cross",
       "query": "ktm exc",
       "city": "prague",
@@ -114,28 +120,24 @@
     },
     {
       "watchlistId": "moto-cross-ktm",
-      "watchlistName": "Cross Motorky (KTM / Enduro)",
+      "watchlistName": "Cross Motorky ČR (KTM / Enduro)",
       "mode": "moto_cross",
       "query": "husqvarna te",
       "city": "prague",
       "url": "https://www.facebook.com/marketplace/prague/search/?query=husqvarna+te&minPrice=25000&maxPrice=165000&sortBy=creation_time_descend&exact=false"
-    },
-    {
-      "watchlistId": "general-deals",
-      "watchlistName": "Obecné hledání (GPU / Monitory / Elektronika)",
-      "mode": "general",
-      "query": "rtx 3080",
-      "city": "prague",
-      "url": "https://www.facebook.com/marketplace/prague/search/?query=rtx+3080&minPrice=2000&maxPrice=22000&sortBy=creation_time_descend&exact=false"
-    },
-    {
-      "watchlistId": "general-deals",
-      "watchlistName": "Obecné hledání (GPU / Monitory / Elektronika)",
-      "mode": "general",
-      "query": "oled monitor",
-      "city": "prague",
-      "url": "https://www.facebook.com/marketplace/prague/search/?query=oled+monitor&minPrice=2000&maxPrice=22000&sortBy=creation_time_descend&exact=false"
     }
   ],
+  "recentCheckedIds": [],
+  "backup": {
+    "githubSyncedAt": "2026-12-25T14:52:00.000Z",
+    "supabase": {
+      "enabled": false,
+      "ok": false,
+      "status": "not_configured",
+      "backedUpAt": null,
+      "dealsUpserted": 0,
+      "error": null
+    }
+  },
   "warnings": []
 }
