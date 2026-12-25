@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-25T21:01:38.091Z",
+  "generatedAt": "2026-12-25T21:13:14.633Z",
   "poolCount": 740,
-  "totalMarketReported": 6559,
+  "totalMarketReported": 6558,
   "moto": {
     "KTM|SX-F|250": {
       "compsCount": 7,
@@ -2872,6 +2872,28 @@
           "priceCzk": 32990,
           "source": "sbazar",
           "url": "https://www.sbazar.cz/68-pc-sestavy/detail/235023135",
+          "year": null
+        }
+      ]
+    },
+    "rtx-5070": {
+      "compsCount": 1,
+      "rawCount": 1,
+      "medianCzk": 52000,
+      "p25Czk": 52000,
+      "minCzk": 51990,
+      "maxCzk": 51990,
+      "quickSalePriceCzk": 41600,
+      "discountPolicyPct": 20,
+      "sourceCounts": {
+        "sbazar": 1
+      },
+      "samples": [
+        {
+          "title": "Herní počítač s RTX 5070",
+          "priceCzk": 51990,
+          "source": "sbazar",
+          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/235005753",
           "year": null
         }
       ]
