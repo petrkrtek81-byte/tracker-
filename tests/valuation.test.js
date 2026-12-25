@@ -429,4 +429,64 @@ describe('General mode evaluation', () => {
     assert.equal(fbRel.ageDays, 180);
     assert.equal(fbRel.isStaleMegaRedFlag, true);
   });
+
+  it('striktně vyřadí motorky nad limit 100 000 Kč a inzerát < 20 dní pod prodá se hned nijak nepenalizuje', () => {
+    const nowMs = Date.UTC(2026, 11, 25, 18, 0, 0);
+    const motoWl = { mode: 'moto_cross', countryFilter: 'CZ', onlyCheap: true, maxPriceCzk: 100000, minPriceCzk: 35000 };
+
+    const overCapDirect = evaluateListing(
+      {
+        title: 'KTM SX-F 450 2023',
+        description: 'Top stav, 65 mth, Praha.',
+        priceCzk: 104999,
+        location: 'Praha, 110 00'
+      },
+      motoWl,
+      { currentYear: 2026, nowMs }
+    );
+    assert.equal(overCapDirect.filteredOut, true);
+    assert.match(overCapDirect.filterReason || '', /100/);
+
+    const overCapFromText = evaluateListing(
+      {
+        title: 'Husqvarna FC 450 2022',
+        description: 'Najeto 80 mth, cena pevná 107 000 Kč, Brno.',
+        priceCzk: null,
+        location: 'Brno, 602 00'
+      },
+      motoWl,
+      { currentYear: 2026, nowMs }
+    );
+    assert.equal(overCapFromText.filteredOut, true);
+
+    // Motorka za 82 000 Kč (pod prodá se hned) a v inzerci jen 10 dní (< 20 dní) i s vyšším počtem zobrazení (TOP): nesmí dostat red flag ani -8 bodů
+    const under20Days = evaluateListing(
+      {
+        title: 'KTM EXC 300 2022',
+        description: 'Plně funkční, najeto 95 mth.',
+        priceCzk: 82000,
+        postedDateText: '15.12.2026',
+        viewsCount: 480,
+        location: 'Teplice, 415 01'
+      },
+      motoWl,
+      { currentYear: 2026, nowMs }
+    );
+    assert.equal(under20Days.filteredOut, false);
+    assert.equal(under20Days.listingAge.ageDays, 10);
+    assert.equal(under20Days.listingAge.isStaleMegaRedFlag, false);
+    assert.equal(under20Days.listingAge.scoreDelta, 0);
+    assert.doesNotMatch(under20Days.listingAge.note || '', /Proč/i);
+
+    const pcRes = evaluatePcFlip(
+      {
+        title: 'Herní PC Ryzen 5 5600 / RTX 3060 Ti',
+        description: '16GB DDR4, 1TB NVMe SSD, B550, 650W',
+        priceCzk: 9500
+      },
+      { currentYear: 2026 }
+    );
+    assert.match(pcRes.summaryReason, /prodá se hned/i);
+    assert.doesNotMatch(pcRes.summaryReason, /trh \+/i);
+  });
 });

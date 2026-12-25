@@ -72,6 +72,7 @@ const state = {
   sourceFilter: 'all',
   showOtherCheap: false,
   searchQuery: '',
+  maxPriceFilter: '',
   sortBy: 'score',
   motoDistanceMaxKm: 'all',
   onlyGood: false,
@@ -292,6 +293,41 @@ async function probeSupabaseLiveStatus() {
   }
 }
 
+function passesWatchlistAndFeedLimits(deal) {
+  if (!deal) return false;
+  const rawPrice = deal.evaluation?.buyPriceCzk ?? deal.priceCzk;
+  const price = rawPrice === null || rawPrice === undefined || rawPrice === '' ? NaN : Number(rawPrice);
+
+  if (state.maxPriceFilter !== '' && state.maxPriceFilter !== null && state.maxPriceFilter !== undefined) {
+    const userMax = Number(state.maxPriceFilter);
+    if (Number.isFinite(userMax) && userMax > 0 && Number.isFinite(price) && price > userMax) {
+      return false;
+    }
+  }
+
+  if (deal.isManual) return true;
+  const wls = state.watchlistsConfig?.watchlists || [];
+  const sameModeWls = wls.filter((w) => w.mode === deal.mode);
+  const enabledSameModeWls = sameModeWls.filter((w) => w.enabled !== false);
+  if (sameModeWls.length > 0 && enabledSameModeWls.length === 0) {
+    return false;
+  }
+
+  const matchedWl = deal.watchlistId ? wls.find((w) => w.id === deal.watchlistId) : null;
+  const activeWls = matchedWl ? (matchedWl.enabled === false ? [] : [matchedWl]) : enabledSameModeWls;
+  if (activeWls.length > 0 && Number.isFinite(price) && price > 0) {
+    const fitsAny = activeWls.some((w) => {
+      const minNum = w.minPriceCzk === null || w.minPriceCzk === undefined || w.minPriceCzk === '' ? NaN : Number(w.minPriceCzk);
+      const maxNum = w.maxPriceCzk === null || w.maxPriceCzk === undefined || w.maxPriceCzk === '' ? NaN : Number(w.maxPriceCzk);
+      const minOk = !Number.isFinite(minNum) || minNum <= 0 || price >= minNum;
+      const maxOk = !Number.isFinite(maxNum) || maxNum <= 0 || price <= maxNum;
+      return minOk && maxOk;
+    });
+    if (!fitsAny) return false;
+  }
+  return true;
+}
+
 function getCombinedDeals({ includeOther = state.showOtherCheap } = {}) {
   const clearedAfterTs = state.monitorPrefs?.clearedAfterIso
     ? new Date(state.monitorPrefs.clearedAfterIso).getTime()
@@ -313,15 +349,14 @@ function getCombinedDeals({ includeOther = state.showOtherCheap } = {}) {
       const ts = new Date(d.lastSeenAt || d.firstSeenAt || state.status?.lastRunAt || 0).getTime();
       if (Number.isFinite(ts) && ts > 0 && ts <= clearedAfterTs) return false;
     }
-    return true;
+    return passesWatchlistAndFeedLimits(d);
   });
 }
 
 function getDealGainMetric(deal) {
   const e = deal.evaluation || {};
-  if (deal.mode === 'pc_flip') return Number.isFinite(e.quickSaleProfitCzk) ? e.quickSaleProfitCzk : (Number.isFinite(e.netProfitCzk) ? e.netProfitCzk : -999999);
+  if (deal.mode === 'pc_flip') return Number.isFinite(e.quickSaleProfitCzk) ? e.quickSaleProfitCzk : -999999;
   if (Number.isFinite(e.quickSaleSavingsCzk)) return e.quickSaleSavingsCzk;
-  if (Number.isFinite(e.savingsCzk)) return e.savingsCzk;
   return -999999;
 }
 
@@ -509,8 +544,8 @@ function renderFeed() {
 
   const goodDeals = strictDeals.filter((d) => (d.evaluation?.score ?? 0) >= 70);
   const topPcProfit = allDeals
-    .filter((d) => d.mode === 'pc_flip' && Number.isFinite(d.evaluation?.netProfitCzk))
-    .reduce((max, d) => Math.max(max, d.evaluation.netProfitCzk), 0);
+    .filter((d) => d.mode === 'pc_flip' && Number.isFinite(d.evaluation?.quickSaleProfitCzk))
+    .reduce((max, d) => Math.max(max, d.evaluation.quickSaleProfitCzk), 0);
 
   const totalReported = state.status?.stats?.marketTotalReported || state.marketComps?.totalMarketReported || 0;
   const poolChecked = state.status?.stats?.marketCompsPoolSize || state.marketComps?.poolCount || allWithOther.length;
@@ -522,9 +557,9 @@ function renderFeed() {
       <div class="kpi-sub">Po odfiltrování šumu &amp; kontrole -20%</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Nejvyšší PC flip zisk</div>
+      <div class="kpi-label">Nejvyšší zisk (prodá se hned)</div>
       <div class="kpi-val" style="color:var(--highlight)">${topPcProfit > 0 ? `+${formatCzk(topPcProfit)}` : '—'}</div>
-      <div class="kpi-sub">100% prodej = tržní cena minus 20 %</div>
+      <div class="kpi-sub">Po -20% slevě oproti trhu</div>
     </div>
     <button type="button" class="kpi-card kpi-card-clickable" id="open-seen-listings-kpi" title="Zobrazit seznam všech viděných a porovnaných inzerátů">
       <div class="kpi-label">Porovnání ostatních cen <span class="kpi-action-hint">Zobrazit vše ↗</span></div>
@@ -646,7 +681,7 @@ function renderDealCard(deal) {
 
     const recClass = e.recommendation === 'Nevýhodné' ? 'bad' : e.recommendation === 'Ověřit cenu' ? 'warn' : 'good';
     const profitText = Number.isFinite(e.quickSaleProfitCzk)
-      ? `Po -20%: ${e.quickSaleProfitCzk >= 0 ? '+' : ''}${formatCzk(e.quickSaleProfitCzk)} (trh ${e.netProfitCzk >= 0 ? '+' : ''}${formatCzk(e.netProfitCzk)})`
+      ? `Zisk prodá se hned: ${e.quickSaleProfitCzk >= 0 ? '+' : ''}${formatCzk(e.quickSaleProfitCzk)}`
       : 'Doplnit cenu';
 
     verdictHtml = `
@@ -671,7 +706,7 @@ function renderDealCard(deal) {
           <strong>${formatCzk(e.wholePcEstimateCzk)} / ${formatCzk(e.partsSumCzk)}</strong>
         </div>
         <div class="pc-compare-cell">
-          <span>100% prodej (-20 %)</span>
+          <span>Prodá se hned (-20 %)</span>
           <strong style="color:var(--highlight)">${formatCzk(e.quickSalePriceCzk)}</strong>
         </div>
       </div>
@@ -686,8 +721,8 @@ function renderDealCard(deal) {
       ? `Oprava ~${formatCzk(e.estimatedRepairCostCzk || 25000)}`
       : Number.isFinite(e.quickSaleSavingsCzk)
         ? (e.quickSaleSavingsCzk >= 0
-          ? `100% kauf: +${formatCzk(e.quickSaleSavingsCzk)} pod -20%`
-          : `Úspora ${e.savingsCzk >= 0 ? `+${formatCzk(e.savingsCzk)}` : formatCzk(e.savingsCzk)} vs trh`)
+          ? `Zisk prodá se hned: +${formatCzk(e.quickSaleSavingsCzk)}`
+          : `Nad „prodá se hned“ o ${formatCzk(Math.abs(e.quickSaleSavingsCzk))}`)
         : '—';
 
     const visualCls = e.visualTier === 'excellent' ? 'good' : e.visualTier === 'worn' ? 'bad' : '';
@@ -716,7 +751,7 @@ function renderDealCard(deal) {
           <strong>${formatCzk(e.marketAvgCzk)}</strong>
         </div>
         <div class="pc-compare-cell">
-          <span>100% prodej (-20 %)</span>
+          <span>Prodá se hned (-20 %)</span>
           <strong style="color:var(--highlight)">${formatCzk(e.quickSalePriceCzk)}</strong>
         </div>
       </div>
@@ -727,8 +762,8 @@ function renderDealCard(deal) {
     const medVal = e.marketMedianCzk || e.targetPriceCzk;
     const diffLabel = Number.isFinite(e.quickSaleSavingsCzk)
       ? (e.quickSaleSavingsCzk >= 0
-        ? `Pod -20%: +${formatCzk(e.quickSaleSavingsCzk)}`
-        : Number.isFinite(e.discountPct) ? `${e.discountPct >= 0 ? `-${e.discountPct}%` : `+${Math.abs(e.discountPct)}%`} vs trh` : '')
+        ? `Zisk prodá se hned: +${formatCzk(e.quickSaleSavingsCzk)}`
+        : `Nad „prodá se hned“ o ${formatCzk(Math.abs(e.quickSaleSavingsCzk))}`)
       : '';
 
     verdictHtml = `
@@ -750,7 +785,7 @@ function renderDealCard(deal) {
             <strong>${formatCzk(medVal)}</strong>
           </div>
           <div class="pc-compare-cell">
-            <span>100% prodej (-20 %)</span>
+            <span>Prodá se hned (-20 %)</span>
             <strong style="color:var(--highlight)">${formatCzk(e.quickSalePriceCzk)}</strong>
           </div>
         </div>
@@ -880,7 +915,7 @@ function renderPcBreakdownHtml(e) {
             <td class="num">${formatCzk(e.wholePcEstimateCzk)}</td>
           </tr>
           <tr>
-            <td colspan="3"><strong>100% jistý rychlý prodej (-20 % v celku / díly)</strong></td>
+            <td colspan="3"><strong>Prodá se hned (-20 % v celku / díly)</strong></td>
             <td class="num"><strong style="color:var(--highlight)">${formatCzk(e.quickSaleWholeCzk)} / ${formatCzk(e.quickSalePartsCzk)}</strong></td>
           </tr>
           <tr>
@@ -888,11 +923,7 @@ function renderPcBreakdownHtml(e) {
             <td class="num">${formatCzk(e.wholeFeesCzk)} / ${formatCzk(e.partsFeesCzk)}</td>
           </tr>
           <tr>
-            <td colspan="3">Čistý zisk za běžnou cenu (V celku / Na díly)</td>
-            <td class="num">${Number.isFinite(e.profitWholeCzk) ? `${formatCzk(e.profitWholeCzk)} / ${formatCzk(e.profitPartsCzk)}` : '—'}</td>
-          </tr>
-          <tr>
-            <td colspan="3"><strong>Čistý zisk i po -20% slevě (100% prodej)</strong></td>
+            <td colspan="3"><strong>Zisk prodá se hned (i po -20% slevě)</strong></td>
             <td class="num"><strong>${Number.isFinite(e.quickSaleProfitCzk) ? `${e.quickSaleProfitCzk >= 0 ? '+' : ''}${formatCzk(e.quickSaleProfitCzk)}` : '—'}</strong></td>
           </tr>
         </tfoot>
@@ -932,7 +963,7 @@ function openDealModal(dealId) {
             <tr><td>Technický stav</td><td class="num"><strong>${escapeHtml(e.mechanicalCondition || 'Neuvedeno')}</strong></td></tr>
             <tr><td>Cena v inzerátu</td><td class="num"><strong>${formatCzk(e.buyPriceCzk)}</strong></td></tr>
             <tr><td>Tržní medián ČR</td><td class="num">${formatCzk(e.marketAvgCzk)}</td></tr>
-            <tr><td><strong>100% jistý prodej (-20 %)</strong></td><td class="num"><strong style="color:var(--highlight)">${formatCzk(e.quickSalePriceCzk)}</strong></td></tr>
+            <tr><td><strong>Prodá se hned (-20 %)</strong></td><td class="num"><strong style="color:var(--highlight)">${formatCzk(e.quickSalePriceCzk)}</strong></td></tr>
             <tr><td>Verdikt</td><td class="num"><strong>${escapeHtml(e.recommendation || '—')}</strong></td></tr>
           </tbody>
         </table>
@@ -947,7 +978,7 @@ function openDealModal(dealId) {
             ${e.subjectLabel ? `<tr><td>Rozpoznaný produkt</td><td class="num"><strong>${escapeHtml(e.subjectLabel)}</strong></td></tr>` : ''}
             <tr><td>Cena v inzerátu</td><td class="num"><strong>${formatCzk(e.buyPriceCzk)}</strong></td></tr>
             ${e.marketMedianCzk ? `<tr><td>Tržní medián v ČR</td><td class="num">${formatCzk(e.marketMedianCzk)}</td></tr>` : ''}
-            ${e.quickSalePriceCzk ? `<tr><td><strong>100% jistý prodej (-20 %)</strong></td><td class="num"><strong style="color:var(--highlight)">${formatCzk(e.quickSalePriceCzk)}</strong></td></tr>` : ''}
+            ${e.quickSalePriceCzk ? `<tr><td><strong>Prodá se hned (-20 %)</strong></td><td class="num"><strong style="color:var(--highlight)">${formatCzk(e.quickSalePriceCzk)}</strong></td></tr>` : ''}
             <tr><td>Verdikt</td><td class="num"><strong>${escapeHtml(e.recommendation || '—')}</strong></td></tr>
           </tbody>
         </table>
@@ -968,6 +999,15 @@ function openDealModal(dealId) {
     ? `<div class="deal-age-banner ${escapeHtml(ageMeta.badgeVariant || 'neutral')}"><strong>${ageMeta.isStaleMegaRedFlag ? 'Pozor na stáří inzerátu:' : ageMeta.isNegotiable ? 'Prostor pro smlouvání:' : 'Stáří inzerátu:'}</strong> ${escapeHtml(ageMeta.note)}</div>`
     : '';
 
+  const modalProfitVal = deal.mode === 'pc_flip' ? e.quickSaleProfitCzk : e.quickSaleSavingsCzk;
+  const modalVerdictProfit = e.isNonRunning
+    ? `Oprava ~${formatCzk(e.estimatedRepairCostCzk || 25000)}`
+    : Number.isFinite(modalProfitVal)
+      ? (modalProfitVal >= 0
+        ? `Zisk prodá se hned: +${formatCzk(modalProfitVal)}`
+        : `Nad „prodá se hned“ o ${formatCzk(Math.abs(modalProfitVal))}`)
+      : (e.quickSalePriceCzk ? `Prodá se hned: ${formatCzk(e.quickSalePriceCzk)}` : `${e.score ?? 0}/100`);
+
   document.getElementById('modal-body').innerHTML = `
     <div class="modal-hero">
       <div class="modal-hero-photo">${modalImgHtml}</div>
@@ -978,7 +1018,7 @@ function openDealModal(dealId) {
         </div>
         <div class="verdict-box ${e.score >= 70 ? 'good' : e.score >= 50 ? 'warn' : 'bad'}">
           <span class="verdict-label">${escapeHtml(e.recommendation || '—')}</span>
-          <span class="verdict-profit">${escapeHtml(e.quickSalePriceCzk ? `100% prodej: ${formatCzk(e.quickSalePriceCzk)}` : `${e.score ?? 0}/100`)}</span>
+          <span class="verdict-profit">${escapeHtml(modalVerdictProfit)}</span>
         </div>
         <p class="small" style="margin:0;color:var(--text-sec)">${escapeHtml(e.summaryReason || '')}</p>
       </div>
@@ -1991,7 +2031,7 @@ function runQuickAnalyzer({ withAi = false } = {}) {
   if (mode === 'pc_flip') {
     const recCls = evalRes.recommendation === 'Nevýhodné' || evalRes.recommendation === 'Nevýhodné / Riziko' ? 'bad' : evalRes.recommendation === 'Ověřit cenu' ? 'warn' : 'good';
     const profitLine = Number.isFinite(evalRes.quickSaleProfitCzk)
-      ? `Po -20%: ${evalRes.quickSaleProfitCzk >= 0 ? '+' : ''}${formatCzk(evalRes.quickSaleProfitCzk)} (trh ${evalRes.netProfitCzk >= 0 ? '+' : ''}${formatCzk(evalRes.netProfitCzk)})`
+      ? `Zisk prodá se hned: ${evalRes.quickSaleProfitCzk >= 0 ? '+' : ''}${formatCzk(evalRes.quickSaleProfitCzk)}`
       : 'Doplň nákupní cenu';
 
     resultBox.innerHTML = `
@@ -2015,7 +2055,9 @@ function runQuickAnalyzer({ withAi = false } = {}) {
     const motoDelta = evalRes.isNonRunning
       ? `Oprava ~${formatCzk(evalRes.estimatedRepairCostCzk || 25000)}`
       : Number.isFinite(evalRes.quickSaleSavingsCzk)
-        ? `${evalRes.quickSaleSavingsCzk >= 0 ? `Pod -20%: +${formatCzk(evalRes.quickSaleSavingsCzk)}` : `Úspora vs trh: ${evalRes.savingsCzk >= 0 ? '+' : ''}${formatCzk(evalRes.savingsCzk)}`}`
+        ? (evalRes.quickSaleSavingsCzk >= 0
+          ? `Zisk prodá se hned: +${formatCzk(evalRes.quickSaleSavingsCzk)}`
+          : `Nad „prodá se hned“ o ${formatCzk(Math.abs(evalRes.quickSaleSavingsCzk))}`)
         : '—';
 
     resultBox.innerHTML = `
@@ -2039,7 +2081,7 @@ function runQuickAnalyzer({ withAi = false } = {}) {
             <tr><td>Technický stav</td><td class="num"><strong>${escapeHtml(evalRes.mechanicalCondition || 'Neuvedeno')}</strong></td></tr>
             <tr><td>Cena v inzerátu</td><td class="num"><strong>${formatCzk(evalRes.buyPriceCzk)}</strong></td></tr>
             <tr><td>Tržní medián ČR</td><td class="num">${formatCzk(evalRes.marketAvgCzk)}</td></tr>
-            <tr><td><strong>100% jistý prodej (-20 %)</strong></td><td class="num"><strong style="color:var(--highlight)">${formatCzk(evalRes.quickSalePriceCzk)}</strong></td></tr>
+            <tr><td><strong>Prodá se hned (-20 %)</strong></td><td class="num"><strong style="color:var(--highlight)">${formatCzk(evalRes.quickSalePriceCzk)}</strong></td></tr>
           </tbody>
         </table>
       </div>
@@ -2047,11 +2089,16 @@ function runQuickAnalyzer({ withAi = false } = {}) {
     `;
   } else {
     const recCls = evalRes.score >= 75 ? 'good' : evalRes.score >= 55 ? 'warn' : 'bad';
+    const genProfit = Number.isFinite(evalRes.quickSaleSavingsCzk)
+      ? (evalRes.quickSaleSavingsCzk >= 0
+        ? `Zisk prodá se hned: +${formatCzk(evalRes.quickSaleSavingsCzk)}`
+        : `Nad „prodá se hned“ o ${formatCzk(Math.abs(evalRes.quickSaleSavingsCzk))}`)
+      : (evalRes.quickSalePriceCzk ? `Prodá se hned: ${formatCzk(evalRes.quickSalePriceCzk)}` : '');
     resultBox.innerHTML = `
       ${renderVerdictHeader('Obecné vyhodnocení', `
         <div class="verdict-box ${recCls}">
           <span class="verdict-label">${escapeHtml(evalRes.recommendation || 'Vyhodnoceno')}</span>
-          <span class="verdict-profit">${evalRes.quickSalePriceCzk ? `100% prodej: ${formatCzk(evalRes.quickSalePriceCzk)}` : ''}</span>
+          <span class="verdict-profit">${escapeHtml(genProfit)}</span>
         </div>
       `)}
       ${ageBanner}
@@ -2063,7 +2110,7 @@ function runQuickAnalyzer({ withAi = false } = {}) {
             ${evalRes.subjectLabel ? `<tr><td>Rozpoznaný produkt</td><td class="num"><strong>${escapeHtml(evalRes.subjectLabel)}</strong></td></tr>` : ''}
             <tr><td>Cena v inzerátu</td><td class="num"><strong>${formatCzk(evalRes.buyPriceCzk)}</strong></td></tr>
             ${evalRes.marketMedianCzk ? `<tr><td>Tržní medián ČR</td><td class="num">${formatCzk(evalRes.marketMedianCzk)}</td></tr>` : ''}
-            ${evalRes.quickSalePriceCzk ? `<tr><td><strong>100% jistý prodej (-20 %)</strong></td><td class="num"><strong style="color:var(--highlight)">${formatCzk(evalRes.quickSalePriceCzk)}</strong></td></tr>` : ''}
+            ${evalRes.quickSalePriceCzk ? `<tr><td><strong>Prodá se hned (-20 %)</strong></td><td class="num"><strong style="color:var(--highlight)">${formatCzk(evalRes.quickSalePriceCzk)}</strong></td></tr>` : ''}
             <tr><td>Verdikt</td><td class="num"><strong>${escapeHtml(evalRes.recommendation)}</strong></td></tr>
           </tbody>
         </table>
@@ -2513,6 +2560,14 @@ function setupEventListeners() {
     renderFeed();
   });
 
+  document.getElementById('feed-max-price')?.addEventListener('input', (e) => {
+    const raw = String(e.target.value || '').trim();
+    const num = Number.parseInt(raw, 10);
+    state.maxPriceFilter = raw && Number.isFinite(num) && num > 0 ? num : '';
+    renderFeed();
+    renderHeaderMeta();
+  });
+
   document.getElementById('feed-sort').addEventListener('change', (e) => {
     state.sortBy = e.target.value;
     renderFeed();
@@ -2602,6 +2657,8 @@ function setupEventListeners() {
         saveWatchlistsLocally();
         renderWatchlists();
         renderStatusTab();
+        renderFeed();
+        renderHeaderMeta();
       }
     } else if (editBtn) {
       const wl = wls.find((w) => w.id === editBtn.dataset.id);
@@ -2611,6 +2668,8 @@ function setupEventListeners() {
       saveWatchlistsLocally();
       renderWatchlists();
       renderStatusTab();
+      renderFeed();
+      renderHeaderMeta();
     } else if (removeQueryBtn) {
       const wl = wls.find((w) => w.id === removeQueryBtn.dataset.id);
       const qVal = removeQueryBtn.dataset.query;
@@ -2714,6 +2773,8 @@ function setupEventListeners() {
     document.getElementById('watchlist-editor-card').classList.add('hidden');
     renderWatchlists();
     renderStatusTab();
+    renderFeed();
+    renderHeaderMeta();
   });
 
   document.getElementById('download-watchlists-btn').addEventListener('click', () => {

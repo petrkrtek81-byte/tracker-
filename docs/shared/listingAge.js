@@ -236,10 +236,11 @@ export function analyzeListingAge(listing = {}, evaluation = {}, nowMs = Date.no
   let scoreDelta = 0;
 
   if (ageDays !== null) {
-    // Pokud je inzerát na Bazoši obnovený TOPem a má přes 1000 zhlédnutí přestože je mega cheap, upozorni na to i dříve
-    const toppedZombie = Boolean(isTop && viewsCount !== null && viewsCount >= 1000 && isMegaCheap);
+    // Pokud inzerát visí déle (>= 20–45+ dní) a přesto vychází extrémně levně, jde o červenou vlajku.
+    // U inzerátů mladších než 20 dní skóre nikdy nepenalizujeme (normálně se pošlou dál).
+    const toppedZombie = Boolean(isTop && viewsCount !== null && viewsCount >= 1500 && isMegaCheap && ageDays >= 20);
 
-    if ((isMegaCheap && ageDays >= 45) || (isExtremeSteal && ageDays >= 21) || (toppedZombie && ageDays >= 7)) {
+    if ((isMegaCheap && ageDays >= 45) || (isExtremeSteal && ageDays >= 21) || toppedZombie) {
       status = 'stale_mega_redflag';
       badgeVariant = 'redflag';
       isStaleMegaRedFlag = true;
@@ -252,15 +253,15 @@ export function analyzeListingAge(listing = {}, evaluation = {}, nowMs = Date.no
 
       if (ageDays >= 120) {
         scoreDelta = -22;
-        note = `POZOR (červená vlajka): Cena vychází extrémně levně (100% prodej / velký zisk), ale inzerát visí už ${dateInfo.ageText}. Proč by ho za tu dobu nikdo nekoupil? Prověř skrytou vadu, neaktuálnost, zálohu/splátky nebo podvod.`;
+        note = `POZOR (červená vlajka): Cena vychází extrémně levně (pod „prodá se hned“), ale inzerát visí už ${dateInfo.ageText}. Proč by ho za tu dobu nikdo nekoupil? Prověř skrytou vadu, neaktuálnost, zálohu/splátky nebo podvod.`;
       } else if (ageDays >= 45) {
         scoreDelta = -15;
-        note = `POZOR: Nabídka vychází výrazně pod trhem (mega cheap), ale visí už ${dateInfo.ageText}${viewsCount ? ` (${viewsCount}× zobrazeno)` : ''}. Ověř technický stav a proč se neprodala.`;
+        note = `POZOR: Nabídka je hluboko pod cenou „prodá se hned“, ale visí už ${dateInfo.ageText}${viewsCount ? ` (${viewsCount}× zobrazeno)` : ''}. Ověř technický stav a proč se neprodala.`;
       } else {
         scoreDelta = -8;
         note = `Extrémně výhodná cena a v inzerci už ${dateInfo.ageText}${viewsCount ? ` (${viewsCount}× zobrazeno)` : ''} — raději pečlivě ověř stav a důvod prodeje.`;
       }
-    } else if (ageDays >= 14) {
+    } else if (ageDays >= 20 || (ageDays >= 14 && !isMegaCheap)) {
       status = 'negotiable';
       badgeVariant = 'negotiable';
       isNegotiable = true;
@@ -282,19 +283,9 @@ export function analyzeListingAge(listing = {}, evaluation = {}, nowMs = Date.no
       badgeVariant = 'neutral';
       badgeText = `📅 V inzerci ${dateInfo.ageText}`;
       shortLabel = dateInfo.ageText;
-      isNegotiable = ageDays >= 10;
-      if (isMegaCheap && ageDays >= 7) {
-        note = `V inzerci ${dateInfo.ageText} a výrazně pod trhem — při kontaktu ověř dostupnost a stav.`;
-      }
+      isNegotiable = false;
+      note = '';
     }
-  } else if (isTop && viewsCount !== null && viewsCount >= 1000 && isMegaCheap) {
-    status = 'stale_mega_redflag';
-    badgeVariant = 'redflag';
-    isStaleMegaRedFlag = true;
-    badgeText = `🚩 TOP · ${viewsCount}× zobrazeno přestože mega cheap`;
-    shortLabel = `🚩 ${viewsCount}× zobrazeno`;
-    note = `Inzerát je TOPovaný a vidělo ho už ${viewsCount} lidí přestože vychází extrémně levně — pečlivě ověř možný háček.`;
-    scoreDelta = -12;
   }
 
   return {

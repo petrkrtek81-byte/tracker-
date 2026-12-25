@@ -73,6 +73,7 @@ describe('PWA, GitHub Pages & Config Integrity', () => {
     assert.equal(moto.sources.includes('ebay'), false);
     assert.equal(moto.countryFilter, 'CZ');
     assert.equal(moto.onlyCheap, true);
+    assert.equal(moto.maxPriceCzk, 100000);
 
     const pc = cfg.watchlists.find((w) => w.mode === 'pc_flip');
     assert.ok(pc);
@@ -126,6 +127,7 @@ describe('PWA, GitHub Pages & Config Integrity', () => {
       'monitor-feedback-row',
       'monitor-pat-input',
       'clear-all-deals-btn',
+      'feed-max-price',
       'moto-distance-filter',
       'supabase-status-card',
       'supabase-status-summary',
@@ -179,6 +181,7 @@ describe('PWA, GitHub Pages & Config Integrity', () => {
       'safeImageUrl',
       'renderDealPhotoInner',
       'getDealAgeMeta',
+      'passesWatchlistAndFeedLimits',
       'openSeenListingsModal',
       'renderSeenListingsModal',
       'callGeminiAnalyzerCheck',
@@ -187,5 +190,8 @@ describe('PWA, GitHub Pages & Config Integrity', () => {
     ]) {
       assert.ok(app.includes(symbol), `Chybí symbol ${symbol} v docs/app.js`);
     }
+
+    assert.equal(app.includes('Čistý zisk za běžnou cenu'), false);
+    assert.equal(app.includes('(trh ${'), false);
   });
 });

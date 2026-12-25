@@ -574,13 +574,13 @@ export function evaluatePcFlip(listing, options = {}) {
 
   let summaryReason = '';
   if (recommendation === 'Prodat v celku') {
-    summaryReason = `V celku na trhu ~${formatCzk(wholePcEstimateCzk)}, jistý rychlý prodej (-20 %): ${formatCzk(quickSaleWholeCzk)}. Zisk (trh / -20%): +${formatCzk(profitWholeCzk)} / ${quickSaleProfitWholeCzk >= 0 ? `+${formatCzk(quickSaleProfitWholeCzk)}` : formatCzk(quickSaleProfitWholeCzk)}.`;
+    summaryReason = `Prodá se hned v celku (-20 %): ${formatCzk(quickSaleWholeCzk)} (běžný trh ~${formatCzk(wholePcEstimateCzk)}). Zisk prodá se hned: ${quickSaleProfitWholeCzk >= 0 ? `+${formatCzk(quickSaleProfitWholeCzk)}` : formatCzk(quickSaleProfitWholeCzk)}.`;
   } else if (recommendation === 'Rozprodat na díly') {
-    summaryReason = `Na díly ~${formatCzk(partsSumCzk)} (v celku ${formatCzk(wholePcEstimateCzk)}), 100% prodej (-20 %): ${formatCzk(quickSalePartsCzk)}. Zisk (trh / -20%): +${formatCzk(profitPartsCzk)} / ${quickSaleProfitPartsCzk >= 0 ? `+${formatCzk(quickSaleProfitPartsCzk)}` : formatCzk(quickSaleProfitPartsCzk)}.`;
+    summaryReason = `Prodá se hned na díly (-20 %): ${formatCzk(quickSalePartsCzk)} (běžný trh ~${formatCzk(partsSumCzk)}). Zisk prodá se hned: ${quickSaleProfitPartsCzk >= 0 ? `+${formatCzk(quickSaleProfitPartsCzk)}` : formatCzk(quickSaleProfitPartsCzk)}.`;
   } else if (recommendation === 'Nevýhodné') {
-    summaryReason = `Nevýhodné při ceně ${formatCzk(buyPriceCzk)}: 100% prodej (-20 %) cca ${formatCzk(quickSalePriceCzk)} (marže na trhu ${netProfitCzk >= 0 ? '+' : ''}${formatCzk(netProfitCzk)}).`;
+    summaryReason = `Nevýhodné při ceně ${formatCzk(buyPriceCzk)}: prodá se hned (-20 %) za cca ${formatCzk(quickSalePriceCzk)} (zisk ihned ${quickSaleProfitCzk >= 0 ? '+' : ''}${formatCzk(quickSaleProfitCzk)}).`;
   } else if (recommendation === 'Ověřit cenu') {
-    summaryReason = `Cena neuvedena. Pro 100% jistý flip (-20 % sleva) cílit na nákup pod ${formatCzk(quickSalePriceCzk)}.`;
+    summaryReason = `Cena neuvedena. Pro zisk při prodeji hned (-20 %) cílit na nákup pod ${formatCzk(quickSalePriceCzk)}.`;
   } else {
     summaryReason = 'V textu chybí konkrétní označení CPU a GPU pro spolehlivé nacenění.';
   }
@@ -887,9 +887,15 @@ export function evaluateMotoCross(listing, options = {}) {
     ? ` (z ${marketComps.compsCount} stejných inzerátů)`
     : '';
 
+  const quickNote = Number.isFinite(quickSaleSavingsCzk)
+    ? (quickSaleSavingsCzk >= 0
+      ? ` (zisk prodá se hned: +${formatCzk(quickSaleSavingsCzk)})`
+      : ` (nad „prodá se hned“ o ${formatCzk(Math.abs(quickSaleSavingsCzk))})`)
+    : '';
+
   const summaryReason = buyPriceCzk
-    ? `${specs.model || 'Cross/Enduro'} (${specs.year || 'neznámý r.v.'}${specs.mth ? `, ${specs.mth} mth` : ''}) – trh ~${formatCzk(marketAvgCzk)}${compsNote}, 100% prodej (-20 %): ${formatCzk(quickSalePriceCzk)}.${stateNote}`
-    : `${specs.model || 'Cross/Enduro'} – cena neuvedena, trh ~${formatCzk(marketAvgCzk)}${compsNote}, 100% prodej (-20 %): ${formatCzk(quickSalePriceCzk)}.${stateNote}`;
+    ? `${specs.model || 'Cross/Enduro'} (${specs.year || 'neznámý r.v.'}${specs.mth ? `, ${specs.mth} mth` : ''}) – prodá se hned (-20 %): ${formatCzk(quickSalePriceCzk)}${quickNote}, trh ~${formatCzk(marketAvgCzk)}${compsNote}.${stateNote}`
+    : `${specs.model || 'Cross/Enduro'} – cena neuvedena, prodá se hned (-20 %): ${formatCzk(quickSalePriceCzk)}, trh ~${formatCzk(marketAvgCzk)}${compsNote}.${stateNote}`;
 
   return {
     mode: 'moto_cross',
@@ -1015,9 +1021,9 @@ export function evaluateGeneralDeal(listing, watchlist = {}, options = {}) {
 
   let summaryReason = '';
   if (marketMedianCzk && buyPriceCzk) {
-    summaryReason = `Tržní medián ~${formatCzk(marketMedianCzk)}${compsLabel}, 100% jistý prodej (-20 %): ${formatCzk(quickSalePriceCzk)}. ${quickSaleSavingsCzk >= 0 ? `Pod 100% cenou o +${formatCzk(quickSaleSavingsCzk)}` : `${discountPct >= 0 ? `Pod trhem o ${discountPct}%` : `Nad trhem o ${Math.abs(discountPct)}%`}`}.`;
+    summaryReason = `Prodá se hned (-20 %): ${formatCzk(quickSalePriceCzk)} (trh ~${formatCzk(marketMedianCzk)}${compsLabel}). ${quickSaleSavingsCzk >= 0 ? `Zisk prodá se hned: +${formatCzk(quickSaleSavingsCzk)}` : `Nad „prodá se hned“ o ${formatCzk(Math.abs(quickSaleSavingsCzk))}`}.`;
   } else if (explicitTarget && buyPriceCzk) {
-    summaryReason = `Cena ${formatCzk(buyPriceCzk)} vs zadaný strop ${formatCzk(explicitTarget)} (jistý prodej -20 %: ${formatCzk(quickSalePriceCzk)}).`;
+    summaryReason = `Cena ${formatCzk(buyPriceCzk)} vs zadaný strop ${formatCzk(explicitTarget)} (prodá se hned -20 %: ${formatCzk(quickSalePriceCzk)}).`;
   } else {
     summaryReason = `Nalezeno pro „${matchedQuery || listing.title}“ – zatím bez dostatku stejných inzerátů pro tržní medián.`;
   }
@@ -1194,6 +1200,33 @@ export function evaluateListing(listing, watchlist = {}, options = {}) {
 
   if (baseEval.filteredOut) {
     return { ...baseEval, isFaktCheap: false, isOtherCheap: false };
+  }
+
+  const maxAllowed = Number(watchlist.maxPriceCzk);
+  const minAllowed = Number(watchlist.minPriceCzk);
+  if (Number.isFinite(baseEval.buyPriceCzk) && baseEval.buyPriceCzk > 0) {
+    if (Number.isFinite(maxAllowed) && maxAllowed > 0 && baseEval.buyPriceCzk > maxAllowed) {
+      return {
+        ...baseEval,
+        filteredOut: true,
+        filterReason: `Cena nad limitem (${Math.round(baseEval.buyPriceCzk)} > ${Math.round(maxAllowed)} Kč)`,
+        score: 0,
+        recommendation: 'Vyřazeno filtrem',
+        isFaktCheap: false,
+        isOtherCheap: false
+      };
+    }
+    if (Number.isFinite(minAllowed) && minAllowed > 0 && baseEval.buyPriceCzk < minAllowed) {
+      return {
+        ...baseEval,
+        filteredOut: true,
+        filterReason: `Cena pod limitem (${Math.round(baseEval.buyPriceCzk)} < ${Math.round(minAllowed)} Kč)`,
+        score: 0,
+        recommendation: 'Vyřazeno filtrem',
+        isFaktCheap: false,
+        isOtherCheap: false
+      };
+    }
   }
 
   const listingAge = analyzeListingAge(listing, baseEval, nowMs);
