@@ -25,6 +25,7 @@ describe('PWA, GitHub Pages & Config Integrity', () => {
       'docs/icons/icon-512.png',
       'docs/icons/apple-touch-icon.png',
       'docs/shared/czGeo.js',
+      'docs/shared/urlParser.js',
       'docs/data/deals.json',
       'docs/data/status.json',
       'docs/data/watchlists.json',
@@ -83,7 +84,7 @@ describe('PWA, GitHub Pages & Config Integrity', () => {
 
   it('scan.yml běží každých 10 minut a předává Supabase secrets', async () => {
     const yml = await readFile(resolve(ROOT, '.github/workflows/scan.yml'), 'utf8');
-    assert.match(yml, /\*\/10 \* \* \* \*/);
+    assert.match(yml, /(?:6,16,26,36,46,56|\*\/10) \* \* \* \*/);
     assert.match(yml, /SUPABASE_URL/);
     assert.match(yml, /SUPABASE_SERVICE_ROLE_KEY/);
   });
@@ -121,11 +122,18 @@ describe('PWA, GitHub Pages & Config Integrity', () => {
       'monitor-backup-text',
       'monitor-toggle-btn',
       'monitor-scan-now-btn',
+      'monitor-feedback-row',
+      'monitor-pat-input',
       'clear-all-deals-btn',
       'moto-distance-filter',
       'supabase-status-card',
       'supabase-status-summary',
       'supabase-status-badge',
+      'az-url',
+      'az-fetch-url-btn',
+      'az-photo-dropzone',
+      'az-photo-input',
+      'az-gemini-key',
       'intro-splash',
     ]) {
       assert.ok(html.includes(`id="${id}"`), `Chybí element #${id} v docs/index.html`);
@@ -135,6 +143,7 @@ describe('PWA, GitHub Pages & Config Integrity', () => {
     assert.match(css, /\.btn-notify-on\b/);
     assert.match(css, /\.monitor-bar\b/);
     assert.match(css, /\.intro-splash\b/);
+    assert.match(css, /\.az-photo-dropzone\b/);
 
     for (const symbol of [
       'NOTIFY_PREFS_KEY',
@@ -148,6 +157,9 @@ describe('PWA, GitHub Pages & Config Integrity', () => {
       'renderMonitorControlBar',
       'handleToggleMonitor',
       'handleClearAllDeals',
+      'handleAnalyzeUrl',
+      'handleAnalyzerPhotoFiles',
+      'probeGitHubLiveRun',
       'initIntroSplash',
     ]) {
       assert.ok(app.includes(symbol), `Chybí symbol ${symbol} v docs/app.js`);

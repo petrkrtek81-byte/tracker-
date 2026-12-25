@@ -104,6 +104,14 @@
             <button type="button" class="btn btn-ghost btn-sm btn-danger-soft" id="clear-all-deals-btn">Smazat vše</button>
           </div>
         </div>
+        <div class="monitor-feedback hidden" id="monitor-feedback-row">
+          <span id="monitor-feedback-text" class="small muted"></span>
+          <div class="monitor-feedback-actions">
+            <input type="password" id="monitor-pat-input" class="input input-sm" placeholder="GitHub PAT (github_pat_...)" autocomplete="off">
+            <button type="button" class="btn btn-primary btn-xs" id="monitor-pat-save-btn">Uložit &amp; spustit</button>
+            <a href="https://github.com/petrkrtek81-byte/tracker-/actions/workflows/scan.yml" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-xs">Actions ↗</a>
+          </div>
+        </div>
       </div>
 
       <div class="kpi-strip" id="feed-kpis"></div>
@@ -279,14 +287,46 @@
     <section id="tab-analyzer" class="tab-panel">
       <div class="section-header">
         <div>
-          <h2>Rychlý Analyzátor (i offline)</h2>
-          <p class="muted">Vlož zkopírovaný text inzerátu (např. z Facebook Marketplace nebo Bazoše). Okamžitě spočítá stáří PC, cenu v celku vs. rozprodej na díly, nebo ověří cross motorku proti českému ceníku.</p>
+          <h2>Rychlý Analyzátor (odkaz · fotka · text)</h2>
+          <p class="muted">Vlož odkaz na inzerát, nahraj nebo vlož (Ctrl+V) fotku či screenshot z mobilu, nebo zkopíruj popis. Spočítá cenu v celku vs. po dílech nebo prověří motorku proti českému trhu.</p>
         </div>
       </div>
 
       <div class="analyzer-layout">
         <div class="surface-card">
           <div class="form-grid">
+            <div class="field">
+              <span>Odkaz na inzerát (Bazoš, eBay, FB Marketplace…)</span>
+              <div class="az-url-row">
+                <input type="url" id="az-url" class="input" placeholder="https://motorky.bazos.cz/inzerat/... nebo https://pc.bazos.cz/...">
+                <button type="button" class="btn btn-secondary btn-sm" id="az-fetch-url-btn">Načíst odkaz</button>
+                <a id="az-open-url-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm hidden">Otevřít ↗</a>
+              </div>
+              <small class="hint hidden" id="az-url-status"></small>
+            </div>
+
+            <div class="field">
+              <span>Fotka nebo screenshot inzerátu (nahrát, přetáhnout nebo Ctrl+V)</span>
+              <div class="az-photo-dropzone" id="az-photo-dropzone" tabindex="0" role="button" aria-label="Nahrát nebo vložit fotku inzerátu">
+                <input type="file" id="az-photo-input" accept="image/*" multiple class="hidden">
+                <div class="az-photo-empty" id="az-photo-empty">
+                  <span class="az-photo-plus">+</span>
+                  <div>
+                    <strong>Vybrat fotku / screenshot z mobilu</strong>
+                    <div class="hint">Podporuje iPhone galerii, přetažení souboru i vložení ze schránky</div>
+                  </div>
+                </div>
+                <div class="az-photo-previews hidden" id="az-photo-previews"></div>
+              </div>
+              <div class="az-photo-toolbar hidden" id="az-photo-toolbar">
+                <span class="small muted" id="az-photo-status"></span>
+                <div class="az-photo-btns">
+                  <button type="button" class="btn btn-secondary btn-xs" id="az-rescan-photo-btn">↻ Znovu přečíst fotku</button>
+                  <button type="button" class="btn btn-ghost btn-xs btn-danger-soft" id="az-clear-photo-btn">Odebrat fotku</button>
+                </div>
+              </div>
+            </div>
+
             <div class="field-row-3">
               <label class="field">
                 <span>Režim analýzy</span>
@@ -315,8 +355,8 @@
             </div>
 
             <label class="field">
-              <span>Vložený text inzerátu</span>
-              <textarea id="az-text" class="textarea" rows="8" placeholder="Vlož nadpis a popis z Facebook Marketplace, Bazoše nebo eBay… Např.: Herní PC Ryzen 5 5600, RTX 3060 Ti, 16GB DDR4, 1TB NVMe SSD, MSI B550, Seasonic 650W, cena 10 900 Kč"></textarea>
+              <span>Text inzerátu (vyplní se i z fotky / odkazu)</span>
+              <textarea id="az-text" class="textarea" rows="7" placeholder="Vlož text z inzerátu, nebo nahraj fotku / odkaz výše… Např.: Herní PC Ryzen 5 5600, RTX 3060 Ti, 16GB DDR4, 1TB NVMe SSD, MSI B550, Seasonic 650W, 10 900 Kč"></textarea>
             </label>
 
             <div class="form-actions">
@@ -324,13 +364,23 @@
               <button type="button" class="btn btn-secondary hidden" id="az-save-local-btn">+ Uložit do mých nálezů</button>
               <button type="button" class="btn btn-ghost" id="az-clear-btn">Vyčistit</button>
             </div>
+
+            <details class="gh-sync-box" id="az-ai-box">
+              <summary>Volitelné: AI hodnocení fotky (Gemini klíč jen v prohlížeči)</summary>
+              <p class="muted small">Bez klíče funguje automatické čtení textu (OCR) ze screenshotů zdarma. S bezplatným klíčem z Google AI Studio dokáže analyzátor z fotky poznat i vzhled motorky nebo kompletnost PC.</p>
+              <div class="inline-add-row">
+                <input type="password" id="az-gemini-key" class="input" placeholder="AIza... (volitelné, ukládá se jen lokálně)" autocomplete="off">
+                <button type="button" class="btn btn-secondary btn-sm" id="az-save-gemini-btn">Uložit</button>
+              </div>
+              <small class="hint" id="az-gemini-status"></small>
+            </details>
           </div>
         </div>
 
         <div class="surface-card" id="az-result-box">
           <div class="empty-state">
             <h3>Výsledek analýzy</h3>
-            <p class="muted">Vlož text inzerátu vlevo pro okamžitý výpočet.</p>
+            <p class="muted">Vlož odkaz, fotku nebo text inzerátu vlevo pro okamžitý výpočet.</p>
           </div>
         </div>
       </div>

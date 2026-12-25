@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dealradar-cz-v10';
+const CACHE_NAME = 'dealradar-cz-v11';
 
 const APP_SHELL_ASSETS = [
   './',
@@ -16,6 +16,7 @@ const APP_SHELL_ASSETS = [
   './shared/filters.js',
   './shared/marketComps.js',
   './shared/valuation.js',
+  './shared/urlParser.js',
   './shared/fbLinks.js',
   './data/deals.json',
   './data/status.json',
@@ -45,6 +46,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   const isIcon = url.pathname.includes('/icons/');
+  const isLiveData = url.pathname.includes('/data/');
 
   if (isIcon) {
     event.respondWith(
@@ -61,7 +63,7 @@ self.addEventListener('fetch', (event) => {
 
   // Network-first pro aktuální data i kód PWA s okamžitým offline fallbackem z cache
   event.respondWith(
-    fetch(req, { cache: 'no-cache' })
+    fetch(req, { cache: isLiveData ? 'no-store' : 'no-cache' })
       .then((res) => {
         if (res && res.ok) {
           const copy = res.clone();

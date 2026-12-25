@@ -1,5 +1,6 @@
 import { DEFAULT_RATES, formatCzk, parsePriceFromText } from './shared/currency.js';
 import { evaluateListing } from './shared/valuation.js';
+import { extractListingFromHtml, parseListingUrl } from './shared/urlParser.js';
 import { FB_CITIES, generateFacebookSearchLinks } from './shared/fbLinks.js';
 
 const LOCAL_DEALS_KEY = 'dealradar_local_deals_v1';
@@ -7,6 +8,7 @@ const WATCHLISTS_OVERRIDE_KEY = 'dealradar_watchlists_override_v1';
 const GH_SETTINGS_KEY = 'dealradar_gh_settings_v1';
 const NOTIFY_PREFS_KEY = 'dealradar_notify_prefs_v1';
 const MONITOR_PREFS_KEY = 'dealradar_monitor_prefs_v1';
+const GEMINI_KEY_STORAGE = 'dealradar_az_gemini_v1';
 
 const MODE_LABELS = {
   pc_flip: 'Levné PC',
@@ -69,6 +71,9 @@ const state = {
   fbCity: 'prague',
   monitorPrefs: loadMonitorPrefs(),
   supabaseLive: null,
+  ghLiveRun: null,
+  analyzerPhotos: [],
+  analyzerPhotoNote: '',
   deferredInstallPrompt: null,
   lastAnalyzerResult: null
 };
@@ -119,12 +124,13 @@ function getRates() {
 }
 
 async function fetchInitialData() {
-  const opts = { cache: 'no-cache' };
+  const ts = Date.now();
+  const opts = { cache: 'no-store' };
   const [dealsRes, statusRes, wlRes, compsRes] = await Promise.allSettled([
-    fetch('./data/deals.json', opts).then((r) => (r.ok ? r.json() : null)),
-    fetch('./data/status.json', opts).then((r) => (r.ok ? r.json() : null)),
-    fetch('./data/watchlists.json', opts).then((r) => (r.ok ? r.json() : null)),
-    fetch('./data/market_comps.json', opts).then((r) => (r.ok ? r.json() : null))
+    fetch(`./data/deals.json?t=${ts}`, opts).then((r) => (r.ok ? r.json() : null)),
+    fetch(`./data/status.json?t=${ts}`, opts).then((r) => (r.ok ? r.json() : null)),
+    fetch(`./data/watchlists.json?t=${ts}`, opts).then((r) => (r.ok ? r.json() : null)),
+    fetch(`./data/market_comps.json?t=${ts}`, opts).then((r) => (r.ok ? r.json() : null))
   ]);
 
   if (dealsRes.status === 'fulfilled' && dealsRes.value) {
@@ -153,10 +159,45 @@ async function fetchInitialData() {
   updateNotificationUi();
   checkNewDealsAndNotify(getCombinedDeals().filter((d) => !d.isManual));
 
-  probeSupabaseLiveStatus().then(() => {
+  Promise.allSettled([probeSupabaseLiveStatus(), probeGitHubLiveRun()]).then(() => {
+    renderHeaderMeta();
     renderMonitorControlBar();
     renderStatusTab();
   });
+}
+
+async function probeGitHubLiveRun() {
+  const ghSaved = loadJsonStorage(GH_SETTINGS_KEY, {});
+  const repo = String(document.getElementById('gh-repo')?.value.trim() || ghSaved.repo || inferRepoFromLocation() || state.status?.repository || '').trim();
+  if (!repo || !repo.includes('/')) {
+    state.ghLiveRun = null;
+    return null;
+  }
+  const token = String(document.getElementById('gh-token')?.value.trim() || ghSaved.token || '').trim();
+  const headers = { Accept: 'application/vnd.github+json' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/scan.yml/runs?per_page=1`, {
+      headers,
+      cache: 'no-store'
+    });
+    if (!res.ok) return state.ghLiveRun;
+    const data = await res.json();
+    const run = Array.isArray(data?.workflow_runs) ? data.workflow_runs[0] : null;
+    if (run) {
+      state.ghLiveRun = {
+        id: run.id,
+        status: run.status,
+        conclusion: run.conclusion,
+        createdAt: run.created_at,
+        updatedAt: run.updated_at,
+        htmlUrl: run.html_url
+      };
+    }
+    return state.ghLiveRun;
+  } catch {
+    return state.ghLiveRun;
+  }
 }
 
 async function probeSupabaseLiveStatus() {
@@ -249,10 +290,47 @@ function getSupabaseBackupSummaryText(st) {
   return 'Supabase čeká na nastavení';
 }
 
+function getEffectiveLastRunIso() {
+  const candidates = [
+    state.status?.lastRunAt,
+    state.supabaseLive?.latestRun?.ran_at
+  ].filter(Boolean);
+  let bestIso = null;
+  let bestTs = 0;
+  for (const iso of candidates) {
+    const ts = new Date(iso).getTime();
+    if (Number.isFinite(ts) && ts > bestTs) {
+      bestTs = ts;
+      bestIso = iso;
+    }
+  }
+  return bestIso;
+}
+
+function setMonitorFeedback(message = '', { showPatInput = false } = {}) {
+  const row = document.getElementById('monitor-feedback-row');
+  const txt = document.getElementById('monitor-feedback-text');
+  const patInput = document.getElementById('monitor-pat-input');
+  const patBtn = document.getElementById('monitor-pat-save-btn');
+  if (!row || !txt) return;
+  if (!message) {
+    row.classList.add('hidden');
+    return;
+  }
+  txt.textContent = message;
+  if (patInput) patInput.classList.toggle('hidden', !showPatInput);
+  if (patBtn) patBtn.classList.toggle('hidden', !showPatInput);
+  row.classList.remove('hidden');
+}
+
 function renderMonitorControlBar() {
   const st = state.status;
   const active = state.monitorPrefs?.active !== false && st?.paused !== true;
   const intervalMin = st?.scanIntervalMinutes || state.watchlistsConfig?.settings?.scanIntervalMinutes || 10;
+  const lastRunIso = getEffectiveLastRunIso();
+  const staleMin = lastRunIso ? Math.round((Date.now() - new Date(lastRunIso).getTime()) / 60000) : null;
+  const ghRunning = state.ghLiveRun?.status === 'queued' || state.ghLiveRun?.status === 'in_progress';
+  const hasPat = Boolean(document.getElementById('gh-token')?.value.trim() || loadJsonStorage(GH_SETTINGS_KEY, {}).token);
 
   const badgeEl = document.getElementById('monitor-state-badge');
   const toggleBtn = document.getElementById('monitor-toggle-btn');
@@ -261,18 +339,30 @@ function renderMonitorControlBar() {
   const backupEl = document.getElementById('monitor-backup-text');
 
   if (badgeEl) {
-    badgeEl.className = `monitor-pill ${active ? 'monitor-pill-on' : 'monitor-pill-off'}`;
-    badgeEl.textContent = active ? `● Hlídání AKTIVNÍ (${intervalMin} min)` : '○ Hlídání POZASTAVENO';
+    if (ghRunning) {
+      badgeEl.className = 'monitor-pill monitor-pill-on';
+      badgeEl.textContent = '● Probíhá sken na GitHubu…';
+    } else if (!active) {
+      badgeEl.className = 'monitor-pill monitor-pill-off';
+      badgeEl.textContent = '○ Hlídání POZASTAVENO';
+    } else if (staleMin !== null && staleMin >= 22) {
+      badgeEl.className = 'monitor-pill monitor-pill-off';
+      badgeEl.textContent = `○ Cron zpožděn (${formatRelativeTime(lastRunIso)})`;
+    } else {
+      badgeEl.className = 'monitor-pill monitor-pill-on';
+      badgeEl.textContent = `● Hlídání AKTIVNÍ (${intervalMin} min)`;
+    }
   }
+
   if (toggleBtn) {
     toggleBtn.textContent = active ? 'Pozastavit hlídání' : `Zapnout hlídání (${intervalMin} min)`;
     toggleBtn.className = `btn btn-sm ${active ? 'btn-secondary' : 'btn-primary'}`;
   }
 
   if (lastCheckEl) {
-    if (st?.lastRunAt) {
-      const hm = new Date(st.lastRunAt).toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
-      lastCheckEl.textContent = `Poslední kontrola: ${formatRelativeTime(st.lastRunAt)} (${hm})`;
+    if (lastRunIso) {
+      const hm = new Date(lastRunIso).toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
+      lastCheckEl.textContent = `Poslední kontrola: ${formatRelativeTime(lastRunIso)} (${hm})`;
     } else if (st?.clearedAt) {
       lastCheckEl.textContent = `Smazáno (${formatRelativeTime(st.clearedAt)}) — čeká na další sken`;
     } else {
@@ -281,35 +371,49 @@ function renderMonitorControlBar() {
   }
 
   if (nextCheckEl) {
-    if (!active) {
+    if (ghRunning) {
+      nextCheckEl.textContent = 'Stahuji Bazoš & ověřuji ceny (~20 s)…';
+    } else if (!active) {
       nextCheckEl.textContent = 'Automatická kontrola pozastavena';
-    } else if (st?.lastRunAt) {
-      const nextTs = new Date(st.lastRunAt).getTime() + intervalMin * 60000;
+    } else if (staleMin !== null && staleMin >= 22) {
+      nextCheckEl.textContent = 'GitHub free cron pozdržel spuštění · klikni „Zkontrolovat teď“';
+    } else if (lastRunIso) {
+      const nextTs = new Date(lastRunIso).getTime() + intervalMin * 60000;
       const remMin = Math.ceil((nextTs - Date.now()) / 60000);
       nextCheckEl.textContent = remMin > 0
         ? `Interval: každých ${intervalMin} min (další za ~${remMin} min)`
-        : `Interval: každých ${intervalMin} min (další běh každou chvíli)`;
+        : `Interval: každých ${intervalMin} min (další běh za chvíli)`;
     } else {
       nextCheckEl.textContent = `Interval: každých ${intervalMin} min`;
     }
   }
 
   if (backupEl) {
-    const ghIso = st?.backup?.githubSyncedAt || st?.lastRunAt || st?.clearedAt;
+    const ghIso = st?.backup?.githubSyncedAt || lastRunIso || st?.clearedAt;
     const ghText = ghIso ? `GitHub ${formatRelativeTime(ghIso)}` : 'GitHub připraven';
     const supaText = getSupabaseBackupSummaryText(st);
     backupEl.textContent = `Záloha: ${ghText} · ${supaText}`;
+  }
+
+  if (!ghRunning && active && staleMin !== null && staleMin >= 22) {
+    setMonitorFeedback(
+      hasPat
+        ? 'GitHub free cron tento interval opozdil. Kliknutím na „Zkontrolovat teď“ spustíš sken hned.'
+        : 'GitHub free cron občas pozdrží běh (i o pár hodin). Pro okamžité spuštění tlačítkem zadej GitHub PAT (uloží se jen zde) nebo otevři Actions:',
+      { showPatInput: !hasPat }
+    );
   }
 }
 
 function renderHeaderMeta() {
   const el = document.getElementById('header-scan-meta');
+  const lastRunIso = getEffectiveLastRunIso();
   const poolInfo = state.status?.stats?.marketCompsPoolSize
     ? ` · porovnáno ${state.status.stats.marketCompsPoolSize.toLocaleString('cs-CZ')} cen`
     : '';
   const shownCount = getCombinedDeals().length;
-  if (state.status?.lastRunAt) {
-    el.textContent = `Kontrola: ${formatRelativeTime(state.status.lastRunAt)} · ${shownCount} nabídek${poolInfo}`;
+  if (lastRunIso) {
+    el.textContent = `Kontrola: ${formatRelativeTime(lastRunIso)} · ${shownCount} nabídek${poolInfo}`;
   } else {
     el.textContent = `${shownCount} nabídek${poolInfo}`;
   }
@@ -957,20 +1061,44 @@ async function saveWatchlistsToGitHub() {
   }
 }
 
-async function triggerGitHubScan() {
+let activeScanPollTimer = null;
+
+async function pollGitHubScanUntilDone() {
+  if (activeScanPollTimer) clearInterval(activeScanPollTimer);
+  let attempts = 0;
+  activeScanPollTimer = setInterval(async () => {
+    attempts++;
+    const run = await probeGitHubLiveRun();
+    renderMonitorControlBar();
+    if ((run && run.status === 'completed') || attempts >= 18) {
+      clearInterval(activeScanPollTimer);
+      activeScanPollTimer = null;
+      await fetchInitialData();
+      setMonitorFeedback(run?.conclusion === 'success' ? 'Kontrola dokončena a data aktualizována.' : '', { showPatInput: false });
+    }
+  }, 4000);
+}
+
+async function triggerGitHubScan({ silent = false } = {}) {
   const statusEl = document.getElementById('gh-sync-status');
-  const repo = document.getElementById('gh-repo').value.trim();
-  const branch = document.getElementById('gh-branch').value.trim() || 'main';
-  const token = document.getElementById('gh-token').value.trim();
+  const ghSaved = loadJsonStorage(GH_SETTINGS_KEY, {});
+  const repo = String(document.getElementById('gh-repo')?.value.trim() || ghSaved.repo || inferRepoFromLocation() || '').trim();
+  const branch = String(document.getElementById('gh-branch')?.value.trim() || ghSaved.branch || 'main').trim();
+  const token = String(document.getElementById('gh-token')?.value.trim() || document.getElementById('monitor-pat-input')?.value.trim() || ghSaved.token || '').trim();
 
   if (!repo || !token) {
-    statusEl.className = 'status-msg small error';
-    statusEl.textContent = 'Pro spuštění skenu vyplň repozitář a GitHub PAT token.';
-    return;
+    if (!silent && statusEl) {
+      statusEl.className = 'status-msg small error';
+      statusEl.textContent = 'Pro spuštění skenu vyplň repozitář a GitHub PAT token.';
+    }
+    return { ok: false, error: 'missing_pat' };
   }
 
-  statusEl.className = 'status-msg small';
-  statusEl.textContent = 'Spouštím GitHub Actions workflow…';
+  if (!silent && statusEl) {
+    statusEl.className = 'status-msg small';
+    statusEl.textContent = 'Spouštím GitHub Actions workflow…';
+  }
+  setMonitorFeedback('Spouštím kontrolu na GitHub Actions…', { showPatInput: false });
 
   try {
     const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/scan.yml/dispatches`, {
@@ -983,32 +1111,412 @@ async function triggerGitHubScan() {
       body: JSON.stringify({ ref: branch })
     });
     if (res.status !== 204) throw new Error(`HTTP ${res.status}`);
-    statusEl.className = 'status-msg small';
-    statusEl.textContent = 'Sken spuštěn! Za cca 25–40 s klikni na „Obnovit“.';
+    if (!silent && statusEl) {
+      statusEl.className = 'status-msg small';
+      statusEl.textContent = 'Sken spuštěn! Výsledky se za ~25 s načtou automaticky.';
+    }
+    state.ghLiveRun = { status: 'queued', createdAt: new Date().toISOString() };
+    renderMonitorControlBar();
+    setMonitorFeedback('Sken běží na GitHub Actions (~25 s), výsledky se pak načtou samy…', { showPatInput: false });
+    pollGitHubScanUntilDone();
+    return { ok: true };
   } catch (err) {
-    statusEl.className = 'status-msg small error';
-    statusEl.textContent = `Nepodařilo se spustit sken: ${err.message}`;
+    if (!silent && statusEl) {
+      statusEl.className = 'status-msg small error';
+      statusEl.textContent = `Nepodařilo se spustit sken: ${err.message}`;
+    }
+    setMonitorFeedback(`Nepodařilo se spustit sken (${err.message}). Zkontroluj oprávnění GitHub PAT (Actions: Read & write).`, { showPatInput: true });
+    return { ok: false, error: err.message };
   }
 }
 
-// ---------- QUICK ANALYZER TAB ----------
+// ---------- QUICK ANALYZER TAB (URL + FOTO + TEXT) ----------
+let tesseractLoaderPromise = null;
+
+function loadTesseractGlobal() {
+  if (typeof window !== 'undefined' && window.Tesseract) return Promise.resolve(window.Tesseract);
+  if (tesseractLoaderPromise) return tesseractLoaderPromise;
+  tesseractLoaderPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    script.async = true;
+    script.onload = () => {
+      if (window.Tesseract) resolve(window.Tesseract);
+      else reject(new Error('Tesseract se nenačetl'));
+    };
+    script.onerror = () => reject(new Error('Nepodařilo se stáhnout modul OCR'));
+    document.head.appendChild(script);
+  });
+  return tesseractLoaderPromise;
+}
+
+function fileToResizedPhoto(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Chyba čtení souboru'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Neplatný formát obrázku'));
+      img.onload = () => {
+        const maxSide = 1480;
+        const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+        const width = Math.max(1, Math.round((img.width || 1) * scale));
+        const height = Math.max(1, Math.round((img.height || 1) * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        let avgLuma = 128;
+        try {
+          const sample = ctx.getImageData(0, 0, Math.min(width, 64), Math.min(height, 64)).data;
+          let sum = 0;
+          for (let i = 0; i < sample.length; i += 4) {
+            sum += 0.299 * sample[i] + 0.587 * sample[i + 1] + 0.114 * sample[i + 2];
+          }
+          avgLuma = Math.round(sum / (sample.length / 4));
+        } catch {
+          // ignore
+        }
+        resolve({
+          name: file.name || 'screenshot.jpg',
+          width: img.width || width,
+          height: img.height || height,
+          avgLuma,
+          mimeType: 'image/jpeg',
+          dataUrl: canvas.toDataURL('image/jpeg', 0.86)
+        });
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function setAnalyzerUrlStatus(msg = '', isError = false) {
+  const el = document.getElementById('az-url-status');
+  if (!el) return;
+  if (!msg) {
+    el.classList.add('hidden');
+    el.textContent = '';
+    return;
+  }
+  el.classList.remove('hidden');
+  el.style.color = isError ? '#d4d4d8' : '';
+  el.textContent = msg;
+}
+
+function setAnalyzerPhotoStatus(msg = '') {
+  const el = document.getElementById('az-photo-status');
+  if (el) el.textContent = msg;
+}
+
+function renderAnalyzerPhotoThumbs() {
+  const emptyEl = document.getElementById('az-photo-empty');
+  const previewsEl = document.getElementById('az-photo-previews');
+  const toolbarEl = document.getElementById('az-photo-toolbar');
+  if (!emptyEl || !previewsEl || !toolbarEl) return;
+
+  if (!state.analyzerPhotos.length) {
+    emptyEl.classList.remove('hidden');
+    previewsEl.classList.add('hidden');
+    previewsEl.innerHTML = '';
+    toolbarEl.classList.add('hidden');
+    setAnalyzerPhotoStatus('');
+    return;
+  }
+
+  emptyEl.classList.add('hidden');
+  previewsEl.classList.remove('hidden');
+  toolbarEl.classList.remove('hidden');
+  previewsEl.innerHTML = state.analyzerPhotos.map((p, idx) => `
+    <div class="az-photo-thumb" title="${escapeHtml(p.name)} (${p.width}×${p.height})">
+      <img src="${p.dataUrl}" alt="Fotka inzerátu ${idx + 1}">
+    </div>
+  `).join('');
+}
+
+async function handleAnalyzeUrl({ tryRemoteFetch = true } = {}) {
+  const urlInput = document.getElementById('az-url');
+  const openBtn = document.getElementById('az-open-url-btn');
+  const rawUrl = urlInput?.value.trim() || '';
+  if (!rawUrl) {
+    if (openBtn) openBtn.classList.add('hidden');
+    setAnalyzerUrlStatus('');
+    return;
+  }
+
+  const parsed = parseListingUrl(rawUrl);
+  if (!parsed) {
+    if (openBtn) openBtn.classList.add('hidden');
+    setAnalyzerUrlStatus('Zadej prosím platný odkaz začínající https://…', true);
+    return;
+  }
+
+  if (openBtn) {
+    openBtn.href = safeExternalUrl(parsed.url);
+    openBtn.classList.remove('hidden');
+  }
+
+  const modeEl = document.getElementById('az-mode');
+  const curEl = document.getElementById('az-currency');
+  const textEl = document.getElementById('az-text');
+  const priceEl = document.getElementById('az-price');
+
+  if (parsed.suggestedMode && modeEl) modeEl.value = parsed.suggestedMode;
+  if (parsed.suggestedCurrency && curEl) curEl.value = parsed.suggestedCurrency;
+
+  if (parsed.slugTitle && textEl && !textEl.value.trim()) {
+    textEl.value = parsed.slugTitle;
+    runQuickAnalyzer();
+  }
+
+  if (!tryRemoteFetch) {
+    setAnalyzerUrlStatus(`Rozpoznán odkaz (${parsed.sourceLabel}).`);
+    return;
+  }
+
+  const fetchBtn = document.getElementById('az-fetch-url-btn');
+  if (fetchBtn) {
+    fetchBtn.disabled = true;
+    fetchBtn.textContent = 'Načítám…';
+  }
+  setAnalyzerUrlStatus(`Zkouším stáhnout detail z ${parsed.sourceLabel}…`);
+
+  let fetchedListing = null;
+  try {
+    const supaUrl = String(state.watchlistsConfig?.settings?.supabaseUrl || '').replace(/\/+$/, '');
+    const supaKey = String(state.watchlistsConfig?.settings?.supabasePublishableKey || '').trim();
+    if (supaUrl && supaKey) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 4500);
+      try {
+        const edgeRes = await fetch(`${supaUrl}/functions/v1/fetch-listing`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', apikey: supaKey },
+          body: JSON.stringify({ url: parsed.url }),
+          signal: ctrl.signal
+        });
+        if (edgeRes.ok) {
+          const data = await edgeRes.json();
+          if (data?.title || data?.description) fetchedListing = data;
+        }
+      } catch {
+        // Edge Function volitelně nenasazena -> fallback
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    if (!fetchedListing) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 4500);
+      try {
+        const directRes = await fetch(parsed.url, { signal: ctrl.signal });
+        if (directRes.ok) {
+          const html = await directRes.text();
+          fetchedListing = extractListingFromHtml(html, parsed.url);
+        }
+      } catch {
+        // CORS / login blokace v prohlížeči
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+  } finally {
+    if (fetchBtn) {
+      fetchBtn.disabled = false;
+      fetchBtn.textContent = 'Načíst odkaz';
+    }
+  }
+
+  if (fetchedListing) {
+    const combined = [fetchedListing.title, fetchedListing.description].filter(Boolean).join('\n');
+    if (combined && textEl) textEl.value = combined;
+    if (fetchedListing.priceText && priceEl) {
+      const p = parsePriceFromText(fetchedListing.priceText, parsed.suggestedCurrency || 'CZK', getRates());
+      if (Number.isFinite(p.amount)) {
+        priceEl.value = String(Math.round(p.amount));
+        if (p.currency && curEl) curEl.value = p.currency;
+      }
+    }
+    state.analyzerPhotoNote = `Text i parametry staženy přímo z odkazu (${parsed.sourceLabel}).`;
+    setAnalyzerUrlStatus(`✓ Načteno z ${parsed.sourceLabel}.`);
+    runQuickAnalyzer();
+  } else {
+    setAnalyzerUrlStatus(
+      `Odkaz rozpoznán (${parsed.sourceLabel}). Prohlížeč blokuje přímé stažení popisu (CORS/přihlášení) — udělej screenshot a vlož fotku výše (Ctrl+V) nebo zkopíruj text.`,
+      true
+    );
+    if (textEl?.value.trim()) runQuickAnalyzer();
+  }
+}
+
+async function callGeminiVisionForPhotos(photos, apiKey) {
+  const parts = photos.slice(0, 3).map((p) => ({
+    inline_data: {
+      mime_type: p.mimeType || 'image/jpeg',
+      data: p.dataUrl.split(',')[1]
+    }
+  }));
+  parts.push({
+    text: `Jsi expert na české bazarové inzeráty PC a cross motorek. Analyzuj přiložené obrázky (fotku motorky/PC nebo screenshot inzerátu) a vrať POUZE čistý JSON:
+{
+  "title": "krátký výstižný název produktu nebo nadpis inzerátu",
+  "mode": "pc_flip | moto_cross | general",
+  "price": číslo nebo null,
+  "currency": "CZK | EUR | USD",
+  "description": "všechny čitelné parametry z obrázku (CPU, GPU, RAM, SSD, zdroj, nebo značka, model, ročník, mth) + popis toho, co je na fotce",
+  "visualConditionNote": "stručné zhodnocení vzhledu a kompletnosti z fotky česky (např. zda je na fotce opravdu celé PC nebo jen grafika, stav plastů/kol/motoru u motorky, případná opotřebení)"
+}`
+  });
+
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts }],
+      generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
+    })
+  });
+  if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+  const payload = await res.json();
+  const rawJson = payload?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  return JSON.parse(rawJson);
+}
+
+async function analyzeAttachedPhotos() {
+  if (!state.analyzerPhotos.length) return;
+  const textEl = document.getElementById('az-text');
+  const priceEl = document.getElementById('az-price');
+  const curEl = document.getElementById('az-currency');
+  const modeEl = document.getElementById('az-mode');
+  const geminiKey = (document.getElementById('az-gemini-key')?.value.trim() || localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+
+  if (geminiKey) {
+    setAnalyzerPhotoStatus('AI analyzuje fotku (text + vzhled)…');
+    try {
+      const vision = await callGeminiVisionForPhotos(state.analyzerPhotos, geminiKey);
+      if (vision.mode && ['pc_flip', 'moto_cross', 'general'].includes(vision.mode) && modeEl) {
+        modeEl.value = vision.mode;
+      }
+      if (Number.isFinite(Number(vision.price)) && Number(vision.price) > 0 && priceEl) {
+        priceEl.value = String(Math.round(Number(vision.price)));
+        if (vision.currency && curEl) curEl.value = vision.currency;
+      }
+      const nextText = [vision.title, vision.description].filter(Boolean).join('\n');
+      if (nextText && textEl) textEl.value = nextText;
+      state.analyzerPhotoNote = vision.visualConditionNote || 'Fotka vyhodnocena přes AI Vision.';
+      setAnalyzerPhotoStatus(`✓ AI analýza fotky hotová (${state.analyzerPhotos[0].width}×${state.analyzerPhotos[0].height})`);
+      runQuickAnalyzer();
+      return;
+    } catch (err) {
+      setAnalyzerPhotoStatus(`AI Vision selhalo (${err.message}), zkouším OCR…`);
+    }
+  }
+
+  try {
+    setAnalyzerPhotoStatus('Stahuji vestavěné OCR pro čtení textu z fotky…');
+    const Tesseract = await loadTesseractGlobal();
+    const recognizedChunks = [];
+
+    for (let i = 0; i < state.analyzerPhotos.length; i++) {
+      const photo = state.analyzerPhotos[i];
+      const out = await Tesseract.recognize(photo.dataUrl, 'ces+eng', {
+        logger: (m) => {
+          if (m.status === 'recognizing text' && Number.isFinite(m.progress)) {
+            setAnalyzerPhotoStatus(`Čtu text z fotky ${i + 1}/${state.analyzerPhotos.length}… ${Math.round(m.progress * 100)} %`);
+          }
+        }
+      });
+      const cleanOcr = String(out?.data?.text || '')
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter((l) => l.length >= 2)
+        .join('\n');
+      if (cleanOcr) recognizedChunks.push(cleanOcr);
+    }
+
+    const ocrText = recognizedChunks.join('\n\n').trim();
+    const first = state.analyzerPhotos[0];
+    const lightHint = first.avgLuma < 55 ? 'tmavší snímek' : first.avgLuma > 220 ? 'světlý screenshot' : 'dobrý kontrast';
+
+    if (ocrText) {
+      if (textEl) {
+        textEl.value = textEl.value.trim() ? `${textEl.value.trim()}\n${ocrText}` : ocrText;
+      }
+      if (priceEl && !priceEl.value.trim()) {
+        const priceMatch = ocrText.match(/(\d[\d\s.]{1,10})\s*(?:Kč|Kc|CZK|€|EUR)/i);
+        if (priceMatch) {
+          const p = parsePriceFromText(priceMatch[0], 'CZK', getRates());
+          if (Number.isFinite(p.amount) && p.amount >= 500) {
+            priceEl.value = String(Math.round(p.amount));
+            if (p.currency && curEl) curEl.value = p.currency;
+          }
+        }
+      }
+      if (modeEl) {
+        if (/\b(?:ktm|sx|sxf|exc|husqvarna|gasgas|crf|yz|fantic|mth|enduro)\b/i.test(ocrText)) {
+          modeEl.value = 'moto_cross';
+        } else if (/\b(?:ryzen|rtx|gtx|i[3579][\s\-]?\d{4}|ddr[45]|nvme|hern[ií]\s*pc)\b/i.test(ocrText)) {
+          modeEl.value = 'pc_flip';
+        }
+      }
+      state.analyzerPhotoNote = `Text automaticky vyčten z fotky přes OCR (${first.width}×${first.height} px, ${lightHint}). Pokud jde o samotnou fotku stroje bez textu, doplň nadpis + cenu a můžeš zapnout AI Gemini Vision níže.`;
+      setAnalyzerPhotoStatus(`✓ Přečteno z fotky (${first.width}×${first.height})`);
+      runQuickAnalyzer();
+    } else {
+      state.analyzerPhotoNote = `Fotka nahrána (${first.width}×${first.height} px, ${lightHint}), ale OCR v ní nenašlo čitelný text — doplň prosím název/parametry nebo zapni Gemini Vision klíč níže.`;
+      setAnalyzerPhotoStatus(`Fotka nahrána (${first.width}×${first.height}) · bez čitelného textu`);
+      runQuickAnalyzer();
+    }
+  } catch (err) {
+    setAnalyzerPhotoStatus(`OCR nedostupné (${err.message}). Doplň popis ručně.`);
+  }
+}
+
+async function handleAnalyzerPhotoFiles(fileList) {
+  const files = [...(fileList || [])].filter((f) => f && f.type && f.type.startsWith('image/'));
+  if (!files.length) return;
+  try {
+    const processed = await Promise.all(files.slice(0, 3).map(fileToResizedPhoto));
+    state.analyzerPhotos = processed;
+    state.analyzerPhotoNote = '';
+    renderAnalyzerPhotoThumbs();
+    await analyzeAttachedPhotos();
+  } catch (err) {
+    setAnalyzerPhotoStatus(`Chyba načtení fotky: ${err.message}`);
+  }
+}
+
 function runQuickAnalyzer() {
   const mode = document.getElementById('az-mode').value;
   const rawPrice = document.getElementById('az-price').value.trim();
   const currency = document.getElementById('az-currency').value;
   const shippingRaw = Number.parseFloat(document.getElementById('az-shipping').value) || 0;
   const text = document.getElementById('az-text').value.trim();
+  const azUrlRaw = document.getElementById('az-url')?.value.trim() || '';
+  const parsedUrl = azUrlRaw ? parseListingUrl(azUrlRaw) : null;
   const resultBox = document.getElementById('az-result-box');
   const saveBtn = document.getElementById('az-save-local-btn');
 
   if (!text) {
     saveBtn.classList.add('hidden');
-    resultBox.innerHTML = `<div class="empty-state"><h3>Výsledek analýzy</h3><p class="muted">Vlož text inzerátu vlevo.</p></div>`;
+    if (state.analyzerPhotoNote) {
+      resultBox.innerHTML = `
+        <div class="empty-state">
+          <h3>Fotka připravena</h3>
+          <p class="muted">${escapeHtml(state.analyzerPhotoNote)}</p>
+        </div>
+      `;
+    } else {
+      resultBox.innerHTML = `<div class="empty-state"><h3>Výsledek analýzy</h3><p class="muted">Vlož odkaz, fotku nebo text inzerátu vlevo pro okamžitý výpočet.</p></div>`;
+    }
     return;
   }
 
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  const title = lines[0] || 'Ruční analýza inzerátu';
+  const title = lines[0] || parsedUrl?.slugTitle || 'Ruční analýza inzerátu';
   const description = lines.slice(1).join('\n') || text;
   const rates = getRates();
 
@@ -1022,8 +1530,8 @@ function runQuickAnalyzer() {
 
   const listing = {
     id: `manual:${Date.now()}`,
-    externalId: String(Date.now()),
-    source: 'facebook',
+    externalId: parsedUrl?.externalId || String(Date.now()),
+    source: parsedUrl?.source || 'manual',
     isManual: true,
     title,
     description,
@@ -1032,8 +1540,9 @@ function runQuickAnalyzer() {
     currency,
     originalAmount,
     shippingCzk: shippingRaw,
-    location: 'FB / Ruční vstup',
-    url: '#'
+    location: parsedUrl?.sourceLabel || 'Ruční vstup / Foto',
+    imageUrl: state.analyzerPhotos[0]?.dataUrl || null,
+    url: parsedUrl?.url || '#'
   };
 
   const evalRes = evaluateListing(listing, { mode, strictQueryMatch: false }, {
@@ -1045,6 +1554,10 @@ function runQuickAnalyzer() {
   state.lastAnalyzerResult = { listing, evalRes, mode };
   saveBtn.classList.toggle('hidden', Boolean(evalRes.filteredOut));
 
+  const photoNoteBanner = state.analyzerPhotoNote
+    ? `<div class="az-photo-note"><strong>Kontext fotky / odkazu:</strong> ${escapeHtml(state.analyzerPhotoNote)}</div>`
+    : '';
+
   if (evalRes.filteredOut) {
     resultBox.innerHTML = `
       <div class="verdict-box bad">
@@ -1052,6 +1565,7 @@ function runQuickAnalyzer() {
         <span class="verdict-profit">0/100</span>
       </div>
       <p style="margin-top:12px"><strong>Důvod:</strong> ${escapeHtml(evalRes.filterReason)}</p>
+      ${photoNoteBanner}
     `;
     return;
   }
@@ -1076,6 +1590,7 @@ function runQuickAnalyzer() {
         <span class="verdict-label">${escapeHtml(evalRes.recommendation)}</span>
         <span class="verdict-profit">${escapeHtml(profitLine)}</span>
       </div>
+      ${photoNoteBanner}
       <div style="margin-top:12px">${renderPcBreakdownHtml(evalRes)}</div>
     `;
     return;
@@ -1099,6 +1614,7 @@ function runQuickAnalyzer() {
         <span class="verdict-label">${escapeHtml(evalRes.recommendation)}</span>
         <span class="verdict-profit">${evalRes.isNonRunning ? `Oprava ~${formatCzk(evalRes.estimatedRepairCostCzk || 25000)}` : Number.isFinite(evalRes.quickSaleSavingsCzk) ? `${evalRes.quickSaleSavingsCzk >= 0 ? `Pod -20%: +${formatCzk(evalRes.quickSaleSavingsCzk)}` : `Úspora vs trh: ${evalRes.savingsCzk >= 0 ? '+' : ''}${formatCzk(evalRes.savingsCzk)}`}` : '—'}</span>
       </div>
+      ${photoNoteBanner}
       <div class="parts-table-wrap">
         <table class="parts-table">
           <tbody>
@@ -1125,6 +1641,7 @@ function runQuickAnalyzer() {
       <span class="score-pill ${scoreCls}">${evalRes.score}/100</span>
     </div>
     <p>${escapeHtml(evalRes.summaryReason)}</p>
+    ${photoNoteBanner}
     <div class="parts-table-wrap">
       <table class="parts-table">
         <tbody>
@@ -1286,9 +1803,15 @@ async function handleScanNowClick() {
   }
   try {
     await fetchInitialData();
-    const token = document.getElementById('gh-token')?.value.trim();
+    const ghSaved = loadJsonStorage(GH_SETTINGS_KEY, {});
+    const token = String(document.getElementById('gh-token')?.value.trim() || ghSaved.token || '').trim();
     if (token) {
       await triggerGitHubScan();
+    } else {
+      setMonitorFeedback(
+        'Aktuální data ze serveru jsou načtená. Aby tlačítko „Zkontrolovat teď“ spustilo nový živý sken na GitHubu, vlož sem GitHub PAT nebo klikni na Actions:',
+        { showPatInput: true }
+      );
     }
   } finally {
     if (btn) {
@@ -1296,6 +1819,23 @@ async function handleScanNowClick() {
       btn.textContent = prevText || '↻ Zkontrolovat teď';
     }
   }
+}
+
+async function handleSaveMonitorPat() {
+  const patInput = document.getElementById('monitor-pat-input');
+  const token = patInput?.value.trim() || '';
+  if (!token) {
+    setMonitorFeedback('Vlož prosím GitHub PAT token (Actions: Read & write).', { showPatInput: true });
+    return;
+  }
+  const ghSaved = loadJsonStorage(GH_SETTINGS_KEY, {});
+  const repo = document.getElementById('gh-repo')?.value.trim() || ghSaved.repo || inferRepoFromLocation() || 'petrkrtek81-byte/tracker-';
+  const branch = document.getElementById('gh-branch')?.value.trim() || ghSaved.branch || 'main';
+  saveJsonStorage(GH_SETTINGS_KEY, { repo, branch, token });
+  const ghTokenEl = document.getElementById('gh-token');
+  if (ghTokenEl) ghTokenEl.value = token;
+  if (patInput) patInput.value = '';
+  await triggerGitHubScan();
 }
 
 function handleClearAllDeals() {
@@ -1320,6 +1860,7 @@ function setupEventListeners() {
   document.getElementById('refresh-data-btn').addEventListener('click', fetchInitialData);
   document.getElementById('monitor-toggle-btn')?.addEventListener('click', handleToggleMonitor);
   document.getElementById('monitor-scan-now-btn')?.addEventListener('click', handleScanNowClick);
+  document.getElementById('monitor-pat-save-btn')?.addEventListener('click', handleSaveMonitorPat);
   document.getElementById('clear-all-deals-btn')?.addEventListener('click', handleClearAllDeals);
 
   // Feed filters
@@ -1535,7 +2076,7 @@ function setupEventListeners() {
   document.getElementById('gh-save-btn').addEventListener('click', saveWatchlistsToGitHub);
   document.getElementById('gh-trigger-scan-btn').addEventListener('click', triggerGitHubScan);
 
-  // Quick Analyzer
+  // Quick Analyzer (URL + Foto + Text)
   document.getElementById('az-run-btn').addEventListener('click', runQuickAnalyzer);
   document.getElementById('az-text').addEventListener('input', runQuickAnalyzer);
   document.getElementById('az-mode').addEventListener('change', runQuickAnalyzer);
@@ -1543,7 +2084,97 @@ function setupEventListeners() {
   document.getElementById('az-currency').addEventListener('change', runQuickAnalyzer);
   document.getElementById('az-shipping').addEventListener('input', runQuickAnalyzer);
 
+  document.getElementById('az-fetch-url-btn')?.addEventListener('click', () => handleAnalyzeUrl({ tryRemoteFetch: true }));
+  const azUrlEl = document.getElementById('az-url');
+  if (azUrlEl) {
+    azUrlEl.addEventListener('input', () => handleAnalyzeUrl({ tryRemoteFetch: false }));
+    azUrlEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleAnalyzeUrl({ tryRemoteFetch: true });
+      }
+    });
+  }
+
+  const dropzone = document.getElementById('az-photo-dropzone');
+  const photoInput = document.getElementById('az-photo-input');
+  if (dropzone && photoInput) {
+    dropzone.addEventListener('click', () => photoInput.click());
+    dropzone.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        photoInput.click();
+      }
+    });
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      if (e.dataTransfer?.files?.length) handleAnalyzerPhotoFiles(e.dataTransfer.files);
+    });
+    photoInput.addEventListener('change', (e) => {
+      if (e.target.files?.length) handleAnalyzerPhotoFiles(e.target.files);
+      photoInput.value = '';
+    });
+  }
+
+  document.getElementById('az-rescan-photo-btn')?.addEventListener('click', analyzeAttachedPhotos);
+  document.getElementById('az-clear-photo-btn')?.addEventListener('click', () => {
+    state.analyzerPhotos = [];
+    state.analyzerPhotoNote = '';
+    renderAnalyzerPhotoThumbs();
+    runQuickAnalyzer();
+  });
+
+  document.addEventListener('paste', (e) => {
+    if (state.activeTab !== 'analyzer') return;
+    const items = [...(e.clipboardData?.items || [])];
+    const imageFiles = items
+      .filter((item) => item.kind === 'file' && item.type.startsWith('image/'))
+      .map((item) => item.getAsFile())
+      .filter(Boolean);
+    if (imageFiles.length) {
+      e.preventDefault();
+      handleAnalyzerPhotoFiles(imageFiles);
+    }
+  });
+
+  const azGeminiEl = document.getElementById('az-gemini-key');
+  const azGeminiStatusEl = document.getElementById('az-gemini-status');
+  if (azGeminiEl) {
+    try {
+      const savedKey = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
+      azGeminiEl.value = savedKey;
+      if (savedKey && azGeminiStatusEl) azGeminiStatusEl.textContent = '✓ Gemini klíč je připravený v tomto prohlížeči.';
+    } catch {
+      // ignore
+    }
+  }
+  document.getElementById('az-save-gemini-btn')?.addEventListener('click', async () => {
+    const val = azGeminiEl?.value.trim() || '';
+    try {
+      if (val) localStorage.setItem(GEMINI_KEY_STORAGE, val);
+      else localStorage.removeItem(GEMINI_KEY_STORAGE);
+      if (azGeminiStatusEl) {
+        azGeminiStatusEl.textContent = val ? '✓ Klíč uložen pouze lokálně v tomto prohlížeči.' : 'Klíč odstraněn — používá se bezplatné OCR.';
+      }
+      if (state.analyzerPhotos.length) await analyzeAttachedPhotos();
+    } catch {
+      // ignore
+    }
+  });
+
   document.getElementById('az-clear-btn').addEventListener('click', () => {
+    if (azUrlEl) azUrlEl.value = '';
+    document.getElementById('az-open-url-btn')?.classList.add('hidden');
+    setAnalyzerUrlStatus('');
+    state.analyzerPhotos = [];
+    state.analyzerPhotoNote = '';
+    renderAnalyzerPhotoThumbs();
     document.getElementById('az-text').value = '';
     document.getElementById('az-price').value = '';
     document.getElementById('az-shipping').value = '';
@@ -1553,13 +2184,15 @@ function setupEventListeners() {
   document.getElementById('az-save-local-btn').addEventListener('click', () => {
     if (!state.lastAnalyzerResult || state.lastAnalyzerResult.evalRes.filteredOut) return;
     const { listing, evalRes, mode } = state.lastAnalyzerResult;
+    const safeImg = listing.imageUrl && String(listing.imageUrl).startsWith('http') ? listing.imageUrl : null;
     const savedDeal = {
       ...listing,
+      imageUrl: safeImg,
       mode,
       watchlistName: 'Rychlý analyzátor',
       firstSeenAt: new Date().toISOString(),
       lastSeenAt: new Date().toISOString(),
-      evaluation: { ...evalRes, analysisProvider: 'pwa-offline' }
+      evaluation: { ...evalRes, analysisProvider: state.analyzerPhotos.length ? 'pwa-photo-ocr' : 'pwa-offline' }
     };
     state.localDeals.unshift(savedDeal);
     saveJsonStorage(LOCAL_DEALS_KEY, state.localDeals.slice(0, 40));
@@ -1969,9 +2602,17 @@ function setupNotificationFeature() {
     }
   });
 
-  setInterval(() => {
+  setInterval(async () => {
     if (state.monitorPrefs?.active !== false && !document.hidden && navigator.onLine) {
-      fetchInitialData();
+      await fetchInitialData();
+      const ghSaved = loadJsonStorage(GH_SETTINGS_KEY, {});
+      const hasPat = Boolean(document.getElementById('gh-token')?.value.trim() || ghSaved.token);
+      const lastIso = getEffectiveLastRunIso();
+      const ageMin = lastIso ? (Date.now() - new Date(lastIso).getTime()) / 60000 : 999;
+      const running = state.ghLiveRun?.status === 'queued' || state.ghLiveRun?.status === 'in_progress';
+      if (hasPat && ageMin >= 11 && !running) {
+        triggerGitHubScan({ silent: true });
+      }
     }
   }, 10 * 60 * 1000);
 

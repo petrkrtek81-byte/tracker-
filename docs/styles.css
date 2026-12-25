@@ -1677,4 +1677,140 @@ code {
   .monitor-actions .btn {
     flex: 1 1 auto;
   }
+  .az-url-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }
+
+/* Monitor inline feedback & PAT quick trigger */
+.monitor-feedback {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.monitor-feedback-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.input-sm {
+  width: 220px;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+}
+
+/* Analyzer URL & Photo inputs */
+.az-url-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.az-url-row .input {
+  flex: 1;
+}
+
+.az-photo-dropzone {
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  padding: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease-lux), background 0.2s ease;
+}
+
+.az-photo-dropzone:hover,
+.az-photo-dropzone.dragover {
+  border-color: var(--highlight);
+  background: var(--surface-2);
+}
+
+.az-photo-empty {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-sec);
+  font-size: 0.86rem;
+}
+
+.az-photo-empty strong {
+  color: var(--highlight);
+  display: block;
+}
+
+.az-photo-plus {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--highlight);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.az-photo-previews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.az-photo-thumb {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+}
+
+.az-photo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.az-photo-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.az-photo-btns {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.az-photo-note {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  font-size: 0.84rem;
+  color: var(--text-sec);
+}
+
+.az-photo-note strong {
+  color: var(--highlight);
+}
+
