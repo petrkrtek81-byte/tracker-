@@ -126,6 +126,7 @@ describe('PWA, GitHub Pages & Config Integrity', () => {
       'supabase-status-card',
       'supabase-status-summary',
       'supabase-status-badge',
+      'intro-splash',
     ]) {
       assert.ok(html.includes(`id="${id}"`), `Chybí element #${id} v docs/index.html`);
     }
@@ -133,6 +134,7 @@ describe('PWA, GitHub Pages & Config Integrity', () => {
     assert.match(css, /\.notify-banner\b/);
     assert.match(css, /\.btn-notify-on\b/);
     assert.match(css, /\.monitor-bar\b/);
+    assert.match(css, /\.intro-splash\b/);
 
     for (const symbol of [
       'NOTIFY_PREFS_KEY',
@@ -146,6 +148,7 @@ describe('PWA, GitHub Pages & Config Integrity', () => {
       'renderMonitorControlBar',
       'handleToggleMonitor',
       'handleClearAllDeals',
+      'initIntroSplash',
     ]) {
       assert.ok(app.includes(symbol), `Chybí symbol ${symbol} v docs/app.js`);
     }

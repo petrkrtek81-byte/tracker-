@@ -262,10 +262,10 @@ function renderMonitorControlBar() {
 
   if (badgeEl) {
     badgeEl.className = `monitor-pill ${active ? 'monitor-pill-on' : 'monitor-pill-off'}`;
-    badgeEl.textContent = active ? `🟢 Hlídání ZAPNUTÉ (${intervalMin} min)` : '⏸ Hlídání POZASTAVENO';
+    badgeEl.textContent = active ? `● Hlídání AKTIVNÍ (${intervalMin} min)` : '○ Hlídání POZASTAVENO';
   }
   if (toggleBtn) {
-    toggleBtn.textContent = active ? '⏸ Pozastavit hlídání' : `🟢 Zapnout hlídání (${intervalMin} min)`;
+    toggleBtn.textContent = active ? 'Pozastavit hlídání' : `Zapnout hlídání (${intervalMin} min)`;
     toggleBtn.className = `btn btn-sm ${active ? 'btn-secondary' : 'btn-primary'}`;
   }
 
@@ -333,7 +333,7 @@ function renderFeed() {
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Nejvyšší PC flip zisk</div>
-      <div class="kpi-val" style="color:var(--emerald)">${topPcProfit > 0 ? `+${formatCzk(topPcProfit)}` : '—'}</div>
+      <div class="kpi-val" style="color:var(--highlight)">${topPcProfit > 0 ? `+${formatCzk(topPcProfit)}` : '—'}</div>
       <div class="kpi-sub">100% prodej = tržní cena minus 20 %</div>
     </div>
     <div class="kpi-card">
@@ -433,7 +433,7 @@ function renderDealCard(deal) {
         </div>
         <div class="pc-compare-cell">
           <span>100% prodej (-20 %)</span>
-          <strong style="color:var(--emerald)">${formatCzk(e.quickSalePriceCzk)}</strong>
+          <strong style="color:var(--highlight)">${formatCzk(e.quickSalePriceCzk)}</strong>
         </div>
       </div>
       <div class="verdict-box ${recClass}">
@@ -475,7 +475,7 @@ function renderDealCard(deal) {
         </div>
         <div class="pc-compare-cell">
           <span>100% prodej (-20 %)</span>
-          <strong style="color:var(--emerald)">${formatCzk(e.quickSalePriceCzk)}</strong>
+          <strong style="color:var(--highlight)">${formatCzk(e.quickSalePriceCzk)}</strong>
         </div>
       </div>
       <div class="verdict-box ${recClass}">
@@ -506,7 +506,7 @@ function renderDealCard(deal) {
           </div>
           <div class="pc-compare-cell">
             <span>100% prodej (-20 %)</span>
-            <strong style="color:var(--emerald)">${formatCzk(e.quickSalePriceCzk)}</strong>
+            <strong style="color:var(--highlight)">${formatCzk(e.quickSalePriceCzk)}</strong>
           </div>
         </div>
       ` : `<p class="muted small" style="margin:0">${escapeHtml(e.summaryReason || deal.description?.slice(0, 140) || '')}</p>`}
@@ -627,7 +627,7 @@ function renderPcBreakdownHtml(e) {
           </tr>
           <tr>
             <td colspan="3"><strong>100% jistý rychlý prodej (-20 % v celku / díly)</strong></td>
-            <td class="num"><strong style="color:var(--emerald)">${formatCzk(e.quickSaleWholeCzk)} / ${formatCzk(e.quickSalePartsCzk)}</strong></td>
+            <td class="num"><strong style="color:var(--highlight)">${formatCzk(e.quickSaleWholeCzk)} / ${formatCzk(e.quickSalePartsCzk)}</strong></td>
           </tr>
           <tr>
             <td colspan="3">Odhadované poplatky / doprava (v celku vs. po dílech)</td>
@@ -676,7 +676,7 @@ function openDealModal(dealId) {
             <tr><td>Technický stav</td><td class="num"><strong>${escapeHtml(e.mechanicalCondition || 'Neuvedeno')}</strong></td></tr>
             <tr><td>Cena v inzerátu</td><td class="num"><strong>${formatCzk(e.buyPriceCzk)}</strong></td></tr>
             <tr><td>Tržní medián ČR</td><td class="num">${formatCzk(e.marketAvgCzk)}</td></tr>
-            <tr><td><strong>100% jistý prodej (-20 %)</strong></td><td class="num"><strong style="color:var(--emerald)">${formatCzk(e.quickSalePriceCzk)}</strong></td></tr>
+            <tr><td><strong>100% jistý prodej (-20 %)</strong></td><td class="num"><strong style="color:var(--highlight)">${formatCzk(e.quickSalePriceCzk)}</strong></td></tr>
             <tr><td>Verdikt</td><td class="num"><strong>${escapeHtml(e.recommendation || '—')}</strong></td></tr>
           </tbody>
         </table>
@@ -691,7 +691,7 @@ function openDealModal(dealId) {
             ${e.subjectLabel ? `<tr><td>Rozpoznaný produkt</td><td class="num"><strong>${escapeHtml(e.subjectLabel)}</strong></td></tr>` : ''}
             <tr><td>Cena v inzerátu</td><td class="num"><strong>${formatCzk(e.buyPriceCzk)}</strong></td></tr>
             ${e.marketMedianCzk ? `<tr><td>Tržní medián v ČR</td><td class="num">${formatCzk(e.marketMedianCzk)}</td></tr>` : ''}
-            ${e.quickSalePriceCzk ? `<tr><td><strong>100% jistý prodej (-20 %)</strong></td><td class="num"><strong style="color:var(--emerald)">${formatCzk(e.quickSalePriceCzk)}</strong></td></tr>` : ''}
+            ${e.quickSalePriceCzk ? `<tr><td><strong>100% jistý prodej (-20 %)</strong></td><td class="num"><strong style="color:var(--highlight)">${formatCzk(e.quickSalePriceCzk)}</strong></td></tr>` : ''}
             <tr><td>Verdikt</td><td class="num"><strong>${escapeHtml(e.recommendation || '—')}</strong></td></tr>
           </tbody>
         </table>
@@ -1110,7 +1110,7 @@ function runQuickAnalyzer() {
             <tr><td>Technický stav</td><td class="num"><strong>${escapeHtml(evalRes.mechanicalCondition || 'Neuvedeno')}</strong></td></tr>
             <tr><td>Cena v inzerátu</td><td class="num"><strong>${formatCzk(evalRes.buyPriceCzk)}</strong></td></tr>
             <tr><td>Tržní medián ČR</td><td class="num">${formatCzk(evalRes.marketAvgCzk)}</td></tr>
-            <tr><td><strong>100% jistý prodej (-20 %)</strong></td><td class="num"><strong style="color:var(--emerald)">${formatCzk(evalRes.quickSalePriceCzk)}</strong></td></tr>
+            <tr><td><strong>100% jistý prodej (-20 %)</strong></td><td class="num"><strong style="color:var(--highlight)">${formatCzk(evalRes.quickSalePriceCzk)}</strong></td></tr>
           </tbody>
         </table>
       </div>
@@ -1131,7 +1131,7 @@ function runQuickAnalyzer() {
           ${evalRes.subjectLabel ? `<tr><td>Rozpoznaný produkt</td><td class="num"><strong>${escapeHtml(evalRes.subjectLabel)}</strong></td></tr>` : ''}
           <tr><td>Cena v inzerátu</td><td class="num"><strong>${formatCzk(evalRes.buyPriceCzk)}</strong></td></tr>
           ${evalRes.marketMedianCzk ? `<tr><td>Tržní medián ČR</td><td class="num">${formatCzk(evalRes.marketMedianCzk)}</td></tr>` : ''}
-          ${evalRes.quickSalePriceCzk ? `<tr><td><strong>100% jistý prodej (-20 %)</strong></td><td class="num"><strong style="color:var(--emerald)">${formatCzk(evalRes.quickSalePriceCzk)}</strong></td></tr>` : ''}
+          ${evalRes.quickSalePriceCzk ? `<tr><td><strong>100% jistý prodej (-20 %)</strong></td><td class="num"><strong style="color:var(--highlight)">${formatCzk(evalRes.quickSalePriceCzk)}</strong></td></tr>` : ''}
           <tr><td>Verdikt</td><td class="num"><strong>${escapeHtml(evalRes.recommendation)}</strong></td></tr>
         </tbody>
       </table>
@@ -1281,7 +1281,7 @@ async function handleScanNowClick() {
   const prevText = btn ? btn.textContent : '';
   if (btn) {
     btn.disabled = true;
-    btn.textContent = '⏳ Kontroluji…';
+    btn.textContent = '↻ Kontroluji…';
   }
   try {
     await fetchInitialData();
@@ -1292,7 +1292,7 @@ async function handleScanNowClick() {
   } finally {
     if (btn) {
       btn.disabled = false;
-      btn.textContent = prevText || '🔄 Zkontrolovat teď';
+      btn.textContent = prevText || '↻ Zkontrolovat teď';
     }
   }
 }
@@ -1707,11 +1707,11 @@ function updateNotificationUi() {
     navBtn.classList.toggle('btn-notify-on', active);
     navBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
     if (active) {
-      navBtn.textContent = '🔔 Oznámení zapnuta';
+      navBtn.textContent = '● Oznámení zapnuta';
     } else if (perm === 'denied') {
-      navBtn.textContent = '🔕 Oznámení';
+      navBtn.textContent = '○ Oznámení blokována';
     } else {
-      navBtn.textContent = '🔔 Oznámení';
+      navBtn.textContent = 'Oznámení';
     }
   }
 
@@ -1720,22 +1720,24 @@ function updateNotificationUi() {
     const shouldHide = Boolean(prefs.dismissedBanner || active);
     banner.classList.toggle('hidden', shouldHide);
 
-    const titleEl = document.getElementById('notify-banner-title') || banner.querySelector('.notify-banner-text strong');
-    const descEl = document.getElementById('notify-banner-desc') || banner.querySelector('.notify-banner-text span, .notify-banner-text p');
+    const textContainer = document.getElementById('notify-banner-text');
     const enableBtn = document.getElementById('notify-banner-enable-btn');
 
     if (ios && !standalone) {
-      if (titleEl) titleEl.textContent = '📱 Zapni si oznámení na iPhonu (iOS)';
-      if (descEl) descEl.textContent = 'V Safari klepni na Sdílet (□↑) → Přidat na plochu, otevři apku z plochy a povol oznámení (nebo zapni ntfy push).';
+      if (textContainer) {
+        textContainer.innerHTML = '<strong>Zapni si oznámení na iPhonu (iOS)</strong> — v Safari klepni na <em>Sdílet → Přidat na plochu</em>, otevři apku z plochy a povol oznámení.';
+      }
       if (enableBtn) enableBtn.textContent = 'Nastavit pro iOS';
     } else if (perm === 'denied') {
-      if (titleEl) titleEl.textContent = '🔕 Oznámení v prohlížeči jsou zablokovaná';
-      if (descEl) descEl.textContent = 'Povol je v nastavení iOS/prohlížeče, nebo nastav push notifikace přes ntfy.';
+      if (textContainer) {
+        textContainer.innerHTML = '<strong>Oznámení v prohlížeči jsou zablokovaná</strong> — povol je v nastavení iOS/prohlížeče, nebo nastav push přes ntfy.';
+      }
       if (enableBtn) enableBtn.textContent = 'Otevřít návod';
     } else {
-      if (titleEl) titleEl.textContent = '🔔 Chceš dostávat upozornění na top nabídky?';
-      if (descEl) descEl.textContent = 'Zapni oznámení v apce (funguje i na iOS z plochy) nebo okamžitý iPhone push přes ntfy.';
-      if (enableBtn) enableBtn.textContent = '🔔 Zapnout oznámení';
+      if (textContainer) {
+        textContainer.innerHTML = '<strong>Chceš dostávat upozornění na top nabídky?</strong> Zapni oznámení v apce nebo okamžitý push na iPhone přes ntfy.';
+      }
+      if (enableBtn) enableBtn.textContent = 'Zapnout oznámení';
     }
   }
 
@@ -1746,13 +1748,13 @@ function updateNotificationUi() {
     } else if (!hasNotificationApi()) {
       statusBox.innerHTML = '<strong>Webová oznámení nejsou v tomto prohlížeči podporována.</strong><br>Pro push na mobil i při zavřené apce využij <strong>ntfy</strong> níže.';
     } else if (active) {
-      statusBox.innerHTML = `<strong>✅ Oznámení v apce jsou aktivní</strong>${ios ? ' (iOS apka na ploše)' : ''}. Sledujeme nabídky se skóre ≥ ${prefs.minScore}.`;
+      statusBox.innerHTML = `<strong>● Oznámení v apce jsou aktivní</strong>${ios ? ' (iOS apka na ploše)' : ''}. Sledujeme nabídky se skóre ≥ ${prefs.minScore}.`;
     } else if (perm === 'denied') {
-      statusBox.innerHTML = '<strong>⚠️ Oznámení jsou v prohlížeči nebo iOS zablokovaná.</strong><br>Povol je v Nastavení systému / webu, nebo použij spolehlivý push na pozadí přes <strong>ntfy</strong> níže.';
+      statusBox.innerHTML = '<strong>Oznámení jsou v prohlížeči nebo iOS zablokovaná.</strong><br>Povol je v Nastavení systému / webu, nebo použij spolehlivý push na pozadí přes <strong>ntfy</strong> níže.';
     } else {
       const lead = ios && standalone
-        ? '📱 iOS apka je spuštěna z plochy a připravena na oznámení!'
-        : '🔔 Oznámení jsou připravena k zapnutí.';
+        ? 'iOS apka je spuštěna z plochy a připravena na oznámení.'
+        : 'Oznámení jsou připravena k zapnutí.';
       statusBox.innerHTML = `<strong>${lead}</strong><br>Klepni níže na <em>Povolit oznámení v apce</em> a potvrď systémový dialog.`;
     }
   }
@@ -1760,13 +1762,13 @@ function updateNotificationUi() {
   const modalEnableBtn = document.getElementById('notify-modal-enable-btn');
   if (modalEnableBtn) {
     if (active) {
-      modalEnableBtn.textContent = '✅ Oznámení aktivní';
+      modalEnableBtn.textContent = '● Oznámení aktivní';
       modalEnableBtn.disabled = true;
     } else if (ios && !standalone && !hasNotificationApi()) {
       modalEnableBtn.textContent = 'Nejprve přidej apku na plochu v Safari';
       modalEnableBtn.disabled = true;
     } else {
-      modalEnableBtn.textContent = '🔔 Povolit oznámení v apce';
+      modalEnableBtn.textContent = 'Povolit oznámení v apce';
       modalEnableBtn.disabled = false;
     }
   }
@@ -1990,6 +1992,27 @@ function registerServiceWorker() {
   }
 }
 
+function initIntroSplash() {
+  const splash = document.getElementById('intro-splash');
+  if (!splash) return;
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+  let dismissed = false;
+
+  const dismiss = () => {
+    if (dismissed) return;
+    dismissed = true;
+    splash.classList.add('intro-splash--done');
+    document.body.classList.add('app-ready');
+    setTimeout(() => {
+      splash.remove();
+    }, 650);
+  };
+
+  splash.addEventListener('click', dismiss);
+  setTimeout(dismiss, reducedMotion ? 160 : 1280);
+}
+
+initIntroSplash();
 setupEventListeners();
 setupNotificationFeature();
 registerServiceWorker();
