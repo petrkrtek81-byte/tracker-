@@ -85,3 +85,8 @@ create policy "Public read dealradar_scan_runs" on public.dealradar_scan_runs
 drop policy if exists "Public read dealradar_market_comps" on public.dealradar_market_comps;
 create policy "Public read dealradar_market_comps" on public.dealradar_market_comps
   for select using (true);
+
+grant usage on schema public to anon, authenticated, service_role;
+grant select on public.dealradar_watchlists, public.dealradar_deals, public.dealradar_scan_runs, public.dealradar_market_comps to anon, authenticated;
+grant all on public.dealradar_watchlists, public.dealradar_deals, public.dealradar_scan_runs, public.dealradar_market_comps to service_role;
+grant usage, select on all sequences in schema public to service_role;

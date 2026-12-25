@@ -169,16 +169,18 @@ export function filterPcFlipListing(listing, watchlist = {}) {
 
   // Odmítni samostatné komponenty (prodám pouze grafickou kartu / procesor / desku / RAM / zdroj / SSD / monitor)
   const descHead = descNorm.slice(0, 260);
+  const hasTitleWholeWord = /\b(?:pc|pocitac|sestava|sestavu|sestavy|desktop|workstation|bedna)\b/.test(titleNorm);
   const standaloneAdOpener = /^(?:prodam|nabizim|prodavam)\s+[^\n.!]{0,55}\b(?:grafickou\s+kartu|grafiku|procesor|cpu|zakladni\s+desku|operacni\s+pamet|ram\b|ssd\s+disk|pevny\s+disk|zdroj\b|psu\b|chladic|monitor\b)/;
   const standalonePhrases = /\b(?:jedna\s+se\s+o\s+(?:novy\s+|pouzity\s+)?(?:procesor|grafickou\s+kartu|desku|zdroj)|procesor\s+vyndany\s+z|staci\s+k\s+nemu\s+[^\n.]{0,30}(?:deska|ram)|prodavam\s+pouze\s+(?:grafiku|procesor|desku))\b/;
   const wholePcSignal = /\b(?:herni\s*pc|stolni\s*pc|stolni\s*pocitac|pc\s*sestav|pocitacov[aá]\s*sestav|kompletni\s*pc|prodam\s*pc|prodam\s*pocitac|bedna|skrin\s*:|case\s*:|zdroj\s*:|deska\s*:|zakladni\s*deska)\b/;
-  const titleStandaloneStorageOrPart = /\b(?:ssd|nvme|m\.2|hdd|ddr[345]\s+\d+gb|zakladni\s+deska|graficka\s+karta|procesor)\b/.test(titleNorm) && !/\b(?:pc|pocitac|sestav|desktop|workstation|ryzen|core\s*i[3579]|rtx|gtx)\b/.test(titleNorm);
+  const titleStandaloneStorageOrPart = /\b(?:ssd|nvme|m\.2|hdd|ddr[345]\s+\d+gb|zakladni\s+deska|graficka\s+karta|procesor)\b/.test(titleNorm) && !hasTitleWholeWord;
+  const titleStandaloneCpuOrMb = /\b(?:lga\s*\d{4}|socket\s*(?:am[45]|1[127]00|1851)|\d+\s*jader\b.*?\d+\s*vlaken|jader\s*\/\s*\d+\s*vlaken)\b/.test(titleNorm) && !hasTitleWholeWord;
 
-  if (standaloneAdOpener.test(titleNorm) || standalonePhrases.test(fullNorm) || titleStandaloneStorageOrPart || (standaloneAdOpener.test(descHead) && !wholePcSignal.test(titleNorm))) {
+  if (standaloneAdOpener.test(titleNorm) || standalonePhrases.test(fullNorm) || titleStandaloneStorageOrPart || titleStandaloneCpuOrMb || (standaloneAdOpener.test(descHead) && !wholePcSignal.test(titleNorm))) {
     return { accepted: false, reason: 'Samostatná komponenta (hledáme pouze celé PC)' };
   }
 
-  // Pokud titulek ani úvod nezmiňují PC/sestavu, musí být zmíněno alespoň více typů komponent pohromadě
+  // Pokud titulek nezmiňuje celé PC/sestavu, musí být zmíněno alespoň 3 typy komponent pohromadě
   const hasWholeWord = /\b(?:pc|pocitac|sestava|sestavu|desktop|workstation)\b/.test(fullNorm);
   const componentGroupHits = [
     /\b(?:ryzen|core\s*i[3579]|i[3579][\s\-]?\d{4,5}|intel\s*core)\b/.test(fullNorm),
@@ -188,8 +190,12 @@ export function filterPcFlipListing(listing, watchlist = {}) {
     /\b(?:zdroj|psu|skrin|case|deska|zakladni\s*deska|b450|b550|b650|z370|z490|z590|z690|b660|b760|h610)\b/.test(fullNorm)
   ].filter(Boolean).length;
 
-  if (!hasWholeWord && componentGroupHits < 3) {
+  if ((!hasTitleWholeWord && componentGroupHits < 3) || (!hasWholeWord && componentGroupHits < 3)) {
     return { accepted: false, reason: 'Není potvrzeno jako kompletní PC sestava' };
+  }
+
+  if (componentGroupHits < 2) {
+    return { accepted: false, reason: 'V inzerátu chybí více komponent kompletního PC' };
   }
 
   if (hasWholeWord && componentGroupHits < 2 && /\b(?:grafick[aáou]\s*kart|procesor\s+[a-z0-9\-]+)\b/.test(descHead) && !/\b(?:pc\s+je|pocitac\s+je|sestava\s+je|cpu\s*:|ram\s*:|disk\s*:)\b/.test(fullNorm)) {

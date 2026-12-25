@@ -1056,6 +1056,9 @@ export function isFaktCheapDeal(evaluation, watchlist = {}) {
     : (evaluation.mode === 'moto_cross' ? 72 : evaluation.mode === 'general' ? 75 : 70);
 
   if (evaluation.mode === 'pc_flip') {
+    if (!evaluation.looksLikeCompletePc || (evaluation.explicitPartsCount ?? 0) < 2) {
+      return { accepted: false, reason: 'Chybí více komponent kompletního PC (pravděpodobně samostatný díl)' };
+    }
     if (!evaluation.buyPriceCzk || evaluation.buyPriceCzk <= 0) {
       return { accepted: false, reason: 'Chybí pevná cena (nelze ověřit, že je PC fakt cheap)' };
     }

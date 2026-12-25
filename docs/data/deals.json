@@ -2,7 +2,7 @@
   "generatedAt": "2026-12-25T15:04:43.664Z",
   "marketCompsPoolSize": 747,
   "marketTotalReported": 6458,
-  "count": 3,
+  "count": 2,
   "deals": [
     {
       "id": "bazos:226275847",
@@ -159,122 +159,6 @@
         "postalCode": "47001",
         "country": "CZ",
         "distanceKm": 48,
-        "analysisProvider": "catalog-offline"
-      }
-    },
-    {
-      "id": "bazos:228137975",
-      "externalId": "228137975",
-      "source": "bazos",
-      "watchlistId": "pc-flip-gaming",
-      "watchlistName": "Celá PC & Herní sestavy (celá ČR)",
-      "mode": "pc_flip",
-      "title": "Intel Core i5-13600KF – 14 jader, 20 vláken, LGA 1700",
-      "description": "Prodám Intel Core i5-13600KF za 3 500 Kč. Skvělá volba pro upgrade herní ho pc s paticí LGA 1700. Díky 6 výkonným a 8 úsporným jádrům zvládne vedle hraní i streamování nebo střih videa.\r\n\r\nCelkem 14 jader a 20 vláken, turbo až 5,1 GHz a 24 MB Intel Sm ...",
-      "url": "https://pc.bazos.cz/inzerat/228137975/intel-core-i5-13600kf-14-jader-20-vlaken-lga-1700.php",
-      "location": "Praha 9, 190 00",
-      "postalCode": "19000",
-      "distanceKm": 80,
-      "imageUrl": "https://www.bazos.cz/img/1t/975/228137975.jpg",
-      "postedDateText": "25.12.2026",
-      "priceText": "3 500 Kč",
-      "currency": "CZK",
-      "originalAmount": 3500,
-      "shippingCzk": 0,
-      "firstSeenAt": "2026-12-25T15:04:43.664Z",
-      "lastSeenAt": "2026-12-25T15:04:43.664Z",
-      "notifiedAt": null,
-      "evaluation": {
-        "filteredOut": false,
-        "filterReason": null,
-        "mode": "pc_flip",
-        "buyPriceCzk": 3500,
-        "ageYears": 4,
-        "releaseYear": 2022,
-        "cpuReleaseYear": 2022,
-        "gpuReleaseYear": null,
-        "ageLabel": "cca 4 roky (2022)",
-        "looksLikeCompletePc": false,
-        "explicitPartsCount": 2,
-        "wholePcEstimateCzk": 5150,
-        "wholeFeesCzk": 200,
-        "profitWholeCzk": 1450,
-        "partsBreakdown": [
-          {
-            "key": "cpu",
-            "label": "Procesor (CPU)",
-            "detectedName": "Intel Core i5-13600K",
-            "releaseYear": 2022,
-            "estimatedCzk": 3900,
-            "inferred": false
-          },
-          {
-            "key": "gpu",
-            "label": "Grafická karta (GPU)",
-            "detectedName": "Bez uvedené dedikované GPU",
-            "releaseYear": 2022,
-            "estimatedCzk": 0,
-            "inferred": true
-          },
-          {
-            "key": "ram",
-            "label": "Operační paměť (RAM)",
-            "detectedName": "Neuvedeno",
-            "releaseYear": null,
-            "estimatedCzk": 0,
-            "inferred": true
-          },
-          {
-            "key": "storage",
-            "label": "Úložiště (SSD / HDD)",
-            "detectedName": "Neuvedeno",
-            "releaseYear": null,
-            "estimatedCzk": 0,
-            "inferred": true
-          },
-          {
-            "key": "motherboard",
-            "label": "Základní deska",
-            "detectedName": "Intel Sm",
-            "releaseYear": null,
-            "estimatedCzk": 1500,
-            "inferred": false
-          },
-          {
-            "key": "psu",
-            "label": "Zdroj (PSU)",
-            "detectedName": "Neuvedeno",
-            "releaseYear": null,
-            "estimatedCzk": 0,
-            "inferred": true
-          },
-          {
-            "key": "case",
-            "label": "PC skříň",
-            "detectedName": "Neuvedeno",
-            "releaseYear": null,
-            "estimatedCzk": 0,
-            "inferred": true
-          }
-        ],
-        "partsSumCzk": 5400,
-        "partsFeesCzk": 405,
-        "profitPartsCzk": 1495,
-        "netProfitCzk": 1495,
-        "quickSaleWholeCzk": 4100,
-        "quickSalePartsCzk": 4300,
-        "quickSalePriceCzk": 4300,
-        "quickSaleProfitWholeCzk": 400,
-        "quickSaleProfitPartsCzk": 395,
-        "quickSaleProfitCzk": 400,
-        "marketComps": null,
-        "roiPct": 43,
-        "recommendation": "Rozprodat na díly",
-        "score": 70,
-        "summaryReason": "Na díly ~5 400 Kč (v celku 5 150 Kč), 100% prodej (-20 %): 4 300 Kč. Zisk (trh / -20%): +1 495 Kč / +395 Kč.",
-        "postalCode": "19000",
-        "country": "CZ",
-        "distanceKm": 80,
         "analysisProvider": "catalog-offline"
       }
     }

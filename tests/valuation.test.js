@@ -306,6 +306,18 @@ describe('General mode evaluation', () => {
     );
     assert.equal(isFaktCheapDeal(priceyPc, pcWl).accepted, false);
 
+    const standaloneCpu = evaluateListing(
+      {
+        title: 'Intel Core i5-13600KF – 14 jader, 20 vláken, LGA 1700',
+        description: 'Výkonný procesor vhodný do herního PC.',
+        priceCzk: 3500,
+        location: 'Praha 9, 190 00'
+      },
+      pcWl,
+      { currentYear: 2026 }
+    );
+    assert.equal(standaloneCpu.filteredOut, true);
+
     const motoWl = { mode: 'moto_cross', countryFilter: 'CZ', homePostalCode: '41712', onlyCheap: true };
     const czMoto = evaluateListing(
       {
