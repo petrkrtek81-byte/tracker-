@@ -1,11 +1,11 @@
 {
   "status": "ok",
   "paused": false,
-  "lastRunAt": "2026-12-25T21:43:40.065Z",
-  "durationMs": 27925,
+  "lastRunAt": "2026-12-25T22:19:22.052Z",
+  "durationMs": 39263,
   "scanIntervalMinutes": 10,
   "homePostalCode": "41712",
-  "trigger": "workflow_dispatch",
+  "trigger": "schedule",
   "repository": "petrkrtek81-byte/tracker-",
   "aiProvider": "gemini",
   "notificationChannels": [],
@@ -44,27 +44,27 @@
       "TRY": 0.445
     },
     "source": "cnb",
-    "fetchedAt": "2026-12-25T21:43:40.725Z"
+    "fetchedAt": "2026-12-25T22:19:22.792Z"
   },
   "stats": {
     "activeWatchlists": 2,
-    "rawFetched": 222,
-    "filteredOut": 222,
-    "filteredNotCheap": 220,
+    "rawFetched": 221,
+    "filteredOut": 221,
+    "filteredNotCheap": 219,
     "newDeals": 0,
     "totalStored": 0,
     "otherDealsStored": 25,
-    "seenListingsStored": 744,
+    "seenListingsStored": 746,
     "notified": 0,
     "aiEvaluationsUsed": 2,
-    "bazosDetailFetches": 12,
-    "marketCompsPoolSize": 744,
-    "marketTotalReported": 6317
+    "bazosDetailFetches": 1,
+    "marketCompsPoolSize": 746,
+    "marketTotalReported": 6313
   },
   "sources": {
     "bazos": {
       "status": "ok",
-      "fetched": 222,
+      "fetched": 221,
       "warnings": []
     },
     "ebay": {
@@ -154,6 +154,7 @@
     "bazos:227926011",
     "bazos:227946042",
     "bazos:227699165",
+    "bazos:228152901",
     "bazos:228152541",
     "bazos:228151946",
     "bazos:228150289",
@@ -177,7 +178,6 @@
     "bazos:228126143",
     "bazos:228122535",
     "bazos:228122519",
-    "bazos:228122324",
     "bazos:228121644",
     "bazos:227882795",
     "bazos:228120510",
@@ -222,7 +222,6 @@
     "bazos:228145786",
     "bazos:228143861",
     "bazos:227882956",
-    "bazos:227882645",
     "bazos:227852689",
     "bazos:227852317",
     "bazos:228099687",
@@ -351,6 +350,8 @@
     "bazos:226125108",
     "bazos:225888212",
     "bazos:225863269",
+    "bazos:228122324",
+    "bazos:227882645",
     "bazos:228110876",
     "bazos:228021146",
     "bazos:227902506",
@@ -458,12 +459,12 @@
     "bazos:228012259"
   ],
   "backup": {
-    "githubSyncedAt": "2026-12-25T21:43:40.065Z",
+    "githubSyncedAt": "2026-12-25T22:19:22.052Z",
     "supabase": {
       "enabled": true,
       "ok": true,
       "status": "ok",
-      "backedUpAt": "2026-12-25T21:44:08.015Z",
+      "backedUpAt": "2026-12-25T22:20:01.350Z",
       "dealsUpserted": 0,
       "error": null
     }
