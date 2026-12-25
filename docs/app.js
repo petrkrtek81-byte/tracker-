@@ -534,9 +534,9 @@ function renderDealCard(deal) {
       <div>
         <h3 class="deal-title">${escapeHtml(deal.title)}</h3>
         <div class="deal-meta">
-          <span>📍 ${escapeHtml(deal.location || 'ČR')}</span>
+          <span>⌖ ${escapeHtml(deal.location || 'ČR')}</span>
           ${distanceBadge}
-          ${deal.postedDateText ? `<span>🕒 ${escapeHtml(deal.postedDateText)}</span>` : ''}
+          ${deal.postedDateText ? `<span>◷ ${escapeHtml(deal.postedDateText)}</span>` : ''}
         </div>
       </div>
       <div class="price-row">
@@ -706,7 +706,7 @@ function openDealModal(dealId) {
   document.getElementById('modal-body').innerHTML = `
     <div class="price-row">
       <span class="price-main">${e.buyPriceCzk ? formatCzk(e.buyPriceCzk) : 'Cena neuvedena'}</span>
-      <span class="muted small">📍 ${escapeHtml(deal.location || 'ČR')}${escapeHtml(modalDistLabel)} · ${escapeHtml(e.analysisProvider || 'offline')}</span>
+      <span class="muted small">⌖ ${escapeHtml(deal.location || 'ČR')}${escapeHtml(modalDistLabel)} · ${escapeHtml(e.analysisProvider || 'offline')}</span>
     </div>
     <p class="small" style="margin:0">${escapeHtml(e.summaryReason || '')}</p>
     ${evalBlock}
@@ -1253,6 +1253,7 @@ function switchTab(tabName) {
   state.activeTab = tabName;
   document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${tabName}`));
   document.querySelectorAll('.nav-btn, .mnav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+  window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
 async function handleToggleMonitor() {
