@@ -9,8 +9,9 @@ export class FacebookMarketplaceAdapter {
     this.token = options.token ?? process.env.APIFY_TOKEN ?? '';
     this.actorId = options.actorId ?? process.env.APIFY_ACTOR_ID ?? DEFAULT_ACTOR_ID;
     this.city = options.city || 'prague';
-    this.timeoutMs = options.timeoutMs ?? 55_000;
-    this.resultsLimit = options.resultsLimit ?? 8;
+    this.timeoutMs = options.timeoutMs ?? 65_000;
+    this.resultsLimit = options.resultsLimit ?? 5;
+    this.includeListingDetails = options.includeListingDetails ?? true;
   }
 
   hasCredentials() {
@@ -19,24 +20,34 @@ export class FacebookMarketplaceAdapter {
 
   normalizeApifyItem(raw, rates = DEFAULT_RATES) {
     if (!raw || typeof raw !== 'object') return null;
-    if (raw.is_sold === true || raw.is_live === false) return null;
+    if (raw.is_sold === true || raw.isSold === true || raw.is_live === false || raw.isLive === false) return null;
 
-    const title = String(raw.marketplace_listing_title || raw.custom_title || raw.title || raw.name || '').trim();
-    const description = String(raw.redacted_description?.text || raw.description || raw.subtitle || '').trim();
-    const url = raw.listingUrl || raw.share_uri || raw.url || (raw.id ? `https://www.facebook.com/marketplace/item/${raw.id}/` : '');
+    const title = String(raw.listingTitle || raw.marketplace_listing_title || raw.custom_title || raw.title || raw.name || '').trim();
+    const description = String(
+      (typeof raw.description === 'string' ? raw.description : raw.description?.text) ||
+      raw.redacted_description?.text ||
+      raw.subtitle ||
+      ''
+    ).trim();
+    const url = raw.itemUrl || raw.listingUrl || raw.share_uri || raw.url || (raw.id ? `https://www.facebook.com/marketplace/item/${raw.id}/` : '');
     const externalId = String(raw.id || url.match(/\/item\/(\d+)/)?.[1] || `${title.slice(0, 24)}-${url.length}`);
 
     let priceCzk = null;
     let currency = 'CZK';
     let priceText = '';
 
-    if (raw.listing_price?.amount !== undefined && raw.listing_price?.amount !== null && raw.listing_price?.amount !== '') {
-      const amount = Number.parseFloat(String(raw.listing_price.amount).replace(/,/g, '.'));
-      currency = raw.listing_price.currency || 'CZK';
-      priceText = raw.listing_price.formatted_amount || raw.formatted_price || `${amount} ${currency}`;
+    const priceObj = raw.listing_price || raw.listingPrice;
+    if (priceObj?.amount !== undefined && priceObj?.amount !== null && priceObj?.amount !== '') {
+      const amount = Number.parseFloat(String(priceObj.amount).replace(/,/g, '.'));
+      currency = priceObj.currency || 'CZK';
+      priceText = priceObj.formatted_amount || raw.formatted_price || `${amount} ${currency}`;
       priceCzk = Number.isFinite(amount)
         ? convertToCzk(amount, currency, rates)
         : parsePriceFromText(priceText, currency, rates).amountCzk;
+    } else if (raw.priceAmount !== undefined && raw.priceAmount !== null) {
+      const amount = Number(raw.priceAmount);
+      priceText = `${amount} CZK`;
+      priceCzk = Number.isFinite(amount) ? convertToCzk(amount, 'CZK', rates) : null;
     } else if (raw.formatted_price || raw.price !== undefined) {
       priceText = String(raw.formatted_price || raw.price);
       const parsed = parsePriceFromText(priceText, 'CZK', rates);
@@ -44,32 +55,50 @@ export class FacebookMarketplaceAdapter {
       currency = parsed.currency;
     }
 
-    const location =
+    const baseLocation =
+      raw.locationText?.text ||
+      (typeof raw.locationText === 'string' ? raw.locationText : '') ||
       raw.location_text ||
+      raw.city ||
       raw.location?.reverse_geocode?.city_page?.display_name ||
       raw.location?.reverse_geocode?.city ||
       raw.location?.city ||
       (typeof raw.location === 'string' ? raw.location : '') ||
       'ČR';
+    const postalTrimmed = raw.location?.reverse_geocode_detailed?.postal_code_trimmed || '';
+    const location = postalTrimmed && !String(baseLocation).includes(postalTrimmed)
+      ? `${baseLocation}, ${postalTrimmed}`
+      : baseLocation;
 
     const imageUrl =
       raw.primary_listing_photo?.image?.uri ||
       raw.primary_listing_photo?.photo_image_url ||
+      raw.primaryListingPhoto?.image?.uri ||
+      raw.primaryListingPhoto?.photo_image_url ||
+      raw.listingPhotos?.[0]?.image?.uri ||
       raw.listing_photos?.[0]?.image?.uri ||
       raw.imageUrl ||
       (typeof raw.images?.[0] === 'string' ? raw.images[0] : raw.images?.[0]?.url) ||
       null;
 
     let postedDateText = '';
-    if (raw.creation_time) {
-      if (typeof raw.creation_time === 'number' || /^\d+$/.test(String(raw.creation_time))) {
-        const num = Number(raw.creation_time);
+    let listedAt = null;
+    const rawTime = raw.timestamp || raw.creationTime || raw.creation_time;
+    if (rawTime) {
+      if (typeof rawTime === 'number' || /^\d+$/.test(String(rawTime))) {
+        const num = Number(rawTime);
         const ms = num > 1e12 ? num : num * 1000;
         const d = new Date(ms);
-        if (Number.isFinite(d.getTime())) postedDateText = d.toISOString().slice(0, 10);
+        if (Number.isFinite(d.getTime())) {
+          listedAt = d.toISOString();
+          postedDateText = listedAt.slice(0, 10);
+        }
       } else {
-        const d = new Date(raw.creation_time);
-        if (Number.isFinite(d.getTime())) postedDateText = d.toISOString().slice(0, 10);
+        const d = new Date(rawTime);
+        if (Number.isFinite(d.getTime())) {
+          listedAt = d.toISOString();
+          postedDateText = listedAt.slice(0, 10);
+        }
       }
     }
 
@@ -86,6 +115,7 @@ export class FacebookMarketplaceAdapter {
       originalAmount: priceCzk,
       location,
       postedDateText,
+      listedAt,
       imageUrl
     };
   }
@@ -122,8 +152,9 @@ export class FacebookMarketplaceAdapter {
     }
 
     const rates = context.rates || DEFAULT_RATES;
-    const resultsLimit = Number(context.resultsLimit ?? this.resultsLimit ?? 8);
-    const apifyTimeoutSec = Math.max(20, Math.min(120, Math.floor((this.timeoutMs - 5000) / 1000)));
+    const resultsLimit = Number(context.resultsLimit ?? this.resultsLimit ?? 5);
+    const includeListingDetails = context.includeListingDetails ?? this.includeListingDetails;
+    const apifyTimeoutSec = Math.max(25, Math.min(120, Math.floor((this.timeoutMs - 5000) / 1000)));
     const endpoint = `https://api.apify.com/v2/actors/${encodeURIComponent(this.actorId)}/run-sync-get-dataset-items?token=${encodeURIComponent(this.token)}&timeout=${apifyTimeoutSec}`;
 
     try {
@@ -137,7 +168,8 @@ export class FacebookMarketplaceAdapter {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             startUrls: prefilledUrls.map((url) => ({ url })),
-            resultsLimit
+            resultsLimit,
+            includeListingDetails: Boolean(includeListingDetails)
           })
         });
       } finally {

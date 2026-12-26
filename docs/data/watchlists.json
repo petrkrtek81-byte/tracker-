@@ -12,8 +12,8 @@
     "bazosDelayMs": 400,
     "bazosMaxDetailFetchesPerRun": 12,
     "maxAiEvaluationsPerRun": 12,
-    "facebookMinIntervalMinutes": 120,
-    "facebookResultsLimit": 8,
+    "facebookMinIntervalMinutes": 360,
+    "facebookResultsLimit": 5,
     "supabaseUrl": "https://zizgiefdtaqiplrrmemz.supabase.co",
     "supabasePublishableKey": "sb_publishable_0pJyrTJEFKZkGhxZRYYhKw_8y8a2_fW",
     "pcFlipConfig": {

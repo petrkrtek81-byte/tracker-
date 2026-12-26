@@ -179,9 +179,11 @@ describe('FacebookMarketplaceAdapter', () => {
     assert.equal(res.items.length, 0);
     assert.equal(res.prefilledUrls.length, 1);
     assert.match(res.prefilledUrls[0], /facebook\.com\/marketplace\/prague\/search\/\?query=ktm\+exc/);
+    assert.match(res.prefilledUrls[0], /exact=true/);
+    assert.doesNotMatch(res.prefilledUrls[0], /sortBy=creation_time_descend/);
   });
 
-  it('parsuje položky z Apify datasetu pokud je APIFY_TOKEN nastaven a vyřadí prodané položky', async () => {
+  it('parsuje položky z Apify datasetu (camelCase i snake_case) a vyřadí prodané položky', async () => {
     const fbJson = await fixture('apify-fb.json');
     const parsedFixture = JSON.parse(fbJson);
     const dataset = [
@@ -194,18 +196,23 @@ describe('FacebookMarketplaceAdapter', () => {
         location_text: 'Teplice'
       },
       {
-        id: '9911223346',
-        custom_title: 'KTM SX-F 250 2021',
-        listing_price: { amount: '82000.00', currency: 'CZK' },
-        location_text: 'Teplice, Ústecký kraj',
-        primary_listing_photo: { photo_image_url: 'https://scontent.xx.fbcdn.net/photo.jpg' },
-        creation_time: '2026-12-20T12:00:00Z'
+        id: '2323417531946159',
+        listingTitle: 'KTM sx 150',
+        description: { text: 'Prodám KTM sx 150 Rok výroby 2018, 36mth na pist C' },
+        itemUrl: 'https://www.facebook.com/marketplace/item/2323417531946159/',
+        listingPrice: { amount: '85000.00', currency: 'CZK' },
+        locationText: { text: 'Odolena Voda, Praha-východ' },
+        location: { reverse_geocode_detailed: { postal_code_trimmed: '250 70' } },
+        primaryListingPhoto: { photo_image_url: 'https://scontent.xx.fbcdn.net/photo.jpg' },
+        timestamp: '2026-12-19T09:50:39.000Z',
+        isSold: false,
+        isLive: true
       }
     ];
     let seenEndpoint = '';
     const adapter = new FacebookMarketplaceAdapter({
       token: 'apify_test_token',
-      resultsLimit: 8,
+      resultsLimit: 5,
       fetch: async (url) => {
         seenEndpoint = url;
         return { ok: true, json: async () => dataset };
@@ -213,14 +220,17 @@ describe('FacebookMarketplaceAdapter', () => {
     });
     const res = await adapter.searchWatchlist({ mode: 'pc_flip', queries: ['herni pc'] });
     assert.equal(res.status, 'ok');
-    assert.match(seenEndpoint, /timeout=50/);
+    assert.match(seenEndpoint, /timeout=60/);
     assert.equal(res.items.length, 2);
     assert.equal(res.items[0].priceCzk, 11500);
     assert.equal(res.items[0].location, 'Praha');
-    assert.equal(res.items[1].priceCzk, 82000);
-    assert.equal(res.items[1].location, 'Teplice, Ústecký kraj');
+    assert.equal(res.items[1].title, 'KTM sx 150');
+    assert.match(res.items[1].description, /36mth/);
+    assert.equal(res.items[1].priceCzk, 85000);
+    assert.equal(res.items[1].location, 'Odolena Voda, Praha-východ, 250 70');
     assert.equal(res.items[1].imageUrl, 'https://scontent.xx.fbcdn.net/photo.jpg');
-    assert.equal(res.items[1].postedDateText, '2026-12-20');
+    assert.equal(res.items[1].postedDateText, '2026-12-19');
+    assert.equal(res.items[1].listedAt, '2026-12-19T09:50:39.000Z');
   });
 
   it('vrátí čitelnou chybu pokud Apify odpoví HTTP 401/402', async () => {

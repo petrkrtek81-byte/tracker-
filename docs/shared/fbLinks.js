@@ -26,8 +26,7 @@ export function buildFacebookMarketplaceUrl(query, options = {}) {
   if (Number.isFinite(options.maxPriceCzk) && options.maxPriceCzk > 0) {
     params.set('maxPrice', String(Math.round(options.maxPriceCzk)));
   }
-  params.set('sortBy', 'creation_time_descend');
-  params.set('exact', 'false');
+  params.set('exact', 'true');
   return `https://www.facebook.com/marketplace/${encodeURIComponent(city)}/search/?${params.toString()}`;
 }
 
