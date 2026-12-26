@@ -1,13 +1,20 @@
 {
   "status": "ok",
   "paused": false,
-  "lastRunAt": "2026-12-26T08:59:20.927Z",
-  "durationMs": 18789,
+  "lastRunAt": "2026-12-26T09:45:27.628Z",
+  "durationMs": 76998,
+  "timingsMs": {
+    "fetchSources": 28741,
+    "marketComps": 5261,
+    "ai": 39193,
+    "supabase": 2495
+  },
   "scanIntervalMinutes": 10,
   "homePostalCode": "41712",
-  "trigger": "schedule",
+  "trigger": "workflow_dispatch",
   "repository": "petrkrtek81-byte/tracker-",
   "aiProvider": "gemini",
+  "activeGeminiModel": "gemini-3.5-flash-lite",
   "notificationChannels": [],
   "exchangeRates": {
     "rates": {
@@ -44,27 +51,27 @@
       "TRY": 0.445
     },
     "source": "cnb",
-    "fetchedAt": "2026-12-26T08:59:21.518Z"
+    "fetchedAt": "2026-12-26T09:45:28.481Z"
   },
   "stats": {
     "activeWatchlists": 2,
-    "rawFetched": 221,
-    "filteredOut": 221,
-    "filteredNotCheap": 219,
+    "rawFetched": 227,
+    "filteredOut": 227,
+    "filteredNotCheap": 225,
     "newDeals": 0,
     "totalStored": 0,
     "otherDealsStored": 26,
-    "seenListingsStored": 461,
+    "seenListingsStored": 769,
     "notified": 0,
     "aiEvaluationsUsed": 2,
-    "bazosDetailFetches": 1,
-    "marketCompsPoolSize": 461,
-    "marketTotalReported": 4118
+    "bazosDetailFetches": 3,
+    "marketCompsPoolSize": 768,
+    "marketTotalReported": 6267
   },
   "sources": {
     "bazos": {
       "status": "ok",
-      "fetched": 221,
+      "fetched": 222,
       "warnings": []
     },
     "ebay": {
@@ -73,10 +80,11 @@
       "warnings": []
     },
     "facebook": {
-      "status": "cached_cooldown",
-      "fetched": 0,
-      "lastFetchedAt": "2026-12-26T08:18:50.515Z",
-      "warnings": []
+      "status": "ok",
+      "fetched": 5,
+      "lastFetchedAt": "2026-12-26T09:45:27.628Z",
+      "warnings": [],
+      "skippedSeen": 6
     }
   },
   "facebookSearchLinks": [
@@ -111,6 +119,8 @@
     "bazos:227879389",
     "bazos:228028896",
     "bazos:228028790",
+    "bazos:228127557",
+    "bazos:228164870",
     "bazos:228121644",
     "bazos:228127603",
     "bazos:228125641",
@@ -133,6 +143,8 @@
     "bazos:227926011",
     "bazos:227946042",
     "bazos:227699165",
+    "bazos:228166746",
+    "bazos:228166362",
     "bazos:228158331",
     "bazos:228152901",
     "bazos:228152541",
@@ -150,9 +162,7 @@
     "bazos:228138706",
     "bazos:228138362",
     "bazos:228136113",
-    "bazos:228134842",
     "bazos:228132860",
-    "bazos:228127557",
     "bazos:228127506",
     "bazos:228126143",
     "bazos:228122535",
@@ -212,7 +222,6 @@
     "bazos:228046679",
     "bazos:228042838",
     "bazos:228037115",
-    "bazos:228005162",
     "bazos:227654876",
     "bazos:227666045",
     "bazos:227941598",
@@ -327,6 +336,13 @@
     "bazos:226162467",
     "bazos:226125108",
     "bazos:225888212",
+    "facebook:1158200490519730",
+    "facebook:5063862670500594",
+    "facebook:4656620587939412",
+    "facebook:1862336271552496",
+    "facebook:4462818277316608",
+    "bazos:228134842",
+    "bazos:228005162",
     "bazos:227592937",
     "facebook:1391349689872225",
     "facebook:1539048211511085",
@@ -466,13 +482,26 @@
     "bazos:228029955",
     "bazos:228012259"
   ],
+  "facebookCheckedIds": [
+    "facebook:2323417531946159",
+    "facebook:1585407026684182",
+    "facebook:1550474259938605",
+    "facebook:1158200490519730",
+    "facebook:1539048211511085",
+    "facebook:5063862670500594",
+    "facebook:2345676406280690",
+    "facebook:4656620587939412",
+    "facebook:1847824563147098",
+    "facebook:1862336271552496",
+    "facebook:4462818277316608"
+  ],
   "backup": {
-    "githubSyncedAt": "2026-12-26T08:59:20.927Z",
+    "githubSyncedAt": "2026-12-26T09:45:27.628Z",
     "supabase": {
       "enabled": true,
       "ok": true,
       "status": "ok",
-      "backedUpAt": "2026-12-26T08:59:39.735Z",
+      "backedUpAt": "2026-12-26T09:46:42.131Z",
       "dealsUpserted": 0,
       "error": null
     }
