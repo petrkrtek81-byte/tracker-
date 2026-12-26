@@ -2171,10 +2171,12 @@ Vrať POUZE čistý JSON:
 
 function mapAgeDaysToBucket(days) {
   if (!Number.isFinite(days) || days < 0) return '';
-  if (days <= 5) return '3';
-  if (days <= 19) return '12';
-  if (days <= 45) return '28';
-  return '65';
+  if (days <= 3) return '0';
+  if (days <= 12) return '7';
+  if (days <= 32) return '21';
+  if (days <= 65) return '45';
+  if (days <= 135) return '90';
+  return '180';
 }
 
 function extractRelativeAgeDaysFromOcr(text = '') {
@@ -2314,8 +2316,10 @@ async function analyzeAttachedPhotos() {
         state.lastOcrText = textEl.value.trim();
       }
       if (priceEl && (!priceEl.value.trim() || priceEl.value.trim() === state.lastAutoOcrPrice)) {
-        const priceMatches = [...ocrText.matchAll(/(\d[\d\s.\u00a0]{1,12})\s*(?:Kč|Kc|CZK|€|EUR)/gi)];
-        for (const m of priceMatches) {
+        for (const line of ocrText.split(/\r?\n/)) {
+          const m = line.match(/(\d[\d \t.\u00a0]{0,12}\d|\d{3,7})[ \t.\u00a0]*(?:Kč|Kc|CZK|€|EUR)/i)
+            || line.match(/(?:€|EUR)[ \t]*(\d[\d \t.,]{1,10})/i);
+          if (!m) continue;
           const p = parsePriceFromText(m[0], 'CZK', getRates());
           if (Number.isFinite(p.amount) && p.amount >= 500 && p.amount <= 5000000) {
             const rounded = String(Math.round(p.amount));
@@ -2329,6 +2333,9 @@ async function analyzeAttachedPhotos() {
       const dateMatch = combinedRawOcr.match(/(\d{1,2}\.\s*\d{1,2}\.\s*\d{4})/);
       if (dateMatch) {
         state.analyzerPostedDateText = dateMatch[1].replace(/\s+/g, '');
+        if (ageDaysEl) ageDaysEl.value = '';
+      } else if (extractRelativeAgeDaysFromOcr(ocrText) !== null) {
+        if (ageDaysEl) ageDaysEl.value = '';
       } else {
         const relDays = extractRelativeAgeDaysFromOcr(combinedRawOcr);
         if (relDays !== null && ageDaysEl) {

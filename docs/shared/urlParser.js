@@ -346,22 +346,26 @@ export function extractListingFromSbazarApi(data = null, url = '') {
  * a rozsypaných znaků tmavého režimu; zachová název, cenu a technické parametry.
  */
 export function cleanOcrListingText(rawText = '') {
-  const uiJunkRx = /^(?:poslat\s+zpr[aá]vu(?:\s+prodejci)?|je\s+tento\s+p[rř]edm[eě]t\s+st[aá]le\s+dostupn[yý]\??|odeslat|ulo[zž]it|sd[ií]let|nahl[aá]sit|podrobnosti(?:\s+o\s+inzer[aá]tu)?|informace\s+o\s+prodejci|sledovat|marketplace|hledat(?:\s+na\s+marketplace)?|v[sš]echny\s+kategorie|zobrazit\s+v[ií]ce|zobrazit\s+v[sš]e|sponzorov[aá]no|odpov[eě]d[eě]t|topovat|smazat|upravit|koupit\s+te[dď]|p[rř]idat\s+do\s+ko[sš][ií]ku|zp[eě]t|hotovo|send\s+message|save|share|report|see\s+more|is\s+this\s+still\s+available\??|details|seller\s+information|bazos\.cz|facebook\.com|safari)$/i;
-  const statusBarRx = /^(?:\d{1,2}[:.]\d{2}|5G|4G|3G|LTE|EDGE|Wi-?Fi|\d{1,3}\s*%)$/i;
+  const uiPhraseRx = /\b(?:poslat\s+zpr[aá]vu(?:\s+prodejci)?|je\s+tento\s+p[rř]edm[eě]t\s+st[aá]le\s+dostupn[yý]\??|odeslat|ulo[zž]it|sd[ií]let|nahl[aá]sit|podro\s*[b]?\s*nosti(?:\s+o\s+inzer[aá]tu)?|informace\s+o\s+prodejci|sledovat|marketplace|hledat(?:\s+na\s+marketplace)?|v[sš]echny\s+kategorie|zobrazit\s+v[ií]ce|zobrazit\s+v[sš]e|sponzorov[aá]no|odpov[eě]d[eě]t|topovat|smazat|upravit|koupit\s+te[dď]|p[rř]idat\s+do\s+ko[sš][ií]ku|zp[eě]t|hotovo|send\s+message|save|share|report|see\s+more|is\s+this\s+still\s+available\??|details|seller\s+information|bazos\.cz|facebook\.com|safari)\b/gi;
+  const fullStatusBarLineRx = /^\s*\d{1,2}[:.]\d{2}(?:\s+(?:[345]G|56|46|LTE|EDGE|H\+|Wi-?Fi))?(?:\s+\d{1,3}\s*%)?\s*$/i;
+  const statusSignalPctRx = /^\s*(?:\d{1,2}[:.]\d{2}\b.*)?(?:[345]G|56|46|LTE|EDGE|Wi-?Fi)\b.*\b\d{1,3}\s*%\s*$/i;
+  const alnumCountOf = (s) => (s.match(/[a-zA-Z0-9áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]/g) || []).length;
 
   const lines = String(rawText || '')
     .replace(/\u00a0/g, ' ')
     .split(/\r?\n/)
     .map((line) => line.replace(/[|_~`]{2,}/g, ' ').replace(/\s{2,}/g, ' ').trim())
-    .map((line) => line.replace(/(\d)\s*[.,]?\s*(\d{3})\s*(?:K[ěe]|Kc|CZK)\b/gi, '$1 $2 Kč'))
-    .map((line) => line.replace(/(\d)\s*(?:K[ěe]|Ke)\b/gi, '$1 Kč'))
+    .map((line) => line.replace(/\bNa\s+jeto\b/gi, 'Najeto'))
+    .map((line) => line.replace(/(\d)[ \t]*[.,]?[ \t]*(\d{3})[ \t]*(?:K[ěe]|Kc|CZK)\b/gi, '$1 $2 Kč'))
+    .map((line) => line.replace(/(\d)[ \t]*(?:K[ěe]|Ke)\b/gi, '$1 Kč'))
     .filter((line) => {
       if (!line) return false;
-      if (statusBarRx.test(line)) return false;
-      if (uiJunkRx.test(line)) return false;
-      // Vyhoď krátké rozsypané znaky bez slov (např. "o =", "| |", "@@", "1/3")
-      const alnumCount = (line.match(/[a-zA-Z0-9áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]/g) || []).length;
-      if (alnumCount < 3) return false;
+      if (fullStatusBarLineRx.test(line) || statusSignalPctRx.test(line)) return false;
+      if (/^(?:[345]G|LTE|EDGE|Wi-?Fi|\d{1,3}\s*%)$/i.test(line)) return false;
+      // Pokud celý řádek tvoří pouze tlačítka/UI prvky (např. "Poslat zprávu Uložit Sdílet"), zahoď ho
+      const withoutUi = line.replace(uiPhraseRx, ' ').trim();
+      if (alnumCountOf(withoutUi) < 3) return false;
+      if (alnumCountOf(line) < 3) return false;
       if (/^\d{1,2}\s*\/\s*\d{1,2}$/.test(line)) return false;
       return true;
     });

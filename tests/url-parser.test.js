@@ -98,24 +98,22 @@ Prodám kompletní herní PC Ryzen 5 5600, RTX 3070 8GB, 32GB DDR4, NVMe 1TB.
     assert.equal(sbazar.viewsCount, 420);
 
     const dirtyOcr = `
-      14:32
-      5G
+      14:32 56 84%
       | |
-      KTM SX 125 2020
-      85 000 Ke
-      Poslat zprávu
+      KTM SX-F 250 2021
+      98 000 Kč
+      Poslat zprávu Uložit Sdílet
+      Podro nosti
       Je tento předmět stále dostupný?
-      Uložit
-      Sdílet
-      Najeto 72 mth, nový píst před 10 mth.
+      Na jeto 68 mth, nový píst před 10 mth.
       @@
       1/5
     `;
     const cleaned = cleanOcrListingText(dirtyOcr);
-    assert.match(cleaned, /KTM SX 125 2020/);
-    assert.match(cleaned, /85 000 Kč/);
-    assert.match(cleaned, /Najeto 72 mth/);
-    assert.doesNotMatch(cleaned, /Poslat zprávu|Uložit|Sdílet|5G|14:32/);
+    assert.match(cleaned, /KTM SX-F 250 2021/);
+    assert.match(cleaned, /98 000 Kč/);
+    assert.match(cleaned, /Najeto 68 mth/);
+    assert.doesNotMatch(cleaned, /Poslat zprávu|Uložit|Sdílet|Podro\s*nosti|14:32|84%/);
   });
 });
 
