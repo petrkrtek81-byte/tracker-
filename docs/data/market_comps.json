@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-26T07:45:47.440Z",
+  "generatedAt": "2026-12-26T07:59:28.956Z",
   "poolCount": 762,
-  "totalMarketReported": 6257,
+  "totalMarketReported": 6255,
   "moto": {
     "KTM|SX|85": {
       "compsCount": 12,
@@ -4290,6 +4290,35 @@
         }
       ]
     },
+    "rtx-5080": {
+      "compsCount": 2,
+      "rawCount": 2,
+      "medianCzk": 76000,
+      "p25Czk": 75000,
+      "minCzk": 75000,
+      "maxCzk": 77990,
+      "quickSalePriceCzk": 60800,
+      "discountPolicyPct": 20,
+      "sourceCounts": {
+        "sbazar": 2
+      },
+      "samples": [
+        {
+          "title": "Herní PC AMD Ryzen 7, RTX 5080 16GB, 64GB RAM",
+          "priceCzk": 75000,
+          "source": "sbazar",
+          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/236922310",
+          "year": null
+        },
+        {
+          "title": "Herní počítač s RTX 5080, Ryzen 5 9600X",
+          "priceCzk": 77990,
+          "source": "sbazar",
+          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237057571",
+          "year": null
+        }
+      ]
+    },
     "rtx-3090": {
       "compsCount": 3,
       "rawCount": 3,
@@ -4322,35 +4351,6 @@
           "priceCzk": 75990,
           "source": "sbazar",
           "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237052642",
-          "year": null
-        }
-      ]
-    },
-    "rtx-5080": {
-      "compsCount": 2,
-      "rawCount": 2,
-      "medianCzk": 76000,
-      "p25Czk": 75000,
-      "minCzk": 75000,
-      "maxCzk": 77990,
-      "quickSalePriceCzk": 60800,
-      "discountPolicyPct": 20,
-      "sourceCounts": {
-        "sbazar": 2
-      },
-      "samples": [
-        {
-          "title": "Herní PC AMD Ryzen 7, RTX 5080 16GB, 64GB RAM",
-          "priceCzk": 75000,
-          "source": "sbazar",
-          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/236922310",
-          "year": null
-        },
-        {
-          "title": "Herní počítač s RTX 5080, Ryzen 5 9600X",
-          "priceCzk": 77990,
-          "source": "sbazar",
-          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237057571",
           "year": null
         }
       ]

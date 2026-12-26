@@ -1,8 +1,8 @@
 {
   "status": "ok",
   "paused": false,
-  "lastRunAt": "2026-12-26T07:45:47.440Z",
-  "durationMs": 18942,
+  "lastRunAt": "2026-12-26T07:59:28.956Z",
+  "durationMs": 18357,
   "scanIntervalMinutes": 10,
   "homePostalCode": "41712",
   "trigger": "workflow_dispatch",
@@ -44,7 +44,7 @@
       "TRY": 0.445
     },
     "source": "cnb",
-    "fetchedAt": "2026-12-26T07:45:48.060Z"
+    "fetchedAt": "2026-12-26T07:59:29.770Z"
   },
   "stats": {
     "activeWatchlists": 2,
@@ -57,9 +57,9 @@
     "seenListingsStored": 762,
     "notified": 0,
     "aiEvaluationsUsed": 2,
-    "bazosDetailFetches": 2,
+    "bazosDetailFetches": 0,
     "marketCompsPoolSize": 762,
-    "marketTotalReported": 6257
+    "marketTotalReported": 6255
   },
   "sources": {
     "bazos": {
@@ -75,6 +75,7 @@
     "facebook": {
       "status": "skipped_no_token",
       "fetched": 0,
+      "lastFetchedAt": null,
       "warnings": []
     }
   },
@@ -462,12 +463,12 @@
     "bazos:228012259"
   ],
   "backup": {
-    "githubSyncedAt": "2026-12-26T07:45:47.440Z",
+    "githubSyncedAt": "2026-12-26T07:59:28.956Z",
     "supabase": {
       "enabled": true,
       "ok": true,
       "status": "ok",
-      "backedUpAt": "2026-12-26T07:46:06.409Z",
+      "backedUpAt": "2026-12-26T07:59:47.336Z",
       "dealsUpserted": 0,
       "error": null
     }
