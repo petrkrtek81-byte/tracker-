@@ -1,11 +1,11 @@
 {
   "status": "ok",
   "paused": false,
-  "lastRunAt": "2026-12-26T02:29:01.211Z",
-  "durationMs": 17895,
+  "lastRunAt": "2026-12-26T07:45:47.440Z",
+  "durationMs": 18942,
   "scanIntervalMinutes": 10,
   "homePostalCode": "41712",
-  "trigger": "schedule",
+  "trigger": "workflow_dispatch",
   "repository": "petrkrtek81-byte/tracker-",
   "aiProvider": "gemini",
   "notificationChannels": [],
@@ -44,7 +44,7 @@
       "TRY": 0.445
     },
     "source": "cnb",
-    "fetchedAt": "2026-12-26T02:29:02.075Z"
+    "fetchedAt": "2026-12-26T07:45:48.060Z"
   },
   "stats": {
     "activeWatchlists": 2,
@@ -54,12 +54,12 @@
     "newDeals": 0,
     "totalStored": 0,
     "otherDealsStored": 25,
-    "seenListingsStored": 757,
+    "seenListingsStored": 762,
     "notified": 0,
     "aiEvaluationsUsed": 2,
-    "bazosDetailFetches": 1,
-    "marketCompsPoolSize": 757,
-    "marketTotalReported": 6254
+    "bazosDetailFetches": 2,
+    "marketCompsPoolSize": 762,
+    "marketTotalReported": 6257
   },
   "sources": {
     "bazos": {
@@ -154,6 +154,7 @@
     "bazos:227926011",
     "bazos:227946042",
     "bazos:227699165",
+    "bazos:228158331",
     "bazos:228152901",
     "bazos:228152541",
     "bazos:228151946",
@@ -177,7 +178,6 @@
     "bazos:228127506",
     "bazos:228126143",
     "bazos:228122535",
-    "bazos:228122519",
     "bazos:228121644",
     "bazos:227882795",
     "bazos:228120510",
@@ -319,6 +319,7 @@
     "bazos:226404885",
     "bazos:226344500",
     "bazos:226175297",
+    "bazos:228156560",
     "bazos:228135515",
     "bazos:228119556",
     "bazos:228079866",
@@ -349,6 +350,7 @@
     "bazos:226162467",
     "bazos:226125108",
     "bazos:225888212",
+    "bazos:228122519",
     "bazos:225863269",
     "bazos:227943638",
     "bazos:228122324",
@@ -460,12 +462,12 @@
     "bazos:228012259"
   ],
   "backup": {
-    "githubSyncedAt": "2026-12-26T02:29:01.211Z",
+    "githubSyncedAt": "2026-12-26T07:45:47.440Z",
     "supabase": {
       "enabled": true,
       "ok": true,
       "status": "ok",
-      "backedUpAt": "2026-12-26T02:29:19.125Z",
+      "backedUpAt": "2026-12-26T07:46:06.409Z",
       "dealsUpserted": 0,
       "error": null
     }
