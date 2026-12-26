@@ -1,8 +1,8 @@
 {
   "status": "ok",
   "paused": false,
-  "lastRunAt": "2026-12-26T08:14:51.971Z",
-  "durationMs": 19107,
+  "lastRunAt": "2026-12-26T08:16:10.249Z",
+  "durationMs": 43254,
   "scanIntervalMinutes": 10,
   "homePostalCode": "41712",
   "trigger": "workflow_dispatch",
@@ -44,22 +44,22 @@
       "TRY": 0.445
     },
     "source": "cnb",
-    "fetchedAt": "2026-12-26T08:14:53.166Z"
+    "fetchedAt": "2026-12-26T08:16:10.843Z"
   },
   "stats": {
     "activeWatchlists": 2,
-    "rawFetched": 221,
-    "filteredOut": 221,
-    "filteredNotCheap": 219,
+    "rawFetched": 246,
+    "filteredOut": 246,
+    "filteredNotCheap": 235,
     "newDeals": 0,
     "totalStored": 0,
-    "otherDealsStored": 25,
-    "seenListingsStored": 761,
+    "otherDealsStored": 26,
+    "seenListingsStored": 807,
     "notified": 0,
     "aiEvaluationsUsed": 2,
     "bazosDetailFetches": 0,
-    "marketCompsPoolSize": 761,
-    "marketTotalReported": 6257
+    "marketCompsPoolSize": 807,
+    "marketTotalReported": 6299
   },
   "sources": {
     "bazos": {
@@ -73,13 +73,10 @@
       "warnings": []
     },
     "facebook": {
-      "status": "error",
-      "fetched": 0,
-      "lastFetchedAt": null,
-      "warnings": [
-        "Facebook/Apify: Apify HTTP 404 ({ \"error\": { \"type\": \"page-not-found\", \"message\": \"There is no API endpoint at this URL. Check the path in https://docs.apify.com/)",
-        "Facebook/Apify: Apify HTTP 404 ({ \"error\": { \"type\": \"page-not-found\", \"message\": \"There is no API endpoint at this URL. Check the path in https://docs.apify.com/)"
-      ]
+      "status": "ok",
+      "fetched": 25,
+      "lastFetchedAt": "2026-12-26T08:16:10.249Z",
+      "warnings": []
     }
   },
   "facebookSearchLinks": [
@@ -240,6 +237,17 @@
     "bazos:228042838",
     "bazos:228037115",
     "bazos:228005162",
+    "facebook:4814871218832979",
+    "facebook:2120033591919705",
+    "facebook:2666296273810416",
+    "facebook:1889496875528431",
+    "facebook:28394014573627998",
+    "facebook:1713740237132771",
+    "facebook:1799353837970358",
+    "facebook:29807658242161763",
+    "facebook:1497427242193903",
+    "facebook:1727588402310851",
+    "facebook:1933910887769326",
     "bazos:227654876",
     "bazos:227666045",
     "bazos:227941598",
@@ -354,6 +362,20 @@
     "bazos:226162467",
     "bazos:226125108",
     "bazos:225888212",
+    "facebook:1539048211511085",
+    "facebook:1391349689872225",
+    "facebook:1362208392150735",
+    "facebook:1596880595812272",
+    "facebook:1142555754959569",
+    "facebook:1585407026684182",
+    "facebook:2323417531946159",
+    "facebook:1550474259938605",
+    "facebook:1668223388253196",
+    "facebook:1711931416791874",
+    "facebook:1394596782872718",
+    "facebook:2345676406280690",
+    "facebook:1687765912983609",
+    "facebook:1847824563147098",
     "bazos:227589063",
     "bazos:228122519",
     "bazos:225863269",
@@ -467,18 +489,15 @@
     "bazos:228012259"
   ],
   "backup": {
-    "githubSyncedAt": "2026-12-26T08:14:51.971Z",
+    "githubSyncedAt": "2026-12-26T08:16:10.249Z",
     "supabase": {
       "enabled": true,
       "ok": true,
       "status": "ok",
-      "backedUpAt": "2026-12-26T08:15:11.367Z",
+      "backedUpAt": "2026-12-26T08:16:53.525Z",
       "dealsUpserted": 0,
       "error": null
     }
   },
-  "warnings": [
-    "Facebook/Apify: Apify HTTP 404 ({ \"error\": { \"type\": \"page-not-found\", \"message\": \"There is no API endpoint at this URL. Check the path in https://docs.apify.com/)",
-    "Facebook/Apify: Apify HTTP 404 ({ \"error\": { \"type\": \"page-not-found\", \"message\": \"There is no API endpoint at this URL. Check the path in https://docs.apify.com/)"
-  ]
+  "warnings": []
 }
