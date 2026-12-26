@@ -1,7 +1,13 @@
 import { DEFAULT_RATES, formatCzk, parsePriceFromText } from './shared/currency.js';
 import { evaluateListing, mergeSeasonalAiEstimate } from './shared/valuation.js';
 import { analyzeListingAge, formatAgeText } from './shared/listingAge.js';
-import { extractListingFromHtml, parseListingUrl } from './shared/urlParser.js';
+import {
+  cleanOcrListingText,
+  extractListingFromHtml,
+  extractListingFromJinaText,
+  extractListingFromSbazarApi,
+  parseListingUrl
+} from './shared/urlParser.js';
 import { FB_CITIES, generateFacebookSearchLinks } from './shared/fbLinks.js';
 
 const LOCAL_DEALS_KEY = 'dealradar_local_deals_v1';
@@ -82,6 +88,7 @@ const state = {
   ghLiveRun: null,
   edgeGeminiAvailable: null,
   edgeGeminiChecked: false,
+  edgeFetchUnavailable: false,
   activeGeminiModel: null,
   deadGeminiModels: new Set(),
   analyzerPhotos: [],
@@ -89,6 +96,9 @@ const state = {
   analyzerFetchedImageUrl: null,
   analyzerPostedDateText: '',
   analyzerViewsCount: null,
+  lastAutoFetchedUrl: '',
+  lastOcrText: '',
+  lastAutoOcrPrice: '',
   analyzerAiResult: null,
   deferredInstallPrompt: null,
   lastAnalyzerResult: null
@@ -1598,7 +1608,7 @@ function fileToResizedPhoto(file) {
       const img = new Image();
       img.onerror = () => reject(new Error('Neplatný formát obrázku'));
       img.onload = () => {
-        const maxSide = 1480;
+        const maxSide = 2200;
         const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
         const width = Math.max(1, Math.round((img.width || 1) * scale));
         const height = Math.max(1, Math.round((img.height || 1) * scale));
@@ -1614,26 +1624,62 @@ function fileToResizedPhoto(file) {
         const thumbCanvas = document.createElement('canvas');
         thumbCanvas.width = thumbW;
         thumbCanvas.height = thumbH;
-        thumbCanvas.getContext('2d').drawImage(img, 0, 0, thumbW, thumbH);
+        const thumbCtx = thumbCanvas.getContext('2d');
+        thumbCtx.drawImage(img, 0, 0, thumbW, thumbH);
 
         let avgLuma = 128;
+        let darkRatio = 0;
         try {
-          const sample = ctx.getImageData(0, 0, Math.min(width, 64), Math.min(height, 64)).data;
+          const sample = thumbCtx.getImageData(0, 0, thumbW, thumbH).data;
           let sum = 0;
+          let darkPixels = 0;
+          const totalPixels = Math.max(1, sample.length / 4);
           for (let i = 0; i < sample.length; i += 4) {
-            sum += 0.299 * sample[i] + 0.587 * sample[i + 1] + 0.114 * sample[i + 2];
+            const lum = 0.299 * sample[i] + 0.587 * sample[i + 1] + 0.114 * sample[i + 2];
+            sum += lum;
+            if (lum < 85) darkPixels++;
           }
-          avgLuma = Math.round(sum / (sample.length / 4));
+          avgLuma = Math.round(sum / totalPixels);
+          darkRatio = darkPixels / totalPixels;
         } catch {
           // ignore
         }
+
+        const isDarkMode = avgLuma < 110 || darkRatio > 0.55;
+        let ocrDataUrl = null;
+        try {
+          const ocrCanvas = document.createElement('canvas');
+          ocrCanvas.width = width;
+          ocrCanvas.height = height;
+          const ocrCtx = ocrCanvas.getContext('2d');
+          ocrCtx.drawImage(canvas, 0, 0);
+          const imgData = ocrCtx.getImageData(0, 0, width, height);
+          const px = imgData.data;
+          const contrast = isDarkMode ? 1.6 : 1.45;
+          for (let i = 0; i < px.length; i += 4) {
+            let lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+            if (isDarkMode) lum = 255 - lum;
+            const c = Math.max(0, Math.min(255, Math.round((lum - 128) * contrast + 135)));
+            px[i] = c;
+            px[i + 1] = c;
+            px[i + 2] = c;
+          }
+          ocrCtx.putImageData(imgData, 0, 0);
+          ocrDataUrl = ocrCanvas.toDataURL('image/png');
+        } catch {
+          ocrDataUrl = null;
+        }
+
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
         resolve({
           name: file.name || 'screenshot.jpg',
           width: img.width || width,
           height: img.height || height,
           avgLuma,
+          isDarkMode,
           mimeType: 'image/jpeg',
-          dataUrl: canvas.toDataURL('image/jpeg', 0.86),
+          dataUrl,
+          ocrDataUrl: ocrDataUrl || dataUrl,
           thumbDataUrl: thumbCanvas.toDataURL('image/jpeg', 0.72)
         });
       };
@@ -1686,12 +1732,158 @@ function renderAnalyzerPhotoThumbs() {
   `).join('');
 }
 
+function normalizeUrlKey(raw = '') {
+  try {
+    const u = new URL(String(raw));
+    return `${u.hostname.replace(/^www\./i, '').toLowerCase()}${u.pathname.replace(/\/+$/, '')}`;
+  } catch {
+    return String(raw || '').trim().toLowerCase();
+  }
+}
+
+async function fetchTextWithTimeout(url, timeoutMs = 6500) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal });
+    if (!res.ok) return null;
+    return await res.text();
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function findLocalCachedListingByUrl(parsed) {
+  if (!parsed) return null;
+  const targetKey = normalizeUrlKey(parsed.url);
+  const allKnown = [
+    ...(state.deals || []),
+    ...(state.otherDeals || []),
+    ...(state.localDeals || [])
+  ];
+  const fullMatch = allKnown.find((d) => {
+    if (!d) return false;
+    if (parsed.externalId && String(d.externalId || '') === String(parsed.externalId) && (!d.source || d.source === parsed.source)) {
+      return true;
+    }
+    return d.url && d.url !== '#' && normalizeUrlKey(d.url) === targetKey;
+  });
+  if (fullMatch) {
+    return {
+      title: fullMatch.title || parsed.slugTitle || '',
+      description: fullMatch.description || fullMatch.title || '',
+      priceText: fullMatch.priceText || (Number.isFinite(fullMatch.priceCzk) ? `${fullMatch.priceCzk} Kč` : ''),
+      imageUrl: fullMatch.imageUrl || null,
+      postedDateText: fullMatch.postedDateText || '',
+      viewsCount: Number.isFinite(fullMatch.viewsCount) ? fullMatch.viewsCount : null,
+      source: fullMatch.source || parsed.source,
+      cachedFromLocal: true,
+      hasFullDesc: true
+    };
+  }
+
+  if (!state.seenListingsData) {
+    try {
+      const res = await fetch(`./data/seen_listings.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (res.ok) state.seenListingsData = await res.json();
+    } catch {
+      // ignore
+    }
+  }
+  const seenItems = state.seenListingsData?.items || [];
+  const seenMatch = seenItems.find((it) => {
+    if (!it) return false;
+    if (parsed.externalId && (
+      String(it.id || '').endsWith(`:${parsed.externalId}`) ||
+      (it.url && it.url.includes(parsed.externalId) && (!it.source || it.source === parsed.source))
+    )) {
+      return true;
+    }
+    return it.url && normalizeUrlKey(it.url) === targetKey;
+  });
+  if (seenMatch) {
+    return {
+      title: seenMatch.title || '',
+      description: seenMatch.reason ? `${seenMatch.title}\n(${seenMatch.reason})` : seenMatch.title,
+      priceText: Number.isFinite(seenMatch.priceCzk) ? `${seenMatch.priceCzk} Kč` : '',
+      imageUrl: seenMatch.imageUrl || null,
+      postedDateText: seenMatch.posted || '',
+      viewsCount: Number.isFinite(seenMatch.viewsCount) ? seenMatch.viewsCount : null,
+      source: seenMatch.source || parsed.source,
+      cachedFromLocal: true,
+      hasFullDesc: parsed.source === 'facebook'
+    };
+  }
+  return null;
+}
+
+async function fetchListingViaBrowserCors(parsed) {
+  if (!parsed || parsed.source === 'facebook') return null;
+
+  const attempt = async (fn) => {
+    const res = await fn();
+    if (res && (res.title || res.description)) return res;
+    throw new Error('empty');
+  };
+
+  if (parsed.source === 'sbazar' && parsed.externalId) {
+    const apiUrl = `https://www.sbazar.cz/api/v1/items/${parsed.externalId}`;
+    const apiAttempts = [
+      'https://allorigins.hexlet.app/get?url=',
+      'https://api.allorigins.win/get?url='
+    ].map((aoBase) => attempt(async () => {
+      const raw = await fetchTextWithTimeout(`${aoBase}${encodeURIComponent(apiUrl)}`, 6500);
+      if (!raw) return null;
+      const wrapper = JSON.parse(raw);
+      return wrapper?.contents ? extractListingFromSbazarApi(JSON.parse(wrapper.contents), parsed.url) : null;
+    }));
+    apiAttempts.push(attempt(async () => {
+      const raw = await fetchTextWithTimeout(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(apiUrl)}`, 6500);
+      return raw ? extractListingFromSbazarApi(JSON.parse(raw), parsed.url) : null;
+    }));
+    const sbazarRes = await Promise.any(apiAttempts).catch(() => null);
+    if (sbazarRes) return sbazarRes;
+  }
+
+  const attempts = [];
+  if (parsed.source === 'web') {
+    attempts.push(attempt(async () => {
+      const html = await fetchTextWithTimeout(parsed.url, 4500);
+      return html ? extractListingFromHtml(html, parsed.url) : null;
+    }));
+  }
+
+  for (const aoBase of ['https://allorigins.hexlet.app/get?url=', 'https://api.allorigins.win/get?url=']) {
+    attempts.push(attempt(async () => {
+      const raw = await fetchTextWithTimeout(`${aoBase}${encodeURIComponent(parsed.url)}`, 7500);
+      if (!raw) return null;
+      const wrapper = JSON.parse(raw);
+      return wrapper?.contents ? extractListingFromHtml(wrapper.contents, parsed.url) : null;
+    }));
+  }
+
+  attempts.push(attempt(async () => {
+    const jinaText = await fetchTextWithTimeout(`https://r.jina.ai/${parsed.url}`, 7000);
+    return jinaText ? extractListingFromJinaText(jinaText, parsed.url) : null;
+  }));
+
+  attempts.push(attempt(async () => {
+    const ctHtml = await fetchTextWithTimeout(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(parsed.url)}`, 7000);
+    return ctHtml ? extractListingFromHtml(ctHtml, parsed.url) : null;
+  }));
+
+  return Promise.any(attempts).catch(() => null);
+}
+
 async function handleAnalyzeUrl({ tryRemoteFetch = true } = {}) {
   const urlInput = document.getElementById('az-url');
   const openBtn = document.getElementById('az-open-url-btn');
   const rawUrl = urlInput?.value.trim() || '';
   if (!rawUrl) {
     state.analyzerFetchedImageUrl = null;
+    state.lastAutoFetchedUrl = '';
     if (openBtn) openBtn.classList.add('hidden');
     setAnalyzerUrlStatus('');
     return;
@@ -1714,6 +1906,7 @@ async function handleAnalyzeUrl({ tryRemoteFetch = true } = {}) {
   const curEl = document.getElementById('az-currency');
   const textEl = document.getElementById('az-text');
   const priceEl = document.getElementById('az-price');
+  const ageDaysEl = document.getElementById('az-age-days');
 
   if (parsed.suggestedMode && modeEl) modeEl.value = parsed.suggestedMode;
   if (parsed.suggestedCurrency && curEl) curEl.value = parsed.suggestedCurrency;
@@ -1728,54 +1921,62 @@ async function handleAnalyzeUrl({ tryRemoteFetch = true } = {}) {
     return;
   }
 
+  const prevUrl = state.lastAutoFetchedUrl;
+  const isNewUrl = Boolean(prevUrl && prevUrl !== parsed.url);
+  state.lastAutoFetchedUrl = parsed.url;
+
   const fetchBtn = document.getElementById('az-fetch-url-btn');
   if (fetchBtn) {
     fetchBtn.disabled = true;
     fetchBtn.textContent = 'Načítám…';
   }
-  setAnalyzerUrlStatus(`Zkouším stáhnout detail z ${parsed.sourceLabel}…`);
+  setAnalyzerUrlStatus(`Načítám detail inzerátu z ${parsed.sourceLabel}…`);
 
   let fetchedListing = null;
+  let edgeBlockedReason = '';
   try {
-    const supaUrl = String(state.watchlistsConfig?.settings?.supabaseUrl || '').replace(/\/+$/, '');
-    const supaKey = String(state.watchlistsConfig?.settings?.supabasePublishableKey || '').trim();
-    if (supaUrl && supaKey && !state.edgeFetchUnavailable) {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 4500);
-      try {
-        const edgeRes = await fetch(`${supaUrl}/functions/v1/fetch-listing`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', apikey: supaKey },
-          body: JSON.stringify({ url: parsed.url }),
-          signal: ctrl.signal
-        });
-        if (edgeRes.status === 404) {
-          state.edgeFetchUnavailable = true;
-        } else if (edgeRes.ok) {
-          const data = await edgeRes.json();
-          if (data?.title || data?.description) fetchedListing = data;
+    const localCached = await findLocalCachedListingByUrl(parsed);
+    if (localCached?.hasFullDesc) {
+      fetchedListing = localCached;
+    }
+
+    if (!fetchedListing) {
+      const supaUrl = String(state.watchlistsConfig?.settings?.supabaseUrl || '').replace(/\/+$/, '');
+      const supaKey = String(state.watchlistsConfig?.settings?.supabasePublishableKey || '').trim();
+      if (supaUrl && supaKey && !state.edgeFetchUnavailable) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 6500);
+        try {
+          const edgeRes = await fetch(`${supaUrl}/functions/v1/fetch-listing`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', apikey: supaKey },
+            body: JSON.stringify({ url: parsed.url }),
+            signal: ctrl.signal
+          });
+          if (edgeRes.status === 404) {
+            state.edgeFetchUnavailable = true;
+          } else {
+            const data = await edgeRes.json().catch(() => null);
+            if (edgeRes.ok && (data?.title || data?.description)) {
+              fetchedListing = data;
+            } else if (data?.blockedReason) {
+              edgeBlockedReason = data.blockedReason;
+            }
+          }
+        } catch {
+          // Edge Function volitelně nenasazena -> CORS fallback
+        } finally {
+          clearTimeout(timer);
         }
-      } catch {
-        // Edge Function volitelně nenasazena -> fallback
-      } finally {
-        clearTimeout(timer);
       }
     }
 
-    if (!fetchedListing && parsed.source === 'web') {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 4500);
-      try {
-        const directRes = await fetch(parsed.url, { signal: ctrl.signal });
-        if (directRes.ok) {
-          const html = await directRes.text();
-          fetchedListing = extractListingFromHtml(html, parsed.url);
-        }
-      } catch {
-        // CORS / login blokace v prohlížeči
-      } finally {
-        clearTimeout(timer);
-      }
+    if (!fetchedListing) {
+      fetchedListing = await fetchListingViaBrowserCors(parsed);
+    }
+
+    if (!fetchedListing && localCached) {
+      fetchedListing = localCached;
     }
   } finally {
     if (fetchBtn) {
@@ -1785,26 +1986,46 @@ async function handleAnalyzeUrl({ tryRemoteFetch = true } = {}) {
   }
 
   if (fetchedListing) {
+    state.analyzerAiResult = null;
     state.analyzerFetchedImageUrl = safeImageUrl(fetchedListing.imageUrl) || null;
     state.analyzerPostedDateText = fetchedListing.postedDateText || '';
     state.analyzerViewsCount = Number.isFinite(fetchedListing.viewsCount) ? fetchedListing.viewsCount : null;
-    const combined = [fetchedListing.title, fetchedListing.description].filter(Boolean).join('\n');
-    if (combined && textEl) textEl.value = combined;
-    if (fetchedListing.priceText && priceEl) {
-      const p = parsePriceFromText(fetchedListing.priceText, parsed.suggestedCurrency || 'CZK', getRates());
-      if (Number.isFinite(p.amount)) {
-        priceEl.value = String(Math.round(p.amount));
-        if (p.currency && curEl) curEl.value = p.currency;
+    if (ageDaysEl) ageDaysEl.value = '';
+    const combined = [
+      fetchedListing.title,
+      fetchedListing.description && fetchedListing.description !== fetchedListing.title ? fetchedListing.description : ''
+    ].filter(Boolean).join('\n');
+    if (combined && textEl) {
+      textEl.value = combined;
+      state.lastOcrText = combined;
+    }
+    if (priceEl) {
+      let appliedPrice = false;
+      if (fetchedListing.priceText) {
+        const p = parsePriceFromText(fetchedListing.priceText, parsed.suggestedCurrency || 'CZK', getRates());
+        if (Number.isFinite(p.amount) && p.amount > 0) {
+          const rounded = String(Math.round(p.amount));
+          priceEl.value = rounded;
+          state.lastAutoOcrPrice = rounded;
+          if (p.currency && curEl) curEl.value = p.currency;
+          appliedPrice = true;
+        }
+      }
+      if (!appliedPrice && isNewUrl && priceEl.value.trim() === state.lastAutoOcrPrice) {
+        priceEl.value = '';
       }
     }
-    state.analyzerPhotoNote = `Text i parametry staženy přímo z odkazu (${parsed.sourceLabel}).`;
-    setAnalyzerUrlStatus(`✓ Načteno z ${parsed.sourceLabel}.`);
+    const viaLabel = fetchedListing.cachedFromLocal
+      ? 'z databáze skeneru'
+      : `přímo z ${parsed.sourceLabel}`;
+    state.analyzerPhotoNote = `Text, cena i parametry načteny (${viaLabel}).`;
+    setAnalyzerUrlStatus(`✓ Načteno ${viaLabel}.`);
     runQuickAnalyzer({ withAi: true });
   } else {
-    setAnalyzerUrlStatus(
-      `Odkaz rozpoznán (${parsed.sourceLabel}). Prohlížeč blokuje přímé stažení popisu (CORS/přihlášení) — udělej screenshot a vlož fotku výše (Ctrl+V) nebo zkopíruj text.`,
-      true
-    );
+    const fbMsg = parsed.source === 'facebook' || edgeBlockedReason === 'facebook_login_wall'
+      ? `Facebook Marketplace blokuje anonymní stažení odkazu (vyžaduje přihlášení). Řešení: udělej screenshot a vlož fotku výše (Ctrl+V / Nahrát fotku) — nebo v GitHub Secrets přidej SUPABASE_ACCESS_TOKEN pro aktivaci serverového fetch-listing.`
+      : `Nepodařilo se stáhnout detail z ${parsed.sourceLabel} (smazaný inzerát nebo dočasná blokace). Udělej screenshot a vlož fotku výše, nebo zkopíruj text inzerátu.`;
+    setAnalyzerUrlStatus(fbMsg, true);
     if (textEl?.value.trim()) runQuickAnalyzer();
   }
 }
@@ -1928,13 +2149,16 @@ async function callGeminiVisionForPhotos(photos, apiKey) {
     }
   }));
   parts.push({
-    text: `Jsi expert na české bazarové inzeráty PC a cross motorek. Analyzuj přiložené obrázky (fotku motorky/PC nebo screenshot inzerátu) a vrať POUZE čistý JSON:
+    text: `Jsi expert na české bazarové inzeráty PC a cross motorek. Analyzuj přiložené obrázky (fotku motorky/PC nebo mobilní screenshot z Facebook Marketplace, Bazoše či Sbazaru).
+Pokud jde o screenshot telefonu, IGNORUJ stavovou lištu (hodiny, 5G, Wi-Fi, baterii), tlačítka ("Poslat zprávu", "Uložit", "Sdílet") i cizí inzeráty dole pod popisem.
+Vrať POUZE čistý JSON:
 {
-  "title": "krátký výstižný název produktu nebo nadpis inzerátu",
+  "title": "přesný nadpis inzerátu nebo název produktu",
   "mode": "pc_flip | moto_cross | general",
   "price": číslo nebo null,
   "currency": "CZK | EUR | USD",
-  "description": "všechny čitelné parametry z obrázku (CPU, GPU, RAM, SSD, zdroj, nebo značka, model, ročník, mth) + popis toho, co je na fotce",
+  "listedDaysAgo": číslo (odhad stáří inzerátu ve dnech, pokud je na fotce např. 'před 3 týdny' nebo datum) nebo null,
+  "description": "všechny čitelné parametry z obrázku (CPU, GPU, RAM, SSD, zdroj, nebo značka, model, ročník, ccm, mth) + popis stavu z fotky",
   "winterPriceCzk": reálná prodejní cena v zimě (XI-II) v Kč nebo null,
   "springPriceCzk": reálná prodejní cena na jaře (III-VI) v Kč nebo null,
   "seasonalNoteCs": "stručně zima vs. jaro pro tuto položku (max 140 znaků) nebo null",
@@ -1945,12 +2169,48 @@ async function callGeminiVisionForPhotos(photos, apiKey) {
   return postGeminiJson(parts, apiKey);
 }
 
+function mapAgeDaysToBucket(days) {
+  if (!Number.isFinite(days) || days < 0) return '';
+  if (days <= 5) return '3';
+  if (days <= 19) return '12';
+  if (days <= 45) return '28';
+  return '65';
+}
+
+function extractRelativeAgeDaysFromOcr(text = '') {
+  const s = String(text || '').toLowerCase();
+  let m = s.match(/p[rř]ed\s+(\d+|v[čc]era|dnes)\s*(dn[ůuyi]|dny|t[yý]dn[yůu]|t[yý]dnem|m[eě]s[ií]c[ůuyi]|m[eě]s[ií]cem)?/i);
+  if (m) {
+    if (/dnes/i.test(m[1])) return 0;
+    if (/v[čc]era/i.test(m[1])) return 1;
+    const n = Number.parseInt(m[1], 10);
+    if (Number.isFinite(n)) {
+      const unit = m[2] || '';
+      if (/m[eě]s/i.test(unit)) return n * 30;
+      if (/t[yý]d/i.test(unit)) return n * 7;
+      return n;
+    }
+  }
+  m = s.match(/\b(\d+)\s*(weeks?|months?|days?)\s+ago\b/i);
+  if (m) {
+    const n = Number.parseInt(m[1], 10);
+    if (Number.isFinite(n)) {
+      if (/month/i.test(m[2])) return n * 30;
+      if (/week/i.test(m[2])) return n * 7;
+      return n;
+    }
+  }
+  return null;
+}
+
 async function analyzeAttachedPhotos() {
   if (!state.analyzerPhotos.length) return;
   const textEl = document.getElementById('az-text');
   const priceEl = document.getElementById('az-price');
   const curEl = document.getElementById('az-currency');
   const modeEl = document.getElementById('az-mode');
+  const ageDaysEl = document.getElementById('az-age-days');
+  state.analyzerAiResult = null;
   const geminiKey = getLocalGeminiKey();
   if (!geminiKey && !state.edgeGeminiChecked) {
     await probeGeminiEdgeAvailability();
@@ -1965,15 +2225,23 @@ async function analyzeAttachedPhotos() {
         modeEl.value = vision.mode;
       }
       if (Number.isFinite(Number(vision.price)) && Number(vision.price) > 0 && priceEl) {
-        priceEl.value = String(Math.round(Number(vision.price)));
+        const rounded = String(Math.round(Number(vision.price)));
+        priceEl.value = rounded;
+        state.lastAutoOcrPrice = rounded;
         if (vision.currency && curEl) curEl.value = vision.currency;
       }
+      if (Number.isFinite(Number(vision.listedDaysAgo)) && ageDaysEl) {
+        ageDaysEl.value = mapAgeDaysToBucket(Number(vision.listedDaysAgo));
+      }
       const nextText = [vision.title, vision.description].filter(Boolean).join('\n');
-      if (nextText && textEl) textEl.value = nextText;
+      if (nextText && textEl) {
+        textEl.value = nextText;
+        state.lastOcrText = nextText;
+      }
       state.analyzerPhotoNote = vision.visualConditionNote || 'Fotka vyhodnocena přes Gemini Vision.';
       const activeMode = modeEl?.value || 'pc_flip';
       const activePrice = Number.parseFloat(priceEl?.value || '') || null;
-      const sig = `${activeMode}|${activePrice}|${document.getElementById('az-age-days')?.value ?? ''}|${(textEl?.value || '').trim().slice(0, 200)}|${state.analyzerPhotos.length}`;
+      const sig = `${activeMode}|${activePrice}|${ageDaysEl?.value ?? ''}|${(textEl?.value || '').trim().slice(0, 200)}|${state.analyzerPhotos.length}`;
       state.analyzerAiResult = {
         sig,
         data: {
@@ -1995,43 +2263,76 @@ async function analyzeAttachedPhotos() {
   }
 
   try {
-    setAnalyzerPhotoStatus('Stahuji vestavěné OCR pro čtení textu z fotky…');
+    setAnalyzerPhotoStatus('Spouštím vylepšené OCR (úprava kontrastu / tmavého režimu)…');
     const Tesseract = await loadTesseractGlobal();
     const recognizedChunks = [];
+    const rawOcrChunks = [];
+    const alnumLen = (s) => (String(s || '').match(/[a-zA-Z0-9áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]/g) || []).length;
 
     for (let i = 0; i < state.analyzerPhotos.length; i++) {
       const photo = state.analyzerPhotos[i];
-      const out = await Tesseract.recognize(photo.dataUrl, 'ces+eng', {
+      const primarySrc = photo.ocrDataUrl || photo.dataUrl;
+      const out = await Tesseract.recognize(primarySrc, 'ces+eng', {
         logger: (m) => {
           if (m.status === 'recognizing text' && Number.isFinite(m.progress)) {
             setAnalyzerPhotoStatus(`Čtu text z fotky ${i + 1}/${state.analyzerPhotos.length}… ${Math.round(m.progress * 100)} %`);
           }
         }
       });
-      const cleanOcr = String(out?.data?.text || '')
-        .split(/\r?\n/)
-        .map((l) => l.trim())
-        .filter((l) => l.length >= 2)
-        .join('\n');
+      let bestRaw = String(out?.data?.text || '');
+      let cleanOcr = cleanOcrListingText(bestRaw);
+
+      if (alnumLen(cleanOcr) < 25 && photo.dataUrl && primarySrc !== photo.dataUrl) {
+        setAnalyzerPhotoStatus(`Zkouším druhý průchod OCR ${i + 1}/${state.analyzerPhotos.length}…`);
+        const altOut = await Tesseract.recognize(photo.dataUrl, 'ces+eng');
+        const altRaw = String(altOut?.data?.text || '');
+        const altClean = cleanOcrListingText(altRaw);
+        if (alnumLen(altClean) > alnumLen(cleanOcr)) {
+          cleanOcr = altClean;
+          bestRaw = altRaw;
+        }
+      }
+      if (bestRaw) rawOcrChunks.push(bestRaw);
       if (cleanOcr) recognizedChunks.push(cleanOcr);
     }
 
-    const ocrText = recognizedChunks.join('\n\n').trim();
+    const combinedRawOcr = rawOcrChunks.join('\n').trim();
+    const ocrText = cleanOcrListingText(recognizedChunks.join('\n'));
     const first = state.analyzerPhotos[0];
-    const lightHint = first.avgLuma < 55 ? 'tmavší snímek' : first.avgLuma > 220 ? 'světlý screenshot' : 'dobrý kontrast';
+    const lightHint = first.isDarkMode
+      ? 'tmavý režim (automatická inverze + kontrast)'
+      : first.avgLuma > 215
+        ? 'světlý screenshot (+kontrast)'
+        : 'optimalizovaný kontrast';
 
     if (ocrText) {
       if (textEl) {
-        textEl.value = textEl.value.trim() ? `${textEl.value.trim()}\n${ocrText}` : ocrText;
+        const currentVal = textEl.value.trim();
+        const urlSlug = parseListingUrl(document.getElementById('az-url')?.value.trim() || '')?.slugTitle || '';
+        const shouldReplace = !currentVal || currentVal === state.lastOcrText || (urlSlug && currentVal === urlSlug);
+        textEl.value = shouldReplace ? ocrText : `${currentVal}\n${ocrText}`;
+        state.lastOcrText = textEl.value.trim();
       }
-      if (priceEl && !priceEl.value.trim()) {
-        const priceMatch = ocrText.match(/(\d[\d\s.]{1,10})\s*(?:Kč|Kc|CZK|€|EUR)/i);
-        if (priceMatch) {
-          const p = parsePriceFromText(priceMatch[0], 'CZK', getRates());
-          if (Number.isFinite(p.amount) && p.amount >= 500) {
-            priceEl.value = String(Math.round(p.amount));
+      if (priceEl && (!priceEl.value.trim() || priceEl.value.trim() === state.lastAutoOcrPrice)) {
+        const priceMatches = [...ocrText.matchAll(/(\d[\d\s.\u00a0]{1,12})\s*(?:Kč|Kc|CZK|€|EUR)/gi)];
+        for (const m of priceMatches) {
+          const p = parsePriceFromText(m[0], 'CZK', getRates());
+          if (Number.isFinite(p.amount) && p.amount >= 500 && p.amount <= 5000000) {
+            const rounded = String(Math.round(p.amount));
+            priceEl.value = rounded;
+            state.lastAutoOcrPrice = rounded;
             if (p.currency && curEl) curEl.value = p.currency;
+            break;
           }
+        }
+      }
+      const dateMatch = combinedRawOcr.match(/(\d{1,2}\.\s*\d{1,2}\.\s*\d{4})/);
+      if (dateMatch) {
+        state.analyzerPostedDateText = dateMatch[1].replace(/\s+/g, '');
+      } else {
+        const relDays = extractRelativeAgeDaysFromOcr(combinedRawOcr);
+        if (relDays !== null && ageDaysEl) {
+          ageDaysEl.value = mapAgeDaysToBucket(relDays);
         }
       }
       if (modeEl) {
@@ -2041,11 +2342,11 @@ async function analyzeAttachedPhotos() {
           modeEl.value = 'pc_flip';
         }
       }
-      state.analyzerPhotoNote = `Text automaticky vyčten z fotky přes OCR (${first.width}×${first.height} px, ${lightHint}). Pokud jde o samotnou fotku stroje bez textu, doplň nadpis + cenu a můžeš zapnout AI Gemini Vision níže.`;
-      setAnalyzerPhotoStatus(`✓ Přečteno z fotky (${first.width}×${first.height})`);
-      runQuickAnalyzer();
+      state.analyzerPhotoNote = `Vyčteno z fotky (${first.width}×${first.height} px · ${lightHint}). Chybějící parametry nebo fotku stavu nejlépe zkontroluje Gemini AI (vlož klíč níže nebo přidej SUPABASE_ACCESS_TOKEN).`;
+      setAnalyzerPhotoStatus(`✓ Přečteno z fotky (${first.width}×${first.height} · ${first.isDarkMode ? 'dark mode opraven' : 'OK'})`);
+      runQuickAnalyzer({ withAi: true });
     } else {
-      state.analyzerPhotoNote = `Fotka nahrána (${first.width}×${first.height} px, ${lightHint}), ale OCR v ní nenašlo čitelný text — doplň prosím název/parametry nebo zapni Gemini Vision klíč níže.`;
+      state.analyzerPhotoNote = `Fotka nahrána (${first.width}×${first.height} px · ${lightHint}), ale OCR v ní nenašlo čitelný text — doplň název/cenu ručně nebo zapni Gemini Vision klíč níže.`;
       setAnalyzerPhotoStatus(`Fotka nahrána (${first.width}×${first.height}) · bez čitelného textu`);
       runQuickAnalyzer();
     }
@@ -3079,13 +3380,37 @@ function setupEventListeners() {
   document.getElementById('az-shipping').addEventListener('input', () => runQuickAnalyzer());
   document.getElementById('az-age-days')?.addEventListener('change', () => runQuickAnalyzer());
 
-  document.getElementById('az-fetch-url-btn')?.addEventListener('click', () => handleAnalyzeUrl({ tryRemoteFetch: true }));
+  let azUrlDebounce = null;
+  let azJustPasted = false;
+  document.getElementById('az-fetch-url-btn')?.addEventListener('click', () => {
+    clearTimeout(azUrlDebounce);
+    handleAnalyzeUrl({ tryRemoteFetch: true });
+  });
   const azUrlEl = document.getElementById('az-url');
   if (azUrlEl) {
-    azUrlEl.addEventListener('input', () => handleAnalyzeUrl({ tryRemoteFetch: false }));
+    azUrlEl.addEventListener('paste', () => {
+      azJustPasted = true;
+      clearTimeout(azUrlDebounce);
+      azUrlDebounce = setTimeout(() => {
+        azJustPasted = false;
+        handleAnalyzeUrl({ tryRemoteFetch: true });
+      }, 40);
+    });
+    azUrlEl.addEventListener('input', () => {
+      handleAnalyzeUrl({ tryRemoteFetch: false });
+      if (azJustPasted) return;
+      clearTimeout(azUrlDebounce);
+      const raw = azUrlEl.value.trim();
+      const parsed = parseListingUrl(raw);
+      if (parsed && (parsed.externalId || (/^https?:\/\//i.test(raw) && raw.length > 18)) && parsed.url !== state.lastAutoFetchedUrl) {
+        azUrlDebounce = setTimeout(() => handleAnalyzeUrl({ tryRemoteFetch: true }), 450);
+      }
+    });
     azUrlEl.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
+        azJustPasted = false;
+        clearTimeout(azUrlDebounce);
         handleAnalyzeUrl({ tryRemoteFetch: true });
       }
     });

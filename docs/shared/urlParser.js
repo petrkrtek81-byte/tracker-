@@ -1,11 +1,11 @@
 /**
- * Zero-dependency URL parser & HTML metadata extractor pro Rychlý analyzátor.
- * Rozpozná odkaz (Bazoš, eBay, Sbazar, Facebook Marketplace), určí režim, měnu
- * a vytáhne klíčová slova ze slugu i bez nutnosti backendu.
+ * Zero-dependency URL parser, HTML/Markdown extractor & OCR cleaner pro Rychlý analyzátor.
+ * Rozpozná odkaz (Bazoš, eBay, Sbazar, Facebook Marketplace), vytáhne data ze staženého HTML,
+ * JSON API nebo Markdown výstupu a čistí šum ze screenshot OCR.
  */
 
 export function parseListingUrl(rawUrl) {
-  const input = String(rawUrl || '').trim();
+  let input = String(rawUrl || '').trim();
   if (!input) return null;
 
   let parsed;
@@ -15,10 +15,19 @@ export function parseListingUrl(rawUrl) {
     return null;
   }
 
+  // Rozbal FB redirect wrapper (l.facebook.com/l.php?u=...)
+  if (/^(?:l|lm)\.facebook\.com$/i.test(parsed.hostname) && parsed.searchParams.get('u')) {
+    try {
+      parsed = new URL(parsed.searchParams.get('u'));
+    } catch {
+      // ignore
+    }
+  }
+
   const host = parsed.hostname.toLowerCase();
   const path = parsed.pathname || '';
   let source = 'web';
-  let sourceLabel = host.replace(/^www\./, '');
+  let sourceLabel = host.replace(/^(?:www|m|lm)\./, '');
   let externalId = null;
   let suggestedCurrency = 'CZK';
   let suggestedMode = null;
@@ -27,10 +36,10 @@ export function parseListingUrl(rawUrl) {
   if (host.includes('bazos.')) {
     source = 'bazos';
     sourceLabel = host;
-    const m = path.match(/\/inzerat\/(\d+)\/([^/]+?)(?:\.php)?$/i);
+    const m = path.match(/\/inzerat\/(\d+)\/([^/?#]+?)(?:\.php)?\/?$/i) || path.match(/\/inzerat\/(\d+)/i);
     if (m) {
       externalId = m[1];
-      slugText = m[2].replace(/[-_+]+/g, ' ').trim();
+      slugText = (m[2] || '').replace(/[-_+]+/g, ' ').trim();
     }
     if (host.startsWith('motorky.') || host.startsWith('motocykle.')) {
       suggestedMode = 'moto_cross';
@@ -58,15 +67,15 @@ export function parseListingUrl(rawUrl) {
   } else if (host.includes('facebook.') || host.includes('fb.com')) {
     source = 'facebook';
     sourceLabel = 'Facebook Marketplace';
-    const m = path.match(/\/marketplace\/item\/(\d+)/i);
+    const m = path.match(/\/marketplace\/item\/(\d+)/i) || parsed.searchParams.get('id')?.match(/^(\d+)$/);
     if (m) externalId = m[1];
   } else if (host.includes('sbazar.cz')) {
     source = 'sbazar';
     sourceLabel = 'Sbazar.cz';
-    const m = path.match(/\/inzerat\/(\d+)-([^/?#]+)/i);
+    const m = path.match(/\/(?:inzerat|detail)\/(\d+)(?:[-/]([^/?#]+))?/i);
     if (m) {
       externalId = m[1];
-      slugText = m[2].replace(/[-_+]+/g, ' ').trim();
+      slugText = (m[2] || '').replace(/[-_+]+/g, ' ').trim();
     }
   } else {
     const lastSeg = path.split('/').filter(Boolean).pop() || '';
@@ -101,19 +110,75 @@ function decodeHtmlEntities(str = '') {
     .replace(/&#39;|&apos;/gi, "'")
     .replace(/&lt;/gi, '<')
     .replace(/&gt;/gi, '>')
-    .replace(/&#(\d+);/g, (_m, n) => String.fromCharCode(Number(n)));
+    .replace(/&#x([0-9a-f]+);/gi, (_m, hex) => String.fromCodePoint(Number.parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_m, n) => String.fromCodePoint(Number.parseInt(n, 10)));
 }
 
 function stripTags(html = '') {
   return decodeHtmlEntities(String(html).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
 }
 
+function isBlockedOrLoginWall(text = '') {
+  const s = String(text || '').toLowerCase();
+  if (!s.trim()) return true;
+  if (
+    s.includes('pardon our interruption') ||
+    s.includes('attention required! | cloudflare') ||
+    s.includes('web server is down') ||
+    s.includes('error code 521') ||
+    s.includes('authenticationrequirederror') ||
+    s.includes('api_key_required') ||
+    s.includes('just a moment...') ||
+    s.includes('verify you are human') ||
+    s.includes('checking your browser')
+  ) {
+    return true;
+  }
+  if (
+    (s.includes('log in to facebook') || s.includes('přihlaste se k facebooku') || s.includes('log into facebook')) &&
+    !s.includes('marketplace/item') &&
+    s.length < 18000
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function extractJsonLdProduct(html = '') {
+  const blocks = [...String(html || '').matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
+  for (const m of blocks) {
+    try {
+      const data = JSON.parse(m[1].trim());
+      const list = Array.isArray(data) ? data : data?.['@graph'] ? data['@graph'] : [data];
+      for (const item of list) {
+        if (!item || typeof item !== 'object') continue;
+        const t = String(item['@type'] || '');
+        if (/Product|Offer|Vehicle|Motorcycle|IndividualProduct/i.test(t) || item.offers) {
+          const offer = Array.isArray(item.offers) ? item.offers[0] : item.offers;
+          const priceVal = offer?.price ?? offer?.lowPrice ?? item.price;
+          const curVal = offer?.priceCurrency || item.priceCurrency || '';
+          const img = Array.isArray(item.image) ? item.image[0] : (item.image?.url || item.image || null);
+          return {
+            title: item.name ? decodeHtmlEntities(String(item.name)).trim() : '',
+            description: item.description ? decodeHtmlEntities(String(item.description)).trim() : '',
+            priceText: priceVal ? `${priceVal} ${curVal}`.trim() : '',
+            imageUrl: typeof img === 'string' ? img : null
+          };
+        }
+      }
+    } catch {
+      // ignore invalid JSON-LD
+    }
+  }
+  return null;
+}
+
 /**
- * Vytáhne titulek, popis, cenu a fotku ze staženého HTML stránky inzerátu (Bazoš, eBay, OG tagy).
+ * Vytáhne titulek, popis, cenu a fotku ze staženého HTML stránky inzerátu (Bazoš, eBay, OG tagy, JSON-LD).
  */
 export function extractListingFromHtml(html = '', url = '') {
   const raw = String(html || '');
-  if (!raw.trim()) return null;
+  if (!raw.trim() || isBlockedOrLoginWall(raw)) return null;
 
   const meta = (prop) => {
     const rx = new RegExp(`<meta[^>]+(?:property|name)=["']${prop}["'][^>]+content=["']([^"']+)["']`, 'i');
@@ -122,39 +187,54 @@ export function extractListingFromHtml(html = '', url = '') {
     return m ? decodeHtmlEntities(m[1]).trim() : '';
   };
 
+  const ld = extractJsonLdProduct(raw);
+
   let title = '';
   const h1Match = raw.match(/<h1[^>]*class=["'][^"']*nadpisdetail[^"']*["'][^>]*>([\s\S]*?)<\/h1>/i)
     || raw.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
   if (h1Match) title = stripTags(h1Match[1]);
+  if (!title && ld?.title) title = ld.title;
   if (!title) title = meta('og:title');
   if (!title) {
     const titleTag = raw.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
     if (titleTag) title = stripTags(titleTag[1]);
   }
+  title = title.replace(/\s*[-|–]\s*(?:Bazo[sš]\.cz|Sbazar\.cz|eBay(?:\.[a-z.]+)?|Facebook).*$/i, '').trim();
 
   let description = '';
   const descDiv = raw.match(/<div[^>]*class=["'][^"']*popisdetail[^"']*["'][^>]*>([\s\S]*?)<\/div>/i);
   if (descDiv) description = stripTags(descDiv[1].replace(/<br\s*\/?>/gi, '\n'));
+  if (!description && ld?.description) description = ld.description;
   if (!description) description = meta('og:description') || meta('description');
 
   let priceText = '';
   const bazosPrice = raw.match(/Cena:\s*<\/td>\s*<td[^>]*>([\s\S]*?)<\/td>/i);
   if (bazosPrice) priceText = stripTags(bazosPrice[1]);
-  if (!priceText) priceText = meta('product:price:amount') || meta('og:price:amount');
+  if (!priceText && ld?.priceText) priceText = ld.priceText;
+  if (!priceText) {
+    const curMeta = meta('product:price:currency') || meta('og:price:currency') || '';
+    const amtMeta = meta('product:price:amount') || meta('og:price:amount') || '';
+    if (amtMeta) priceText = `${amtMeta} ${curMeta}`.trim();
+  }
   if (!priceText) {
     const inlinePrice = `${title} ${description}`.match(/(\d[\d\s.]{1,12}\s*(?:Kč|Kc|CZK|€|EUR|\$|USD))/i);
     if (inlinePrice) priceText = inlinePrice[1];
   }
 
-  const imageUrl = meta('og:image') || null;
-  const parsedUrl = parseListingUrl(url);
+  let imageUrl = meta('og:image') || ld?.imageUrl || null;
+  if (!imageUrl) {
+    const bazosImg = raw.match(/<img[^>]+src=["'](https?:\/\/[^"']*bazos\.(?:cz|sk)\/img\/[^"']+)["']/i);
+    if (bazosImg) imageUrl = bazosImg[1];
+  }
 
+  const parsedUrl = parseListingUrl(url);
   const dateMatch = raw.match(/\[(\d{1,2}\.\s*\d{1,2}\.\s*\d{4})\]/);
   const postedDateText = dateMatch ? dateMatch[1].replace(/\s+/g, '') : '';
   const viewsMatch = raw.match(/class=["']?inzeratyview["']?[^>]*>([\d\s\u00a0]+)\s*x/i);
   const viewsCount = viewsMatch ? Number.parseInt(viewsMatch[1].replace(/[^\d]/g, ''), 10) : null;
 
   if (!title && !description) return null;
+  if (/^(?:Přihlásit|Log in|Error|404|403|Robot Check)/i.test(title)) return null;
 
   return {
     title,
@@ -167,4 +247,130 @@ export function extractListingFromHtml(html = '', url = '') {
     suggestedMode: parsedUrl?.suggestedMode || null,
     suggestedCurrency: parsedUrl?.suggestedCurrency || 'CZK'
   };
+}
+
+/**
+ * Vyparsuje text/markdown ze služby r.jina.ai pro Bazoš, Sbazar, eBay nebo web inzerát.
+ */
+export function extractListingFromJinaText(markdown = '', url = '') {
+  const raw = String(markdown || '');
+  if (!raw.trim() || isBlockedOrLoginWall(raw)) return null;
+
+  const titleMatch = raw.match(/^Title:\s*(.+)$/m);
+  let title = titleMatch ? titleMatch[1].trim() : '';
+  title = title.replace(/\s*[-|–]\s*(?:Bazo[sš]\.cz|Sbazar\.cz|eBay(?:\.[a-z.]+)?|Facebook).*$/i, '').trim();
+
+  const bodySplit = raw.split(/^Markdown Content:\s*$/m);
+  const body = (bodySplit[1] || raw).trim();
+  const lines = body
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .filter((l) => !/^\[(?:Přihlásit|Registrace|Vložit inzerát|Moje inzeráty|Oblíbené|Topovat|Vytisknout|Sdílet|Nahlásit|Zpět|Hledat)\]/i.test(l))
+    .filter((l) => !/^(?:Menu|Kategorie|Bazoš\.cz|©\s*\d{4})/i.test(l));
+
+  if (!title) {
+    const h1 = lines.find((l) => /^#{1,2}\s+/.test(l));
+    if (h1) title = h1.replace(/^#+\s*/, '').trim();
+  }
+
+  let priceText = '';
+  const cenaLine = body.match(/Cena:\s*\*?\*?([^\n|]{2,40})/i);
+  if (cenaLine) {
+    priceText = cenaLine[1].replace(/[*_]/g, '').trim();
+  }
+  if (!priceText) {
+    const mPrice = body.match(/(\d[\d\s.\u00a0]{1,12}\s*(?:Kč|Kc|CZK|€|EUR|\$|USD))/i);
+    if (mPrice) priceText = mPrice[1].trim();
+  }
+
+  const dateMatch = body.match(/\[(\d{1,2}\.\s*\d{1,2}\.\s*\d{4})\]/);
+  const postedDateText = dateMatch ? dateMatch[1].replace(/\s+/g, '') : '';
+  const viewsMatch = body.match(/(\d[\d\s\u00a0]{0,6})\s*x\b/);
+  const viewsCount = viewsMatch ? Number.parseInt(viewsMatch[1].replace(/[^\d]/g, ''), 10) : null;
+
+  const imgMatch = body.match(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/);
+  const imageUrl = imgMatch ? imgMatch[1] : null;
+
+  const cleanLines = lines
+    .map((l) => l.replace(/!\[[^\]]*\]\([^)]+\)/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/^#+\s*/, '').trim())
+    .filter((l) => l.length >= 3)
+    .filter((l) => !/^(?:Obnovit|Smazat|Upravit|Všechny rubriky|Podobné inzeráty)/i.test(l));
+
+  const description = cleanLines.slice(0, 30).join('\n').slice(0, 2000);
+  if (!title && !description) return null;
+
+  const parsedUrl = parseListingUrl(url);
+  return {
+    title: title || cleanLines[0] || '',
+    description,
+    priceText,
+    imageUrl,
+    postedDateText,
+    viewsCount: Number.isFinite(viewsCount) ? viewsCount : null,
+    source: parsedUrl?.source || 'web',
+    suggestedMode: parsedUrl?.suggestedMode || null,
+    suggestedCurrency: parsedUrl?.suggestedCurrency || 'CZK'
+  };
+}
+
+/**
+ * Vytáhne data z odpovědi oficiálního Sbazar JSON API (/api/v1/items/<id>).
+ */
+export function extractListingFromSbazarApi(data = null, url = '') {
+  if (!data || typeof data !== 'object' || !data.name) return null;
+  const priceCzk = Number(data.price);
+  const priceText = Number.isFinite(priceCzk) && priceCzk > 0 ? `${Math.round(priceCzk)} Kč` : '';
+  const rawImg = data.images?.[0]?.url || data.images?.[0] || null;
+  const imageUrl = typeof rawImg === 'string' && rawImg.startsWith('//') ? `https:${rawImg}` : rawImg;
+  const rawDate = data.create_date || data.edit_date || '';
+  const dMatch = String(rawDate).match(/(\d{4})-(\d{2})-(\d{2})/);
+  const postedDateText = dMatch ? `${Number(dMatch[3])}.${Number(dMatch[2])}.${dMatch[1]}` : '';
+  const parsedUrl = parseListingUrl(url);
+
+  return {
+    title: String(data.name).trim(),
+    description: String(data.description || '').trim(),
+    priceText,
+    imageUrl: typeof imageUrl === 'string' ? imageUrl : null,
+    postedDateText,
+    viewsCount: Number.isFinite(Number(data.views)) ? Number(data.views) : null,
+    source: 'sbazar',
+    suggestedMode: parsedUrl?.suggestedMode || null,
+    suggestedCurrency: 'CZK'
+  };
+}
+
+/**
+ * Vyčistí text z mobilního screenshotu (OCR) od stavové lišty iPhonu, tlačítek Facebooku/Bazoše
+ * a rozsypaných znaků tmavého režimu; zachová název, cenu a technické parametry.
+ */
+export function cleanOcrListingText(rawText = '') {
+  const uiJunkRx = /^(?:poslat\s+zpr[aá]vu(?:\s+prodejci)?|je\s+tento\s+p[rř]edm[eě]t\s+st[aá]le\s+dostupn[yý]\??|odeslat|ulo[zž]it|sd[ií]let|nahl[aá]sit|podrobnosti(?:\s+o\s+inzer[aá]tu)?|informace\s+o\s+prodejci|sledovat|marketplace|hledat(?:\s+na\s+marketplace)?|v[sš]echny\s+kategorie|zobrazit\s+v[ií]ce|zobrazit\s+v[sš]e|sponzorov[aá]no|odpov[eě]d[eě]t|topovat|smazat|upravit|koupit\s+te[dď]|p[rř]idat\s+do\s+ko[sš][ií]ku|zp[eě]t|hotovo|send\s+message|save|share|report|see\s+more|is\s+this\s+still\s+available\??|details|seller\s+information|bazos\.cz|facebook\.com|safari)$/i;
+  const statusBarRx = /^(?:\d{1,2}[:.]\d{2}|5G|4G|3G|LTE|EDGE|Wi-?Fi|\d{1,3}\s*%)$/i;
+
+  const lines = String(rawText || '')
+    .replace(/\u00a0/g, ' ')
+    .split(/\r?\n/)
+    .map((line) => line.replace(/[|_~`]{2,}/g, ' ').replace(/\s{2,}/g, ' ').trim())
+    .map((line) => line.replace(/(\d)\s*[.,]?\s*(\d{3})\s*(?:K[ěe]|Kc|CZK)\b/gi, '$1 $2 Kč'))
+    .map((line) => line.replace(/(\d)\s*(?:K[ěe]|Ke)\b/gi, '$1 Kč'))
+    .filter((line) => {
+      if (!line) return false;
+      if (statusBarRx.test(line)) return false;
+      if (uiJunkRx.test(line)) return false;
+      // Vyhoď krátké rozsypané znaky bez slov (např. "o =", "| |", "@@", "1/3")
+      const alnumCount = (line.match(/[a-zA-Z0-9áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]/g) || []).length;
+      if (alnumCount < 3) return false;
+      if (/^\d{1,2}\s*\/\s*\d{1,2}$/.test(line)) return false;
+      return true;
+    });
+
+  const deduped = [];
+  for (const line of lines) {
+    if (deduped[deduped.length - 1] !== line) {
+      deduped.push(line);
+    }
+  }
+  return deduped.join('\n').trim();
 }

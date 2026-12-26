@@ -196,6 +196,11 @@ describe('PWA, GitHub Pages & Config Integrity', () => {
       'mergeSeasonalAiEstimate',
       'probeGitHubLiveRun',
       'initIntroSplash',
+      'cleanOcrListingText',
+      'extractListingFromJinaText',
+      'extractListingFromSbazarApi',
+      'fetchListingViaBrowserCors',
+      'findLocalCachedListingByUrl',
     ]) {
       assert.ok(app.includes(symbol), `Chybí symbol ${symbol} v docs/app.js`);
     }

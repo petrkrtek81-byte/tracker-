@@ -29,14 +29,18 @@ jobs:
         with:
           version: latest
 
-      - name: Synchronizovat GEMINI_API_KEY do Supabase Secrets a nasadit funkce
+      - name: Synchronizovat GEMINI_API_KEY a APIFY_TOKEN do Supabase Secrets a nasadit funkce
         if: steps.check_token.outputs.has_token == 'true'
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
         run: |
           if [ -n "$GEMINI_API_KEY" ]; then
             supabase secrets set --project-ref zizgiefdtaqiplrrmemz "GEMINI_API_KEY=${GEMINI_API_KEY}"
+          fi
+          if [ -n "$APIFY_TOKEN" ]; then
+            supabase secrets set --project-ref zizgiefdtaqiplrrmemz "APIFY_TOKEN=${APIFY_TOKEN}"
           fi
           supabase functions deploy fetch-listing --project-ref zizgiefdtaqiplrrmemz --no-verify-jwt
           supabase functions deploy gemini-analyze --project-ref zizgiefdtaqiplrrmemz --no-verify-jwt
