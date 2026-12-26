@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-26T08:16:10.249Z",
-  "poolCount": 807,
-  "totalMarketReported": 6299,
+  "generatedAt": "2026-12-26T08:18:50.515Z",
+  "poolCount": 775,
+  "totalMarketReported": 6257,
   "moto": {
     "KTM|SX|85": {
       "compsCount": 11,
@@ -2384,39 +2384,23 @@
   },
   "gpu": {
     "rtx-4060": {
-      "compsCount": 3,
-      "rawCount": 3,
-      "medianCzk": 21600,
-      "p25Czk": 18000,
-      "minCzk": 18000,
-      "maxCzk": 39990,
-      "quickSalePriceCzk": 17300,
+      "compsCount": 1,
+      "rawCount": 1,
+      "medianCzk": 23500,
+      "p25Czk": 23500,
+      "minCzk": 23500,
+      "maxCzk": 23500,
+      "quickSalePriceCzk": 18800,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "facebook": 1,
-        "bazos": 1,
-        "sbazar": 1
+        "bazos": 1
       },
       "samples": [
-        {
-          "title": "Herní počítač",
-          "priceCzk": 18000,
-          "source": "facebook",
-          "url": "https://www.facebook.com/marketplace/item/1497427242193903/",
-          "year": null
-        },
         {
           "title": "i7-13650HX_HERNÍ LENOVO LOG 15IRX9_16GB_1TB_RTX 4060 8GB",
           "priceCzk": 23500,
           "source": "bazos",
           "url": "https://pc.bazos.cz/inzerat/228059281/i7-13650hxherni-lenovo-log-15irx916gb1tbrtx-4060-8gb.php",
-          "year": null
-        },
-        {
-          "title": "Dell Inspiron 16 Plus 7630 i7/ RTX 4060 / 16\"",
-          "priceCzk": 39990,
-          "source": "sbazar",
-          "url": "https://www.sbazar.cz/143-notebooky/detail/235598157",
           "year": null
         }
       ]
@@ -2657,17 +2641,16 @@
       ]
     },
     "rtx-5050": {
-      "compsCount": 3,
-      "rawCount": 3,
+      "compsCount": 2,
+      "rawCount": 2,
       "medianCzk": 17800,
       "p25Czk": 17800,
       "minCzk": 17800,
-      "maxCzk": 17900,
+      "maxCzk": 17800,
       "quickSalePriceCzk": 14200,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 2,
-        "facebook": 1
+        "bazos": 2
       },
       "samples": [
         {
@@ -2682,13 +2665,6 @@
           "priceCzk": 17800,
           "source": "bazos",
           "url": "https://pc.bazos.cz/inzerat/228111850/herni-pocitac-apollo-amdgeforce-rtx-5050wifibtzaruka.php",
-          "year": null
-        },
-        {
-          "title": "Herní počítač APOLLO (AMD|GEFORCE RTX 5050|WIFI+BT|ZÁRUKA)",
-          "priceCzk": 17900,
-          "source": "facebook",
-          "url": "https://www.facebook.com/marketplace/item/1889496875528431/",
           "year": null
         }
       ]
@@ -2715,58 +2691,6 @@
         }
       ]
     },
-    "rx-5500-xt": {
-      "compsCount": 1,
-      "rawCount": 1,
-      "medianCzk": 11000,
-      "p25Czk": 11000,
-      "minCzk": 11000,
-      "maxCzk": 11000,
-      "quickSalePriceCzk": 8800,
-      "discountPolicyPct": 20,
-      "sourceCounts": {
-        "facebook": 1
-      },
-      "samples": [
-        {
-          "title": "Herní počítač INSPIRE (INTEL|RADEON RX 5500 XT|WIFI+BT|RGB)",
-          "priceCzk": 11000,
-          "source": "facebook",
-          "url": "https://www.facebook.com/marketplace/item/2120033591919705/",
-          "year": null
-        }
-      ]
-    },
-    "rtx-3060-ti": {
-      "compsCount": 2,
-      "rawCount": 2,
-      "medianCzk": 19900,
-      "p25Czk": 17500,
-      "minCzk": 17500,
-      "maxCzk": 24990,
-      "quickSalePriceCzk": 15900,
-      "discountPolicyPct": 20,
-      "sourceCounts": {
-        "facebook": 1,
-        "sbazar": 1
-      },
-      "samples": [
-        {
-          "title": "Herní počítač, Ryzen7, RTX, nVme",
-          "priceCzk": 17500,
-          "source": "facebook",
-          "url": "https://www.facebook.com/marketplace/item/1933910887769326/",
-          "year": null
-        },
-        {
-          "title": "Herní počítač s RTX 3060 Ti",
-          "priceCzk": 24990,
-          "source": "sbazar",
-          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237052147",
-          "year": null
-        }
-      ]
-    },
     "rtx-4060-ti": {
       "compsCount": 1,
       "rawCount": 1,
@@ -2785,6 +2709,28 @@
           "priceCzk": 28990,
           "source": "sbazar",
           "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237052405",
+          "year": null
+        }
+      ]
+    },
+    "rtx-3060-ti": {
+      "compsCount": 1,
+      "rawCount": 1,
+      "medianCzk": 25000,
+      "p25Czk": 25000,
+      "minCzk": 24990,
+      "maxCzk": 24990,
+      "quickSalePriceCzk": 20000,
+      "discountPolicyPct": 20,
+      "sourceCounts": {
+        "sbazar": 1
+      },
+      "samples": [
+        {
+          "title": "Herní počítač s RTX 3060 Ti",
+          "priceCzk": 24990,
+          "source": "sbazar",
+          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237052147",
           "year": null
         }
       ]
@@ -3013,17 +2959,16 @@
   },
   "pcWhole": {
     "rtx-3060-ti": {
-      "compsCount": 8,
-      "rawCount": 8,
-      "medianCzk": 20300,
-      "p25Czk": 17500,
+      "compsCount": 7,
+      "rawCount": 7,
+      "medianCzk": 20600,
+      "p25Czk": 18000,
       "minCzk": 16499,
       "maxCzk": 25990,
-      "quickSalePriceCzk": 16200,
+      "quickSalePriceCzk": 16500,
       "discountPolicyPct": 20,
       "sourceCounts": {
         "sbazar": 3,
-        "facebook": 1,
         "bazos": 4
       },
       "samples": [
@@ -3066,7 +3011,7 @@
     },
     "rtx-3070": {
       "compsCount": 8,
-      "rawCount": 9,
+      "rawCount": 8,
       "medianCzk": 23600,
       "p25Czk": 20900,
       "minCzk": 19000,
@@ -3458,17 +3403,16 @@
       ]
     },
     "rx-480": {
-      "compsCount": 3,
-      "rawCount": 3,
-      "medianCzk": 6800,
+      "compsCount": 2,
+      "rawCount": 2,
+      "medianCzk": 6400,
       "p25Czk": 6000,
       "minCzk": 5990,
-      "maxCzk": 7900,
-      "quickSalePriceCzk": 5400,
+      "maxCzk": 7200,
+      "quickSalePriceCzk": 5100,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 2,
-        "facebook": 1
+        "bazos": 2
       },
       "samples": [
         {
@@ -3483,13 +3427,6 @@
           "priceCzk": 7200,
           "source": "bazos",
           "url": "https://pc.bazos.cz/inzerat/228021109/herni-pc-intel-i7-rx-480-8gb-380gb-ssd-16gb-ram-zaruka.php",
-          "year": null
-        },
-        {
-          "title": "HERNÍ PC - RGB podsvícení",
-          "priceCzk": 7900,
-          "source": "facebook",
-          "url": "https://www.facebook.com/marketplace/item/29807658242161763/",
           "year": null
         }
       ]
@@ -3517,17 +3454,16 @@
       ]
     },
     "rtx-5050": {
-      "compsCount": 4,
-      "rawCount": 4,
-      "medianCzk": 18600,
+      "compsCount": 3,
+      "rawCount": 3,
+      "medianCzk": 18800,
       "p25Czk": 16500,
       "minCzk": 16500,
       "maxCzk": 21990,
-      "quickSalePriceCzk": 14900,
+      "quickSalePriceCzk": 15000,
       "discountPolicyPct": 20,
       "sourceCounts": {
         "sbazar": 1,
-        "facebook": 1,
         "bazos": 2
       },
       "samples": [
@@ -3536,13 +3472,6 @@
           "priceCzk": 16500,
           "source": "sbazar",
           "url": "https://www.sbazar.cz/68-pc-sestavy/detail/236475790",
-          "year": null
-        },
-        {
-          "title": "Herní počítač APOLLO (AMD|GEFORCE RTX 5050|WIFI+BT|ZÁRUKA)",
-          "priceCzk": 17900,
-          "source": "facebook",
-          "url": "https://www.facebook.com/marketplace/item/1889496875528431/",
           "year": null
         },
         {
@@ -3738,11 +3667,11 @@
     },
     "rtx-4060": {
       "compsCount": 5,
-      "rawCount": 9,
+      "rawCount": 5,
       "medianCzk": 23600,
       "p25Czk": 23000,
       "minCzk": 22990,
-      "maxCzk": 24490,
+      "maxCzk": 28990,
       "quickSalePriceCzk": 18900,
       "discountPolicyPct": 20,
       "sourceCounts": {
@@ -3765,42 +3694,34 @@
           "year": null
         },
         {
-          "title": "herní PC  RTX 4060 / Ryzen 7 5700X",
-          "priceCzk": 23999,
-          "source": "sbazar",
-          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/235924773",
+          "title": "Herní PC Ryzen 7,RTX4060,32gb RAM",
+          "priceCzk": 24000,
+          "source": "bazos",
+          "url": "https://pc.bazos.cz/inzerat/228146835/herni-pc-ryzen-7rtx406032gb-ram.php",
           "year": null
         },
         {
-          "title": "Herní PC | Ryzen 7 5700x, RTX 4060, 16GB, 1TB SSD",
-          "priceCzk": 24490,
+          "title": "Herní počítač s RTX 4060, Ryzen 7 5700",
+          "priceCzk": 28990,
           "source": "sbazar",
-          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/236940661",
+          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237058429",
           "year": null
         }
       ]
     },
     "gtx-1060-3": {
-      "compsCount": 2,
-      "rawCount": 2,
-      "medianCzk": 6000,
-      "p25Czk": 4500,
-      "minCzk": 4500,
+      "compsCount": 1,
+      "rawCount": 1,
+      "medianCzk": 9000,
+      "p25Czk": 9000,
+      "minCzk": 8990,
       "maxCzk": 8990,
-      "quickSalePriceCzk": 4800,
+      "quickSalePriceCzk": 7200,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "sbazar": 1,
         "bazos": 1
       },
       "samples": [
-        {
-          "title": "PC i7 4790k, 16GB DDR3, GTX 1060 3GB OC, SSD 128GB",
-          "priceCzk": 4500,
-          "source": "sbazar",
-          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/236994100",
-          "year": null
-        },
         {
           "title": "Herní PC intel i5 12400f+ GTX 1060 + 32GB DDR4",
           "priceCzk": 8990,
@@ -3811,17 +3732,16 @@
       ]
     },
     "rx-5700-xt": {
-      "compsCount": 11,
-      "rawCount": 11,
-      "medianCzk": 15800,
-      "p25Czk": 13000,
+      "compsCount": 8,
+      "rawCount": 8,
+      "medianCzk": 16300,
+      "p25Czk": 15500,
       "minCzk": 7990,
       "maxCzk": 22990,
-      "quickSalePriceCzk": 12600,
+      "quickSalePriceCzk": 13000,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "sbazar": 6,
-        "facebook": 1,
+        "sbazar": 4,
         "bazos": 4
       },
       "samples": [
@@ -3830,13 +3750,6 @@
           "priceCzk": 7990,
           "source": "sbazar",
           "url": "https://www.sbazar.cz/68-pc-sestavy/detail/236941702",
-          "year": null
-        },
-        {
-          "title": "Herní počítač s RX 5700 XT, i7-8700",
-          "priceCzk": 15500,
-          "source": "bazos",
-          "url": "https://pc.bazos.cz/inzerat/228132860/herni-pocitac-s-rx-5700-xt-i7-8700.php",
           "year": null
         },
         {
@@ -3854,6 +3767,13 @@
           "year": null
         },
         {
+          "title": "Herni PC 6. r5 3600 16GB DDR4 NVMe512GB RX5700XT 8GB",
+          "priceCzk": 16990,
+          "source": "bazos",
+          "url": "https://pc.bazos.cz/inzerat/227879131/herni-pc-6-r5-3600-16gb-ddr4-nvme512gb-rx5700xt-8gb.php",
+          "year": null
+        },
+        {
           "title": "Herní PC RX 5700 XT a Ryzen 5 5600",
           "priceCzk": 22990,
           "source": "sbazar",
@@ -3863,17 +3783,16 @@
       ]
     },
     "rx-5500-xt": {
-      "compsCount": 2,
-      "rawCount": 2,
-      "medianCzk": 8000,
+      "compsCount": 1,
+      "rawCount": 1,
+      "medianCzk": 6500,
       "p25Czk": 6500,
       "minCzk": 6499,
-      "maxCzk": 11000,
-      "quickSalePriceCzk": 6400,
+      "maxCzk": 6499,
+      "quickSalePriceCzk": 5200,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 1,
-        "facebook": 1
+        "bazos": 1
       },
       "samples": [
         {
@@ -3881,13 +3800,6 @@
           "priceCzk": 6499,
           "source": "bazos",
           "url": "https://pc.bazos.cz/inzerat/228138362/herni-pc-amd-ryzen-5-260016gb-ddr4rx-5500xt-4gbssd.php",
-          "year": null
-        },
-        {
-          "title": "Herní počítač INSPIRE (INTEL|RADEON RX 5500 XT|WIFI+BT|RGB)",
-          "priceCzk": 11000,
-          "source": "facebook",
-          "url": "https://www.facebook.com/marketplace/item/2120033591919705/",
           "year": null
         }
       ]
