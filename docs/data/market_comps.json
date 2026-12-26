@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-26T15:38:56.569Z",
-  "poolCount": 761,
-  "totalMarketReported": 6291,
+  "generatedAt": "2026-12-26T19:44:06.106Z",
+  "poolCount": 766,
+  "totalMarketReported": 6272,
   "moto": {
     "KTM|SX|85": {
       "compsCount": 11,
@@ -58,7 +58,7 @@
       "compsCount": 39,
       "rawCount": 39,
       "medianCzk": 72000,
-      "p25Czk": 50000,
+      "p25Czk": 51000,
       "minCzk": 36000,
       "maxCzk": 125000,
       "quickSalePriceCzk": 57500,
@@ -409,6 +409,150 @@
         }
       ]
     },
+    "Kawasaki|KX-F|250": {
+      "compsCount": 2,
+      "rawCount": 2,
+      "medianCzk": 54000,
+      "p25Czk": 46000,
+      "minCzk": 46000,
+      "maxCzk": 69990,
+      "quickSalePriceCzk": 43000,
+      "discountPolicyPct": 20,
+      "sourceCounts": {
+        "bazos": 2
+      },
+      "samples": [
+        {
+          "title": "Kawasaki KXF 250",
+          "priceCzk": 46000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/228055925/kawasaki-kxf-250.php",
+          "year": 2012
+        },
+        {
+          "title": "Kawasaki kxf 250 2016",
+          "priceCzk": 69990,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/228183297/kawasaki-kxf-250-2016.php",
+          "year": 2016
+        }
+      ]
+    },
+    "Kawasaki|KX-F": {
+      "compsCount": 3,
+      "rawCount": 3,
+      "medianCzk": 61500,
+      "p25Czk": 46000,
+      "minCzk": 46000,
+      "maxCzk": 170000,
+      "quickSalePriceCzk": 49000,
+      "discountPolicyPct": 20,
+      "sourceCounts": {
+        "bazos": 3
+      },
+      "samples": [
+        {
+          "title": "Kawasaki KXF 250",
+          "priceCzk": 46000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/228055925/kawasaki-kxf-250.php",
+          "year": 2012
+        },
+        {
+          "title": "Kawasaki kxf 250 2016",
+          "priceCzk": 69990,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/228183297/kawasaki-kxf-250-2016.php",
+          "year": 2016
+        },
+        {
+          "title": "Kawasaki KX 450",
+          "priceCzk": 170000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/227593281/kawasaki-kx-450.php",
+          "year": 2024
+        }
+      ]
+    },
+    "Kawasaki": {
+      "compsCount": 3,
+      "rawCount": 3,
+      "medianCzk": 61500,
+      "p25Czk": 46000,
+      "minCzk": 46000,
+      "maxCzk": 170000,
+      "quickSalePriceCzk": 49000,
+      "discountPolicyPct": 20,
+      "sourceCounts": {
+        "bazos": 3
+      },
+      "samples": [
+        {
+          "title": "Kawasaki KXF 250",
+          "priceCzk": 46000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/228055925/kawasaki-kxf-250.php",
+          "year": 2012
+        },
+        {
+          "title": "Kawasaki kxf 250 2016",
+          "priceCzk": 69990,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/228183297/kawasaki-kxf-250-2016.php",
+          "year": 2016
+        },
+        {
+          "title": "Kawasaki KX 450",
+          "priceCzk": 170000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/227593281/kawasaki-kx-450.php",
+          "year": 2024
+        }
+      ]
+    },
+    "KTM|SX|250": {
+      "compsCount": 4,
+      "rawCount": 4,
+      "medianCzk": 83500,
+      "p25Czk": 59000,
+      "minCzk": 59000,
+      "maxCzk": 90000,
+      "quickSalePriceCzk": 67000,
+      "discountPolicyPct": 20,
+      "sourceCounts": {
+        "bazos": 4
+      },
+      "samples": [
+        {
+          "title": "Ktm sx 250",
+          "priceCzk": 59000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/228178642/ktm-sx-250.php",
+          "year": null
+        },
+        {
+          "title": "ktm sx 250 2012",
+          "priceCzk": 80000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/228124784/ktm-sx-250-2012.php",
+          "year": 2012
+        },
+        {
+          "title": "Ktm sx 250",
+          "priceCzk": 90000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/227943158/ktm-sx-250.php",
+          "year": 2020
+        },
+        {
+          "title": "Ktm sx 250",
+          "priceCzk": 90000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/227935964/ktm-sx-250.php",
+          "year": 2015
+        }
+      ]
+    },
     "KTM|SX|50": {
       "compsCount": 5,
       "rawCount": 6,
@@ -493,64 +637,6 @@
           "source": "bazos",
           "url": "https://motorky.bazos.cz/inzerat/227803654/ktm-sx-65-mini.php",
           "year": 2024
-        }
-      ]
-    },
-    "KTM|SX|450": {
-      "compsCount": 1,
-      "rawCount": 1,
-      "medianCzk": 46000,
-      "p25Czk": 46000,
-      "minCzk": 46000,
-      "maxCzk": 46000,
-      "quickSalePriceCzk": 37000,
-      "discountPolicyPct": 20,
-      "sourceCounts": {
-        "bazos": 1
-      },
-      "samples": [
-        {
-          "title": "KTM sx 450 racing",
-          "priceCzk": 46000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/228131471/ktm-sx-racing.php",
-          "year": 2003
-        }
-      ]
-    },
-    "KTM|SX|250": {
-      "compsCount": 3,
-      "rawCount": 3,
-      "medianCzk": 86500,
-      "p25Czk": 80000,
-      "minCzk": 80000,
-      "maxCzk": 90000,
-      "quickSalePriceCzk": 69000,
-      "discountPolicyPct": 20,
-      "sourceCounts": {
-        "bazos": 3
-      },
-      "samples": [
-        {
-          "title": "ktm sx 250 2012",
-          "priceCzk": 80000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/228124784/ktm-sx-250-2012.php",
-          "year": 2012
-        },
-        {
-          "title": "Ktm sx 250",
-          "priceCzk": 90000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/227943158/ktm-sx-250.php",
-          "year": 2020
-        },
-        {
-          "title": "Ktm sx 250",
-          "priceCzk": 90000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/227935964/ktm-sx-250.php",
-          "year": 2015
         }
       ]
     },
@@ -642,16 +728,16 @@
       ]
     },
     "KTM|EXC": {
-      "compsCount": 24,
-      "rawCount": 31,
-      "medianCzk": 81500,
+      "compsCount": 25,
+      "rawCount": 32,
+      "medianCzk": 83000,
       "p25Czk": 65000,
       "minCzk": 39900,
-      "maxCzk": 115000,
-      "quickSalePriceCzk": 65000,
+      "maxCzk": 120000,
+      "quickSalePriceCzk": 66500,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 23,
+        "bazos": 24,
         "sbazar": 1
       },
       "samples": [
@@ -684,11 +770,11 @@
           "year": 2011
         },
         {
-          "title": "Ktm exc 350 2018",
-          "priceCzk": 115000,
+          "title": "Ktm Exc 300 Tpi 2020",
+          "priceCzk": 120000,
           "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/227835208/ktm-exc-350-2018.php",
-          "year": 2018
+          "url": "https://motorky.bazos.cz/inzerat/228181582/ktm-exc-300-tpi-2020.php",
+          "year": 2020
         }
       ]
     },
@@ -733,86 +819,6 @@
           "source": "bazos",
           "url": "https://motorky.bazos.cz/inzerat/226264222/ktm-sx-125-nova-cena.php",
           "year": null
-        }
-      ]
-    },
-    "Kawasaki|KX-F|250": {
-      "compsCount": 1,
-      "rawCount": 1,
-      "medianCzk": 46000,
-      "p25Czk": 46000,
-      "minCzk": 46000,
-      "maxCzk": 46000,
-      "quickSalePriceCzk": 37000,
-      "discountPolicyPct": 20,
-      "sourceCounts": {
-        "bazos": 1
-      },
-      "samples": [
-        {
-          "title": "Kawasaki KXF 250",
-          "priceCzk": 46000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/228055925/kawasaki-kxf-250.php",
-          "year": 2012
-        }
-      ]
-    },
-    "Kawasaki|KX-F": {
-      "compsCount": 2,
-      "rawCount": 2,
-      "medianCzk": 86500,
-      "p25Czk": 46000,
-      "minCzk": 46000,
-      "maxCzk": 170000,
-      "quickSalePriceCzk": 69000,
-      "discountPolicyPct": 20,
-      "sourceCounts": {
-        "bazos": 2
-      },
-      "samples": [
-        {
-          "title": "Kawasaki KXF 250",
-          "priceCzk": 46000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/228055925/kawasaki-kxf-250.php",
-          "year": 2012
-        },
-        {
-          "title": "Kawasaki KX 450",
-          "priceCzk": 170000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/227593281/kawasaki-kx-450.php",
-          "year": 2024
-        }
-      ]
-    },
-    "Kawasaki": {
-      "compsCount": 2,
-      "rawCount": 2,
-      "medianCzk": 86500,
-      "p25Czk": 46000,
-      "minCzk": 46000,
-      "maxCzk": 170000,
-      "quickSalePriceCzk": 69000,
-      "discountPolicyPct": 20,
-      "sourceCounts": {
-        "bazos": 2
-      },
-      "samples": [
-        {
-          "title": "Kawasaki KXF 250",
-          "priceCzk": 46000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/228055925/kawasaki-kxf-250.php",
-          "year": 2012
-        },
-        {
-          "title": "Kawasaki KX 450",
-          "priceCzk": 170000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/227593281/kawasaki-kx-450.php",
-          "year": 2024
         }
       ]
     },
@@ -945,7 +951,7 @@
       "medianCzk": 85000,
       "p25Czk": 77000,
       "minCzk": 77000,
-      "maxCzk": 107000,
+      "maxCzk": 104000,
       "quickSalePriceCzk": 68000,
       "discountPolicyPct": 20,
       "sourceCounts": {
@@ -975,7 +981,7 @@
         },
         {
           "title": "Husqvarna FC 450 2023",
-          "priceCzk": 107000,
+          "priceCzk": 104000,
           "source": "bazos",
           "url": "https://motorky.bazos.cz/inzerat/226520056/husqvarna-fc-450-2023.php",
           "year": 2023
@@ -988,7 +994,7 @@
       "medianCzk": 79500,
       "p25Czk": 75000,
       "minCzk": 49999,
-      "maxCzk": 107000,
+      "maxCzk": 104000,
       "quickSalePriceCzk": 63500,
       "discountPolicyPct": 20,
       "sourceCounts": {
@@ -1025,7 +1031,7 @@
         },
         {
           "title": "Husqvarna FC 450 2023",
-          "priceCzk": 107000,
+          "priceCzk": 104000,
           "source": "bazos",
           "url": "https://motorky.bazos.cz/inzerat/226520056/husqvarna-fc-450-2023.php",
           "year": 2023
@@ -1055,25 +1061,18 @@
       ]
     },
     "Husqvarna|TC": {
-      "compsCount": 5,
-      "rawCount": 5,
-      "medianCzk": 78500,
+      "compsCount": 4,
+      "rawCount": 4,
+      "medianCzk": 82000,
       "p25Czk": 72000,
-      "minCzk": 44000,
+      "minCzk": 72000,
       "maxCzk": 82000,
-      "quickSalePriceCzk": 63000,
+      "quickSalePriceCzk": 65500,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 5
+        "bazos": 4
       },
       "samples": [
-        {
-          "title": "Husqvarna TC 50",
-          "priceCzk": 44000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/228119556/husqvarna-tc-50.php",
-          "year": 2017
-        },
         {
           "title": "Prodám Husqvarnu TC 85 – rok výroby 2020",
           "priceCzk": 72000,
@@ -1087,6 +1086,13 @@
           "source": "bazos",
           "url": "https://motorky.bazos.cz/inzerat/227775925/husqarna-tc-65.php",
           "year": 2024
+        },
+        {
+          "title": "Husqvarna tc 85 2022",
+          "priceCzk": 82000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/228055789/husqvarna-tc-85-2022.php",
+          "year": 2022
         },
         {
           "title": "Husqvarna tc 125",
@@ -1120,8 +1126,51 @@
       ]
     },
     "Honda|CRF|450": {
+      "compsCount": 5,
+      "rawCount": 5,
+      "medianCzk": 77500,
+      "p25Czk": 77000,
+      "minCzk": 60000,
+      "maxCzk": 135000,
+      "quickSalePriceCzk": 62000,
+      "discountPolicyPct": 20,
+      "sourceCounts": {
+        "bazos": 5
+      },
+      "samples": [
+        {
+          "title": "Honda crf450r",
+          "priceCzk": 60000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/226460240/honda-crf450r.php",
+          "year": 2013
+        },
+        {
+          "title": "Honda CRF 450 2017",
+          "priceCzk": 77000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/227669034/honda-crf-450-2017.php",
+          "year": 2017
+        },
+        {
+          "title": "Honda CRF 450 R r.v. 2016",
+          "priceCzk": 78000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/226906824/honda-crf-450-r-rv-2016.php",
+          "year": 2016
+        },
+        {
+          "title": "Honda CRF 450 cross-country bez TP",
+          "priceCzk": 135000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/228179078/honda-crf-450-cross-country-bez-tp.php",
+          "year": 2022
+        }
+      ]
+    },
+    "Honda|CRF": {
       "compsCount": 4,
-      "rawCount": 4,
+      "rawCount": 6,
       "medianCzk": 77500,
       "p25Czk": 60000,
       "minCzk": 60000,
@@ -1162,60 +1211,17 @@
         }
       ]
     },
-    "Honda|CRF": {
-      "compsCount": 5,
-      "rawCount": 5,
-      "medianCzk": 77500,
-      "p25Czk": 77000,
-      "minCzk": 60000,
-      "maxCzk": 180000,
-      "quickSalePriceCzk": 62000,
-      "discountPolicyPct": 20,
-      "sourceCounts": {
-        "bazos": 5
-      },
-      "samples": [
-        {
-          "title": "Honda crf450r",
-          "priceCzk": 60000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/226460240/honda-crf450r.php",
-          "year": 2013
-        },
-        {
-          "title": "Honda CRF 450 2017",
-          "priceCzk": 77000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/227669034/honda-crf-450-2017.php",
-          "year": 2017
-        },
-        {
-          "title": "Honda CRF 450 R r.v. 2016",
-          "priceCzk": 78000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/226906824/honda-crf-450-r-rv-2016.php",
-          "year": 2016
-        },
-        {
-          "title": "HONDA CRF 250 RX REDMOTO",
-          "priceCzk": 180000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/227506112/honda-crf-250-rx-redmoto.php",
-          "year": 2025
-        }
-      ]
-    },
     "Honda": {
-      "compsCount": 5,
-      "rawCount": 5,
+      "compsCount": 4,
+      "rawCount": 6,
       "medianCzk": 77500,
-      "p25Czk": 77000,
+      "p25Czk": 60000,
       "minCzk": 60000,
-      "maxCzk": 180000,
+      "maxCzk": 93000,
       "quickSalePriceCzk": 62000,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 5
+        "bazos": 4
       },
       "samples": [
         {
@@ -1240,25 +1246,25 @@
           "year": 2016
         },
         {
-          "title": "HONDA CRF 250 RX REDMOTO",
-          "priceCzk": 180000,
+          "title": "Honda Crf 2023",
+          "priceCzk": 93000,
           "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/227506112/honda-crf-250-rx-redmoto.php",
-          "year": 2025
+          "url": "https://motorky.bazos.cz/inzerat/228021045/honda-crf.php",
+          "year": 2023
         }
       ]
     },
     "KTM|EXC-F|250": {
-      "compsCount": 8,
-      "rawCount": 8,
-      "medianCzk": 131000,
+      "compsCount": 7,
+      "rawCount": 7,
+      "medianCzk": 116500,
       "p25Czk": 74000,
       "minCzk": 70000,
       "maxCzk": 290400,
-      "quickSalePriceCzk": 105000,
+      "quickSalePriceCzk": 93000,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 6,
+        "bazos": 5,
         "sbazar": 2
       },
       "samples": [
@@ -1270,18 +1276,18 @@
           "year": 2004
         },
         {
+          "title": "KTM excf 250 r.v. 2011 Six Days super stav",
+          "priceCzk": 74000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/228153663/ktm-excf-250-rv-2011-six-days-super-stav.php",
+          "year": 2011
+        },
+        {
           "title": "Ktm excf250",
           "priceCzk": 82000,
           "source": "bazos",
           "url": "https://motorky.bazos.cz/inzerat/226797618/ktm-excf250.php",
           "year": 2008
-        },
-        {
-          "title": "KTM EXC-F 250 SIX DAYS 2020",
-          "priceCzk": 129000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/228174796/ktm-exc-f-250-six-days-2020.php",
-          "year": 2020
         },
         {
           "title": "KTM EXC-F 250 2020",
@@ -1300,16 +1306,16 @@
       ]
     },
     "KTM|EXC-F": {
-      "compsCount": 21,
-      "rawCount": 21,
-      "medianCzk": 124000,
-      "p25Czk": 82000,
+      "compsCount": 20,
+      "rawCount": 20,
+      "medianCzk": 116500,
+      "p25Czk": 75000,
       "minCzk": 70000,
       "maxCzk": 298000,
-      "quickSalePriceCzk": 99000,
+      "quickSalePriceCzk": 93000,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 15,
+        "bazos": 14,
         "sbazar": 6
       },
       "samples": [
@@ -1335,10 +1341,10 @@
           "year": null
         },
         {
-          "title": "KTM EXC-F 250 SIX DAYS 2020",
-          "priceCzk": 129000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/228174796/ktm-exc-f-250-six-days-2020.php",
+          "title": "KTM EXC-F 250 2020",
+          "priceCzk": 135000,
+          "source": "sbazar",
+          "url": "https://www.sbazar.cz/139-moto-ostatni/detail/235372143",
           "year": 2020
         },
         {
@@ -1481,17 +1487,16 @@
       ]
     },
     "KTM|EXC|300": {
-      "compsCount": 5,
-      "rawCount": 5,
-      "medianCzk": 60500,
-      "p25Czk": 52000,
+      "compsCount": 4,
+      "rawCount": 6,
+      "medianCzk": 56000,
+      "p25Czk": 25000,
       "minCzk": 25000,
-      "maxCzk": 308550,
-      "quickSalePriceCzk": 48500,
+      "maxCzk": 120000,
+      "quickSalePriceCzk": 45000,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 3,
-        "sbazar": 2
+        "bazos": 4
       },
       "samples": [
         {
@@ -1516,11 +1521,11 @@
           "year": 2006
         },
         {
-          "title": "KTM EXC 300 TPI Akrapovič NOVÁ",
-          "priceCzk": 308550,
-          "source": "sbazar",
-          "url": "https://www.sbazar.cz/139-moto-ostatni/detail/183914480",
-          "year": null
+          "title": "Ktm Exc 300 Tpi 2020",
+          "priceCzk": 120000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/228181582/ktm-exc-300-tpi-2020.php",
+          "year": 2020
         }
       ]
     },
@@ -1765,24 +1770,31 @@
       ]
     },
     "Husqvarna|TE": {
-      "compsCount": 12,
-      "rawCount": 13,
-      "medianCzk": 76000,
+      "compsCount": 13,
+      "rawCount": 14,
+      "medianCzk": 75000,
       "p25Czk": 55000,
-      "minCzk": 49999,
+      "minCzk": 35000,
       "maxCzk": 100000,
-      "quickSalePriceCzk": 61000,
+      "quickSalePriceCzk": 60000,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 12
+        "bazos": 13
       },
       "samples": [
         {
-          "title": "Husqvarna TE 410 E",
-          "priceCzk": 49999,
+          "title": "Husqvarna TE 350 4T",
+          "priceCzk": 35000,
           "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/226839177/husqvarna-te-410-e.php",
-          "year": 1999
+          "url": "https://motorky.bazos.cz/inzerat/225844781/husqvarna-te-350-4t.php",
+          "year": 1994
+        },
+        {
+          "title": "Husqvarna te 250",
+          "priceCzk": 70000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/226296910/husqvarna-te-250.php",
+          "year": 2010
         },
         {
           "title": "Husqvarna TE 350 4T",
@@ -1799,40 +1811,11 @@
           "year": 1990
         },
         {
-          "title": "HUSQVARNA TE 450 2003",
-          "priceCzk": 78599,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/227072014/husqvarna-te-450-2003.php",
-          "year": 2003
-        },
-        {
           "title": "Husqvarna TE 510 4T",
           "priceCzk": 100000,
           "source": "bazos",
           "url": "https://motorky.bazos.cz/inzerat/228156560/husqvarna-wr-510-4t.php",
           "year": 1986
-        }
-      ]
-    },
-    "Husqvarna|TC|50": {
-      "compsCount": 1,
-      "rawCount": 1,
-      "medianCzk": 44000,
-      "p25Czk": 44000,
-      "minCzk": 44000,
-      "maxCzk": 44000,
-      "quickSalePriceCzk": 35000,
-      "discountPolicyPct": 20,
-      "sourceCounts": {
-        "bazos": 1
-      },
-      "samples": [
-        {
-          "title": "Husqvarna TC 50",
-          "priceCzk": 44000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/228119556/husqvarna-tc-50.php",
-          "year": 2017
         }
       ]
     },
@@ -1871,7 +1854,7 @@
       "medianCzk": 90000,
       "p25Czk": 80000,
       "minCzk": 80000,
-      "maxCzk": 107000,
+      "maxCzk": 104000,
       "quickSalePriceCzk": 72000,
       "discountPolicyPct": 20,
       "sourceCounts": {
@@ -1894,7 +1877,7 @@
         },
         {
           "title": "Husqvarna FC 450 2023",
-          "priceCzk": 107000,
+          "priceCzk": 104000,
           "source": "bazos",
           "url": "https://motorky.bazos.cz/inzerat/226520056/husqvarna-fc-450-2023.php",
           "year": 2023
@@ -2063,18 +2046,25 @@
       ]
     },
     "Husqvarna|TE|350": {
-      "compsCount": 1,
-      "rawCount": 1,
-      "medianCzk": 75000,
-      "p25Czk": 75000,
-      "minCzk": 75000,
+      "compsCount": 2,
+      "rawCount": 2,
+      "medianCzk": 48000,
+      "p25Czk": 35000,
+      "minCzk": 35000,
       "maxCzk": 75000,
-      "quickSalePriceCzk": 60000,
+      "quickSalePriceCzk": 38500,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 1
+        "bazos": 2
       },
       "samples": [
+        {
+          "title": "Husqvarna TE 350 4T",
+          "priceCzk": 35000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/225844781/husqvarna-te-350-4t.php",
+          "year": 1994
+        },
         {
           "title": "Husqvarna TE 350 4T",
           "priceCzk": 75000,
@@ -2511,58 +2501,6 @@
         }
       ]
     },
-    "rtx-3080": {
-      "compsCount": 2,
-      "rawCount": 2,
-      "medianCzk": 17500,
-      "p25Czk": 11000,
-      "minCzk": 11000,
-      "maxCzk": 30990,
-      "quickSalePriceCzk": 14000,
-      "discountPolicyPct": 20,
-      "sourceCounts": {
-        "bazos": 1,
-        "sbazar": 1
-      },
-      "samples": [
-        {
-          "title": "Asus rog strix RTX 3080",
-          "priceCzk": 11000,
-          "source": "bazos",
-          "url": "https://pc.bazos.cz/inzerat/228145899/asus-rog-strix-rtx-3080.php",
-          "year": null
-        },
-        {
-          "title": "Gaming PC - RTX 3080",
-          "priceCzk": 30990,
-          "source": "sbazar",
-          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/230077946",
-          "year": null
-        }
-      ]
-    },
-    "gtx-1660-super": {
-      "compsCount": 1,
-      "rawCount": 1,
-      "medianCzk": 13000,
-      "p25Czk": 13000,
-      "minCzk": 13000,
-      "maxCzk": 13000,
-      "quickSalePriceCzk": 10400,
-      "discountPolicyPct": 20,
-      "sourceCounts": {
-        "bazos": 1
-      },
-      "samples": [
-        {
-          "title": "Herní počítač",
-          "priceCzk": 13000,
-          "source": "bazos",
-          "url": "https://pc.bazos.cz/inzerat/228143831/herni-pocitac.php",
-          "year": null
-        }
-      ]
-    },
     "rtx-3050": {
       "compsCount": 1,
       "rawCount": 1,
@@ -2658,24 +2596,24 @@
         }
       ]
     },
-    "gtx-1060-6": {
+    "gtx-1660-super": {
       "compsCount": 1,
       "rawCount": 1,
-      "medianCzk": 5900,
-      "p25Czk": 5900,
-      "minCzk": 5900,
-      "maxCzk": 5900,
-      "quickSalePriceCzk": 4700,
+      "medianCzk": 13000,
+      "p25Czk": 13000,
+      "minCzk": 13000,
+      "maxCzk": 13000,
+      "quickSalePriceCzk": 10400,
       "discountPolicyPct": 20,
       "sourceCounts": {
         "bazos": 1
       },
       "samples": [
         {
-          "title": "Herní počítač – GTX 1060 6GB | 16 GB RAM",
-          "priceCzk": 5900,
+          "title": "Herní počítač",
+          "priceCzk": 13000,
           "source": "bazos",
-          "url": "https://pc.bazos.cz/inzerat/228145786/herni-pocitac-gtx-1060-6gb-16-gb-ram.php",
+          "url": "https://pc.bazos.cz/inzerat/228143831/herni-pocitac.php",
           "year": null
         }
       ]
@@ -2870,6 +2808,28 @@
         }
       ]
     },
+    "rtx-3080": {
+      "compsCount": 1,
+      "rawCount": 1,
+      "medianCzk": 31000,
+      "p25Czk": 31000,
+      "minCzk": 30990,
+      "maxCzk": 30990,
+      "quickSalePriceCzk": 24800,
+      "discountPolicyPct": 20,
+      "sourceCounts": {
+        "sbazar": 1
+      },
+      "samples": [
+        {
+          "title": "Gaming PC - RTX 3080",
+          "priceCzk": 30990,
+          "source": "sbazar",
+          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/230077946",
+          "year": null
+        }
+      ]
+    },
     "rtx-5060": {
       "compsCount": 1,
       "rawCount": 1,
@@ -2992,26 +2952,19 @@
   },
   "pcWhole": {
     "rtx-3060-ti": {
-      "compsCount": 6,
-      "rawCount": 6,
-      "medianCzk": 22300,
-      "p25Czk": 19900,
-      "minCzk": 18000,
+      "compsCount": 5,
+      "rawCount": 5,
+      "medianCzk": 23600,
+      "p25Czk": 21000,
+      "minCzk": 19900,
       "maxCzk": 25990,
-      "quickSalePriceCzk": 17800,
+      "quickSalePriceCzk": 18900,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 4,
+        "bazos": 3,
         "sbazar": 2
       },
       "samples": [
-        {
-          "title": "HERNÍ PC RYZEN 5, RTX 3060Ti",
-          "priceCzk": 18000,
-          "source": "bazos",
-          "url": "https://pc.bazos.cz/inzerat/228119858/herni-pc-ryzen-5-rtx-3060ti.php",
-          "year": null
-        },
         {
           "title": "Herní PC RTX 3060 Ti, Ryzen 5 4600G, 1TB NVMe, Win 11",
           "priceCzk": 19900,
@@ -3094,32 +3047,18 @@
       ]
     },
     "gtx-1060-6": {
-      "compsCount": 6,
-      "rawCount": 6,
-      "medianCzk": 8200,
-      "p25Czk": 5900,
-      "minCzk": 4990,
+      "compsCount": 4,
+      "rawCount": 4,
+      "medianCzk": 10200,
+      "p25Czk": 7300,
+      "minCzk": 7300,
       "maxCzk": 12990,
-      "quickSalePriceCzk": 6600,
+      "quickSalePriceCzk": 8200,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 6
+        "bazos": 4
       },
       "samples": [
-        {
-          "title": "Herní PC – GTX 1060 6 GB, i5-7400, 16 GB RAM, SSD + 1 TB HDD",
-          "priceCzk": 4990,
-          "source": "bazos",
-          "url": "https://pc.bazos.cz/inzerat/228171571/herni-pc-gtx-1060-6-gb-i5-7400-16-gb-ram-ssd-1-tb-hdd.php",
-          "year": null
-        },
-        {
-          "title": "Herní počítač – GTX 1060 6GB | 16 GB RAM",
-          "priceCzk": 5900,
-          "source": "bazos",
-          "url": "https://pc.bazos.cz/inzerat/228145786/herni-pocitac-gtx-1060-6gb-16-gb-ram.php",
-          "year": null
-        },
         {
           "title": "pc sestava i7 6700 gtx 1060 6gb 16gb ram windows 11",
           "priceCzk": 7300,
@@ -3132,6 +3071,13 @@
           "priceCzk": 9999,
           "source": "bazos",
           "url": "https://pc.bazos.cz/inzerat/227959636/herni-pc-20-i7-6700k-16gb-ddr4-ssd256gb500gb-gtx1060-6gb.php",
+          "year": null
+        },
+        {
+          "title": "HERNÍ PC i5 7600K 16GB DDR4 GTX1060 6GB 1TB SSD",
+          "priceCzk": 10500,
+          "source": "bazos",
+          "url": "https://pc.bazos.cz/inzerat/227879389/herni-pc-i5-7600k-16gb-ddr4-gtx1060-6gb-1tb-ssd.php",
           "year": null
         },
         {
@@ -3172,18 +3118,40 @@
         }
       ]
     },
+    "gtx-1660": {
+      "compsCount": 1,
+      "rawCount": 1,
+      "medianCzk": 15000,
+      "p25Czk": 15000,
+      "minCzk": 15000,
+      "maxCzk": 15000,
+      "quickSalePriceCzk": 12000,
+      "discountPolicyPct": 20,
+      "sourceCounts": {
+        "bazos": 1
+      },
+      "samples": [
+        {
+          "title": "Herní PC repas (i5, Gtx 1660, 16gb ddr4)",
+          "priceCzk": 15000,
+          "source": "bazos",
+          "url": "https://pc.bazos.cz/inzerat/228181731/repasovany-herni-pc.php",
+          "year": null
+        }
+      ]
+    },
     "rx-5700-xt": {
-      "compsCount": 6,
-      "rawCount": 6,
-      "medianCzk": 18600,
-      "p25Czk": 16000,
+      "compsCount": 8,
+      "rawCount": 8,
+      "medianCzk": 16300,
+      "p25Czk": 10000,
       "minCzk": 9990,
       "maxCzk": 22990,
-      "quickSalePriceCzk": 14900,
+      "quickSalePriceCzk": 13000,
       "discountPolicyPct": 20,
       "sourceCounts": {
         "sbazar": 3,
-        "bazos": 3
+        "bazos": 5
       },
       "samples": [
         {
@@ -3191,6 +3159,13 @@
           "priceCzk": 9990,
           "source": "sbazar",
           "url": "https://www.sbazar.cz/68-pc-sestavy/detail/236941702",
+          "year": null
+        },
+        {
+          "title": "Herní počítač s RX 5700 XT, i7-8700",
+          "priceCzk": 15500,
+          "source": "bazos",
+          "url": "https://pc.bazos.cz/inzerat/228176534/herni-pocitac-s-rx-5700-xt-i7-8700.php",
           "year": null
         },
         {
@@ -3205,13 +3180,6 @@
           "priceCzk": 16990,
           "source": "bazos",
           "url": "https://pc.bazos.cz/inzerat/227879131/herni-pc-6-r5-3600-16gb-ddr4-nvme512gb-rx5700xt-8gb.php",
-          "year": null
-        },
-        {
-          "title": "Herní PC - RX 5700 xt",
-          "priceCzk": 21990,
-          "source": "bazos",
-          "url": "https://pc.bazos.cz/inzerat/228127557/herni-pc-rx-5700-xt.php",
           "year": null
         },
         {
@@ -3268,26 +3236,19 @@
       ]
     },
     "gtx-1080": {
-      "compsCount": 5,
-      "rawCount": 5,
-      "medianCzk": 19500,
+      "compsCount": 4,
+      "rawCount": 4,
+      "medianCzk": 19700,
       "p25Czk": 19500,
-      "minCzk": 9990,
+      "minCzk": 19490,
       "maxCzk": 20490,
-      "quickSalePriceCzk": 15600,
+      "quickSalePriceCzk": 15800,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 2,
-        "sbazar": 3
+        "sbazar": 3,
+        "bazos": 1
       },
       "samples": [
-        {
-          "title": "HERNÍ PC,Ryzen 2600X,GTX1080,16GB,SSD+HDD",
-          "priceCzk": 9990,
-          "source": "bazos",
-          "url": "https://pc.bazos.cz/inzerat/228087773/herni-pcryzen-2600xgtx108016gbssdhdd.php",
-          "year": null
-        },
         {
           "title": "Gaming PC GTX 1080 + Ryzen 5 5500",
           "priceCzk": 19490,
@@ -3303,10 +3264,61 @@
           "year": null
         },
         {
+          "title": "Herní PC - GTX 1080",
+          "priceCzk": 19990,
+          "source": "bazos",
+          "url": "https://pc.bazos.cz/inzerat/228127603/herni-pc-gtx-1080.php",
+          "year": null
+        },
+        {
           "title": "Gaming PC - GTX 1080, Ryzen 5 5600",
           "priceCzk": 20490,
           "source": "sbazar",
           "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237058084",
+          "year": null
+        }
+      ]
+    },
+    "rtx-4060-ti": {
+      "compsCount": 5,
+      "rawCount": 6,
+      "medianCzk": 29600,
+      "p25Czk": 29000,
+      "minCzk": 28990,
+      "maxCzk": 30000,
+      "quickSalePriceCzk": 23700,
+      "discountPolicyPct": 20,
+      "sourceCounts": {
+        "sbazar": 4,
+        "bazos": 1
+      },
+      "samples": [
+        {
+          "title": "Gaming PC RTX 4060 Ti + Ryzen 5 5600",
+          "priceCzk": 28990,
+          "source": "sbazar",
+          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237069136",
+          "year": null
+        },
+        {
+          "title": "Gaming PC - RTX 4060 Ti, Ryzen 5 5600",
+          "priceCzk": 28990,
+          "source": "sbazar",
+          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237059950",
+          "year": null
+        },
+        {
+          "title": "Herní PC RTX 4060 Ti a Ryzen 7 5700",
+          "priceCzk": 29990,
+          "source": "sbazar",
+          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237059413",
+          "year": null
+        },
+        {
+          "title": "PC Ryzen 5 7500F, RTX 4060 Ti, DDR5 32GB",
+          "priceCzk": 30000,
+          "source": "bazos",
+          "url": "https://pc.bazos.cz/inzerat/228173294/pc-ryzen-5-7500f-rtx-4060-ti-ddr5-32gb.php",
           "year": null
         }
       ]
@@ -3406,16 +3418,16 @@
       ]
     },
     "rtx-3060": {
-      "compsCount": 7,
-      "rawCount": 7,
-      "medianCzk": 18600,
-      "p25Czk": 15500,
+      "compsCount": 6,
+      "rawCount": 6,
+      "medianCzk": 20500,
+      "p25Czk": 18000,
       "minCzk": 15000,
       "maxCzk": 24490,
-      "quickSalePriceCzk": 14900,
+      "quickSalePriceCzk": 16400,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 4,
+        "bazos": 3,
         "sbazar": 3
       },
       "samples": [
@@ -3424,13 +3436,6 @@
           "priceCzk": 15000,
           "source": "bazos",
           "url": "https://pc.bazos.cz/inzerat/227889137/herni-pc-rtx-3060-ti-ryzen-7-ssd-1tb.php",
-          "year": null
-        },
-        {
-          "title": "Herní počítač s RX 5700 XT, i7-8700",
-          "priceCzk": 15500,
-          "source": "bazos",
-          "url": "https://pc.bazos.cz/inzerat/228176534/herni-pocitac-s-rx-5700-xt-i7-8700.php",
           "year": null
         },
         {
@@ -3445,6 +3450,13 @@
           "priceCzk": 18999,
           "source": "bazos",
           "url": "https://pc.bazos.cz/inzerat/228104286/herni-pc-ryzen-5-3600-rtx-3060-12-gb-16-gb-ram-wi-fi.php",
+          "year": null
+        },
+        {
+          "title": "Herní počítač s RTX 3060, Ryzen 5 5500",
+          "priceCzk": 23490,
+          "source": "sbazar",
+          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237058870",
           "year": null
         },
         {
@@ -3493,16 +3505,16 @@
       ]
     },
     "rx-480": {
-      "compsCount": 2,
-      "rawCount": 2,
-      "medianCzk": 6400,
+      "compsCount": 3,
+      "rawCount": 3,
+      "medianCzk": 6300,
       "p25Czk": 6000,
       "minCzk": 5990,
       "maxCzk": 7200,
-      "quickSalePriceCzk": 5100,
+      "quickSalePriceCzk": 5000,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 2
+        "bazos": 3
       },
       "samples": [
         {
@@ -3513,32 +3525,17 @@
           "year": null
         },
         {
+          "title": "Herní PC Intel i5-6600K, Radeon RX 480 8 GB, 16 GB RAM",
+          "priceCzk": 6395,
+          "source": "bazos",
+          "url": "https://pc.bazos.cz/inzerat/228180476/herni-pc-intel-i5-6600k-radeon-rx-480-8-gb-16-gb-ram.php",
+          "year": null
+        },
+        {
           "title": "Herní PC Intel i7, RX 480 8GB, 380GB SSD, 16GB RAM, ZÁRUKA",
           "priceCzk": 7200,
           "source": "bazos",
           "url": "https://pc.bazos.cz/inzerat/228021109/herni-pc-intel-i7-rx-480-8gb-380gb-ssd-16gb-ram-zaruka.php",
-          "year": null
-        }
-      ]
-    },
-    "gtx-1070": {
-      "compsCount": 1,
-      "rawCount": 1,
-      "medianCzk": 10000,
-      "p25Czk": 10000,
-      "minCzk": 9999,
-      "maxCzk": 9999,
-      "quickSalePriceCzk": 8000,
-      "discountPolicyPct": 20,
-      "sourceCounts": {
-        "bazos": 1
-      },
-      "samples": [
-        {
-          "title": "HERNÍ PC | GTX 1070 8GB | i5 | 2TB HDD",
-          "priceCzk": 9999,
-          "source": "bazos",
-          "url": "https://pc.bazos.cz/inzerat/228000126/herni-pc-gtx-1070-8gb-i5-2tb-hdd.php",
           "year": null
         }
       ]
@@ -3619,21 +3616,21 @@
     "rx-6600": {
       "compsCount": 1,
       "rawCount": 1,
-      "medianCzk": 11900,
-      "p25Czk": 11900,
-      "minCzk": 11900,
-      "maxCzk": 11900,
-      "quickSalePriceCzk": 9500,
+      "medianCzk": 14000,
+      "p25Czk": 14000,
+      "minCzk": 14000,
+      "maxCzk": 14000,
+      "quickSalePriceCzk": 11200,
       "discountPolicyPct": 20,
       "sourceCounts": {
         "bazos": 1
       },
       "samples": [
         {
-          "title": "Herní PC",
-          "priceCzk": 11900,
+          "title": "Herní Pocitac na FULL HD hraní 🤩",
+          "priceCzk": 14000,
           "source": "bazos",
-          "url": "https://pc.bazos.cz/inzerat/228175643/herni-pc.php",
+          "url": "https://pc.bazos.cz/inzerat/228183232/herni-pocitac-na-full-hd-hrani.php",
           "year": null
         }
       ]
@@ -3835,16 +3832,16 @@
       ]
     },
     "rtx-4060": {
-      "compsCount": 6,
-      "rawCount": 6,
-      "medianCzk": 25300,
+      "compsCount": 5,
+      "rawCount": 5,
+      "medianCzk": 26200,
       "p25Czk": 23000,
       "minCzk": 22990,
       "maxCzk": 28990,
-      "quickSalePriceCzk": 20200,
+      "quickSalePriceCzk": 21000,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 3,
+        "bazos": 2,
         "sbazar": 3
       },
       "samples": [
@@ -3860,13 +3857,6 @@
           "priceCzk": 22999,
           "source": "bazos",
           "url": "https://pc.bazos.cz/inzerat/227852689/herni-pc-am5-ryzen-5-7600x-rtx-4060-8gb-ddr5.php",
-          "year": null
-        },
-        {
-          "title": "Herní PC Ryzen 7,RTX4060,32gb RAM",
-          "priceCzk": 24000,
-          "source": "bazos",
-          "url": "https://pc.bazos.cz/inzerat/228146835/herni-pc-ryzen-7rtx406032gb-ram.php",
           "year": null
         },
         {
@@ -3930,8 +3920,8 @@
       ]
     },
     "rtx-3080": {
-      "compsCount": 6,
-      "rawCount": 6,
+      "compsCount": 7,
+      "rawCount": 7,
       "medianCzk": 31000,
       "p25Czk": 25000,
       "minCzk": 24500,
@@ -3939,7 +3929,7 @@
       "quickSalePriceCzk": 24800,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 3,
+        "bazos": 4,
         "sbazar": 3
       },
       "samples": [
@@ -3972,10 +3962,10 @@
           "year": null
         },
         {
-          "title": "Herní počítač s RTX 3080, Ryzen 7 5700",
+          "title": "Herní PC – Ryzen 7 5800X3D | RTX 3080 AORUS XTREME | 32 GB R",
           "priceCzk": 31990,
-          "source": "sbazar",
-          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237058609",
+          "source": "bazos",
+          "url": "https://pc.bazos.cz/inzerat/228178462/herni-pc-ryzen-7-5800x3d-rtx-3080-aorus-xtreme-32-gb-r.php",
           "year": null
         }
       ]
@@ -4411,6 +4401,36 @@
         }
       ]
     },
+    "rtx-5080": {
+      "compsCount": 2,
+      "rawCount": 2,
+      "medianCzk": 83500,
+      "p25Czk": 78000,
+      "minCzk": 77990,
+      "maxCzk": 95000,
+      "quickSalePriceCzk": 66800,
+      "discountPolicyPct": 20,
+      "sourceCounts": {
+        "sbazar": 1,
+        "bazos": 1
+      },
+      "samples": [
+        {
+          "title": "Herní počítač s RTX 5080, Ryzen 5 9600X",
+          "priceCzk": 77990,
+          "source": "sbazar",
+          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237057571",
+          "year": null
+        },
+        {
+          "title": "Herní PC - Ryzen 9950X3D / RTX 5080",
+          "priceCzk": 95000,
+          "source": "bazos",
+          "url": "https://pc.bazos.cz/inzerat/227749611/herni-pc-ryzen-9950x3d-rtx-6080.php",
+          "year": null
+        }
+      ]
+    },
     "rx-6900-xt": {
       "compsCount": 4,
       "rawCount": 4,
@@ -4450,36 +4470,6 @@
           "priceCzk": 35990,
           "source": "sbazar",
           "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237052351",
-          "year": null
-        }
-      ]
-    },
-    "rtx-5080": {
-      "compsCount": 2,
-      "rawCount": 2,
-      "medianCzk": 83500,
-      "p25Czk": 78000,
-      "minCzk": 77990,
-      "maxCzk": 95000,
-      "quickSalePriceCzk": 66800,
-      "discountPolicyPct": 20,
-      "sourceCounts": {
-        "sbazar": 1,
-        "bazos": 1
-      },
-      "samples": [
-        {
-          "title": "Herní počítač s RTX 5080, Ryzen 5 9600X",
-          "priceCzk": 77990,
-          "source": "sbazar",
-          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237057571",
-          "year": null
-        },
-        {
-          "title": "Herní PC - Ryzen 9950X3D / RTX 5080",
-          "priceCzk": 95000,
-          "source": "bazos",
-          "url": "https://pc.bazos.cz/inzerat/227749611/herni-pc-ryzen-9950x3d-rtx-6080.php",
           "year": null
         }
       ]
@@ -4529,16 +4519,17 @@
       ]
     },
     "rtx-5060-ti": {
-      "compsCount": 3,
-      "rawCount": 3,
-      "medianCzk": 30600,
-      "p25Czk": 15000,
+      "compsCount": 6,
+      "rawCount": 6,
+      "medianCzk": 39000,
+      "p25Czk": 27000,
       "minCzk": 15000,
-      "maxCzk": 43990,
-      "quickSalePriceCzk": 24500,
+      "maxCzk": 44900,
+      "quickSalePriceCzk": 31200,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "sbazar": 3
+        "sbazar": 3,
+        "bazos": 3
       },
       "samples": [
         {
@@ -4549,6 +4540,13 @@
           "year": null
         },
         {
+          "title": "Herní PC RTX 5060 Ti 16 GB, i5-10400F, 32 GB RAM, 1TB SSD",
+          "priceCzk": 26995,
+          "source": "bazos",
+          "url": "https://pc.bazos.cz/inzerat/228180479/herni-pc-rtx-5060-ti-16-gb-i5-10400f-32-gb-ram-1tb-ssd.php",
+          "year": null
+        },
+        {
           "title": "Herní počítač s RTX 5060 Ti 8 GB, Ryzen 7 5700",
           "priceCzk": 38990,
           "source": "sbazar",
@@ -4556,54 +4554,17 @@
           "year": null
         },
         {
-          "title": "PC na hraní - RTX 5060 Ti 16 GB, Ryzen 7 5700",
-          "priceCzk": 43990,
-          "source": "sbazar",
-          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237068635",
-          "year": null
-        }
-      ]
-    },
-    "rtx-4060-ti": {
-      "compsCount": 5,
-      "rawCount": 5,
-      "medianCzk": 29600,
-      "p25Czk": 29000,
-      "minCzk": 28990,
-      "maxCzk": 30000,
-      "quickSalePriceCzk": 23700,
-      "discountPolicyPct": 20,
-      "sourceCounts": {
-        "sbazar": 4,
-        "bazos": 1
-      },
-      "samples": [
-        {
-          "title": "Gaming PC RTX 4060 Ti + Ryzen 5 5600",
-          "priceCzk": 28990,
-          "source": "sbazar",
-          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237069136",
-          "year": null
-        },
-        {
-          "title": "Gaming PC - RTX 4060 Ti, Ryzen 5 5600",
-          "priceCzk": 28990,
-          "source": "sbazar",
-          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237059950",
-          "year": null
-        },
-        {
-          "title": "Herní PC RTX 4060 Ti a Ryzen 7 5700",
-          "priceCzk": 29990,
-          "source": "sbazar",
-          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237059413",
-          "year": null
-        },
-        {
-          "title": "PC Ryzen 5 7500F, RTX 4060 Ti, DDR5 32GB",
-          "priceCzk": 30000,
+          "title": "Herní PC | 9600X | RTX 3080 | 32Gb Ddr5",
+          "priceCzk": 38990,
           "source": "bazos",
-          "url": "https://pc.bazos.cz/inzerat/228173294/pc-ryzen-5-7500f-rtx-4060-ti-ddr5-32gb.php",
+          "url": "https://pc.bazos.cz/inzerat/228184003/herni-pc-9600x-rtx-3080-32gb-ddr5.php",
+          "year": null
+        },
+        {
+          "title": "Herní PC: i5-14600KF / RTX 5060 Ti 16GB / 32GB DDR5 / 1TB NV",
+          "priceCzk": 44900,
+          "source": "bazos",
+          "url": "https://pc.bazos.cz/inzerat/228184260/herni-pc-i5-14600kf-rtx-5060-ti-16gb-32gb-ddr5-1tb-nv.php",
           "year": null
         }
       ]
@@ -4722,28 +4683,6 @@
           "priceCzk": 34990,
           "source": "bazos",
           "url": "https://pc.bazos.cz/inzerat/228174996/herni-pc-i7-13700kf-rtx-4070ti-ram-32gb-2tb-ssd.php",
-          "year": null
-        }
-      ]
-    },
-    "rtx-4070": {
-      "compsCount": 1,
-      "rawCount": 1,
-      "medianCzk": 39900,
-      "p25Czk": 39900,
-      "minCzk": 39900,
-      "maxCzk": 39900,
-      "quickSalePriceCzk": 31900,
-      "discountPolicyPct": 20,
-      "sourceCounts": {
-        "bazos": 1
-      },
-      "samples": [
-        {
-          "title": "Herní PC – RTX 4070 12GB | Intel i7 | 32GB DDR5 6000 | 1,5TB",
-          "priceCzk": 39900,
-          "source": "bazos",
-          "url": "https://pc.bazos.cz/inzerat/228166459/herni-pc-rtx-4070-12gb-intel-i7-32gb-ddr5-6000-15tb.php",
           "year": null
         }
       ]
