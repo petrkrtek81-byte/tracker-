@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-12-26T07:59:28.956Z",
-  "poolCount": 762,
-  "totalMarketReported": 6255,
+  "generatedAt": "2026-12-26T08:13:41.442Z",
+  "poolCount": 761,
+  "totalMarketReported": 6257,
   "moto": {
     "KTM|SX|85": {
-      "compsCount": 12,
-      "rawCount": 12,
-      "medianCzk": 57500,
+      "compsCount": 11,
+      "rawCount": 11,
+      "medianCzk": 53000,
       "p25Czk": 45000,
       "minCzk": 42000,
-      "maxCzk": 100000,
-      "quickSalePriceCzk": 46000,
+      "maxCzk": 98000,
+      "quickSalePriceCzk": 42500,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 11,
+        "bazos": 10,
         "sbazar": 1
       },
       "samples": [
@@ -23,6 +23,13 @@
           "source": "bazos",
           "url": "https://motorky.bazos.cz/inzerat/227654876/ktm-sx-85.php",
           "year": 2012
+        },
+        {
+          "title": "KTM sx 85 2017",
+          "priceCzk": 48000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/227999217/ktm-sx-85-2017.php",
+          "year": 2017
         },
         {
           "title": "KTM Sx85 2016",
@@ -39,29 +46,22 @@
           "year": 2012
         },
         {
-          "title": "KTM SX 85",
-          "priceCzk": 69000,
-          "source": "sbazar",
-          "url": "https://www.sbazar.cz/139-moto-ostatni/detail/236209108",
-          "year": null
-        },
-        {
-          "title": "KTM SX 85 2023",
-          "priceCzk": 100000,
+          "title": "KTM SX 85 2024 TOP STAV",
+          "priceCzk": 98000,
           "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/227589063/ktm-sx-85-2023.php",
-          "year": 2023
+          "url": "https://motorky.bazos.cz/inzerat/227958237/ktm-sx-85-2024-top-stav.php",
+          "year": 2024
         }
       ]
     },
     "KTM|SX": {
       "compsCount": 39,
       "rawCount": 39,
-      "medianCzk": 73000,
+      "medianCzk": 72000,
       "p25Czk": 50000,
       "minCzk": 36000,
       "maxCzk": 125000,
-      "quickSalePriceCzk": 58500,
+      "quickSalePriceCzk": 57500,
       "discountPolicyPct": 20,
       "sourceCounts": {
         "bazos": 35,
@@ -74,6 +74,13 @@
           "source": "bazos",
           "url": "https://motorky.bazos.cz/inzerat/227987219/ktm-sx-mx-125-rv92.php",
           "year": 1992
+        },
+        {
+          "title": "KTM SX 50 r2017 PO SERVISU V KTM",
+          "priceCzk": 67000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/225888212/ktm-sx-50-r2017-po-servisu-v-ktm.php",
+          "year": null
         },
         {
           "title": "KTM SX 85",
@@ -90,13 +97,6 @@
           "year": 2024
         },
         {
-          "title": "Ktm sx 85 150 mth",
-          "priceCzk": 75000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/228014002/ktm-sx-85-150-mth.php",
-          "year": null
-        },
-        {
           "title": "KTM SX 125 2023",
           "priceCzk": 125000,
           "source": "bazos",
@@ -106,25 +106,39 @@
       ]
     },
     "KTM": {
-      "compsCount": 92,
+      "compsCount": 93,
       "rawCount": 113,
-      "medianCzk": 79500,
+      "medianCzk": 78500,
       "p25Czk": 65000,
-      "minCzk": 36000,
+      "minCzk": 26000,
       "maxCzk": 135000,
-      "quickSalePriceCzk": 63500,
+      "quickSalePriceCzk": 63000,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 84,
+        "bazos": 85,
         "sbazar": 8
       },
       "samples": [
         {
-          "title": "KTM SX , MX 125 r.v.92",
-          "priceCzk": 36000,
+          "title": "Originál KTM SMC R 690 kola",
+          "priceCzk": 26000,
           "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/227987219/ktm-sx-mx-125-rv92.php",
-          "year": 1992
+          "url": "https://motorky.bazos.cz/inzerat/226404885/original-ktm-690-kola.php",
+          "year": null
+        },
+        {
+          "title": "ktm sx 250 2012",
+          "priceCzk": 80000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/228124784/ktm-sx-250-2012.php",
+          "year": 2012
+        },
+        {
+          "title": "KTM sxf 350",
+          "priceCzk": 80000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/227962699/ktm-sxf-350.php",
+          "year": 2017
         },
         {
           "title": "KTM exc 525 Supermoto",
@@ -132,20 +146,6 @@
           "source": "bazos",
           "url": "https://motorky.bazos.cz/inzerat/228148616/ktm-exc-525-supermoto.php",
           "year": 2005
-        },
-        {
-          "title": "KTM 250 factory enduro",
-          "priceCzk": 80000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/226753999/ktm-250-faktory-enduro.php",
-          "year": 2006
-        },
-        {
-          "title": "Ktm sx 125 2015",
-          "priceCzk": 80000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/226162467/ktm-sx-125-2015.php",
-          "year": 2015
         },
         {
           "title": "KTM EXC-F 250 2020",
@@ -404,31 +404,31 @@
     },
     "KTM|SX|65": {
       "compsCount": 5,
-      "rawCount": 5,
-      "medianCzk": 61000,
-      "p25Czk": 54000,
-      "minCzk": 39000,
+      "rawCount": 6,
+      "medianCzk": 63500,
+      "p25Czk": 60000,
+      "minCzk": 54000,
       "maxCzk": 75000,
-      "quickSalePriceCzk": 49000,
+      "quickSalePriceCzk": 51000,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 4,
-        "sbazar": 1
+        "sbazar": 1,
+        "bazos": 4
       },
       "samples": [
-        {
-          "title": "KTM SX 65 2012",
-          "priceCzk": 39000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/228132151/ktm-sx-65-2012.php",
-          "year": 2012
-        },
         {
           "title": "KTM SX 65",
           "priceCzk": 54000,
           "source": "sbazar",
           "url": "https://www.sbazar.cz/81-ostatni-motocykly/detail/236239732",
           "year": null
+        },
+        {
+          "title": "KTM sx 65 (2019)",
+          "priceCzk": 60000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/228161509/ktm-sx-65-2019.php",
+          "year": 2019
         },
         {
           "title": "Ktm Sx 65 2022",

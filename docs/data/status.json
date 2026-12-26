@@ -1,8 +1,8 @@
 {
   "status": "ok",
   "paused": false,
-  "lastRunAt": "2026-12-26T07:59:28.956Z",
-  "durationMs": 18357,
+  "lastRunAt": "2026-12-26T08:13:41.442Z",
+  "durationMs": 20493,
   "scanIntervalMinutes": 10,
   "homePostalCode": "41712",
   "trigger": "workflow_dispatch",
@@ -44,7 +44,7 @@
       "TRY": 0.445
     },
     "source": "cnb",
-    "fetchedAt": "2026-12-26T07:59:29.770Z"
+    "fetchedAt": "2026-12-26T08:13:42.142Z"
   },
   "stats": {
     "activeWatchlists": 2,
@@ -54,12 +54,12 @@
     "newDeals": 0,
     "totalStored": 0,
     "otherDealsStored": 25,
-    "seenListingsStored": 762,
+    "seenListingsStored": 761,
     "notified": 0,
     "aiEvaluationsUsed": 2,
-    "bazosDetailFetches": 0,
-    "marketCompsPoolSize": 762,
-    "marketTotalReported": 6255
+    "bazosDetailFetches": 1,
+    "marketCompsPoolSize": 761,
+    "marketTotalReported": 6257
   },
   "sources": {
     "bazos": {
@@ -73,10 +73,13 @@
       "warnings": []
     },
     "facebook": {
-      "status": "skipped_no_token",
+      "status": "error",
       "fetched": 0,
       "lastFetchedAt": null,
-      "warnings": []
+      "warnings": [
+        "Facebook/Apify: Apify HTTP 404 ({ \"error\": { \"type\": \"page-not-found\", \"message\": \"There is no API endpoint at this URL. Check the path in https://docs.apify.com/)",
+        "Facebook/Apify: Apify HTTP 404 ({ \"error\": { \"type\": \"page-not-found\", \"message\": \"There is no API endpoint at this URL. Check the path in https://docs.apify.com/)"
+      ]
     }
   },
   "facebookSearchLinks": [
@@ -86,7 +89,7 @@
       "mode": "pc_flip",
       "query": "herní pc",
       "city": "prague",
-      "url": "https://www.facebook.com/marketplace/prague/search/?query=hern%C3%AD+pc&minPrice=2500&maxPrice=25000&sortBy=creation_time_descend&exact=false"
+      "url": "https://www.facebook.com/marketplace/prague/search/?query=hern%C3%AD+pc&minPrice=2500&maxPrice=25000&exact=true"
     },
     {
       "watchlistId": "pc-flip-gaming",
@@ -94,7 +97,7 @@
       "mode": "pc_flip",
       "query": "pc sestava",
       "city": "prague",
-      "url": "https://www.facebook.com/marketplace/prague/search/?query=pc+sestava&minPrice=2500&maxPrice=25000&sortBy=creation_time_descend&exact=false"
+      "url": "https://www.facebook.com/marketplace/prague/search/?query=pc+sestava&minPrice=2500&maxPrice=25000&exact=true"
     },
     {
       "watchlistId": "pc-flip-gaming",
@@ -102,7 +105,7 @@
       "mode": "pc_flip",
       "query": "počítač ryzen",
       "city": "prague",
-      "url": "https://www.facebook.com/marketplace/prague/search/?query=po%C4%8D%C3%ADta%C4%8D+ryzen&minPrice=2500&maxPrice=25000&sortBy=creation_time_descend&exact=false"
+      "url": "https://www.facebook.com/marketplace/prague/search/?query=po%C4%8D%C3%ADta%C4%8D+ryzen&minPrice=2500&maxPrice=25000&exact=true"
     },
     {
       "watchlistId": "moto-cross-ktm",
@@ -110,7 +113,7 @@
       "mode": "moto_cross",
       "query": "ktm sx",
       "city": "prague",
-      "url": "https://www.facebook.com/marketplace/prague/search/?query=ktm+sx&minPrice=25000&maxPrice=100000&sortBy=creation_time_descend&exact=false"
+      "url": "https://www.facebook.com/marketplace/prague/search/?query=ktm+sx&minPrice=25000&maxPrice=100000&exact=true"
     },
     {
       "watchlistId": "moto-cross-ktm",
@@ -118,7 +121,7 @@
       "mode": "moto_cross",
       "query": "ktm exc",
       "city": "prague",
-      "url": "https://www.facebook.com/marketplace/prague/search/?query=ktm+exc&minPrice=25000&maxPrice=100000&sortBy=creation_time_descend&exact=false"
+      "url": "https://www.facebook.com/marketplace/prague/search/?query=ktm+exc&minPrice=25000&maxPrice=100000&exact=true"
     },
     {
       "watchlistId": "moto-cross-ktm",
@@ -126,7 +129,7 @@
       "mode": "moto_cross",
       "query": "husqvarna te",
       "city": "prague",
-      "url": "https://www.facebook.com/marketplace/prague/search/?query=husqvarna+te&minPrice=25000&maxPrice=100000&sortBy=creation_time_descend&exact=false"
+      "url": "https://www.facebook.com/marketplace/prague/search/?query=husqvarna+te&minPrice=25000&maxPrice=100000&exact=true"
     }
   ],
   "recentCheckedIds": [
@@ -241,6 +244,7 @@
     "bazos:227666045",
     "bazos:227941598",
     "bazos:227762502",
+    "bazos:228161509",
     "bazos:228146174",
     "bazos:228145378",
     "bazos:228132151",
@@ -281,7 +285,6 @@
     "bazos:226939000",
     "bazos:227630080",
     "bazos:227592937",
-    "bazos:227589063",
     "bazos:228153663",
     "bazos:228148616",
     "bazos:228138177",
@@ -351,6 +354,7 @@
     "bazos:226162467",
     "bazos:226125108",
     "bazos:225888212",
+    "bazos:227589063",
     "bazos:228122519",
     "bazos:225863269",
     "bazos:227943638",
@@ -463,15 +467,18 @@
     "bazos:228012259"
   ],
   "backup": {
-    "githubSyncedAt": "2026-12-26T07:59:28.956Z",
+    "githubSyncedAt": "2026-12-26T08:13:41.442Z",
     "supabase": {
       "enabled": true,
       "ok": true,
       "status": "ok",
-      "backedUpAt": "2026-12-26T07:59:47.336Z",
+      "backedUpAt": "2026-12-26T08:14:01.969Z",
       "dealsUpserted": 0,
       "error": null
     }
   },
-  "warnings": []
+  "warnings": [
+    "Facebook/Apify: Apify HTTP 404 ({ \"error\": { \"type\": \"page-not-found\", \"message\": \"There is no API endpoint at this URL. Check the path in https://docs.apify.com/)",
+    "Facebook/Apify: Apify HTTP 404 ({ \"error\": { \"type\": \"page-not-found\", \"message\": \"There is no API endpoint at this URL. Check the path in https://docs.apify.com/)"
+  ]
 }
