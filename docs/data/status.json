@@ -1,11 +1,11 @@
 {
   "status": "ok",
   "paused": false,
-  "lastRunAt": "2026-12-25T22:45:59.422Z",
-  "durationMs": 16563,
+  "lastRunAt": "2026-12-26T02:29:01.211Z",
+  "durationMs": 17895,
   "scanIntervalMinutes": 10,
   "homePostalCode": "41712",
-  "trigger": "workflow_dispatch",
+  "trigger": "schedule",
   "repository": "petrkrtek81-byte/tracker-",
   "aiProvider": "gemini",
   "notificationChannels": [],
@@ -44,7 +44,7 @@
       "TRY": 0.445
     },
     "source": "cnb",
-    "fetchedAt": "2026-12-25T22:46:00.140Z"
+    "fetchedAt": "2026-12-26T02:29:02.075Z"
   },
   "stats": {
     "activeWatchlists": 2,
@@ -54,12 +54,12 @@
     "newDeals": 0,
     "totalStored": 0,
     "otherDealsStored": 25,
-    "seenListingsStored": 748,
+    "seenListingsStored": 757,
     "notified": 0,
     "aiEvaluationsUsed": 2,
-    "bazosDetailFetches": 0,
-    "marketCompsPoolSize": 748,
-    "marketTotalReported": 6311
+    "bazosDetailFetches": 1,
+    "marketCompsPoolSize": 757,
+    "marketTotalReported": 6254
   },
   "sources": {
     "bazos": {
@@ -281,6 +281,7 @@
     "bazos:227630080",
     "bazos:227592937",
     "bazos:227589063",
+    "bazos:228153663",
     "bazos:228148616",
     "bazos:228138177",
     "bazos:227616200",
@@ -290,7 +291,6 @@
     "bazos:227971798",
     "bazos:227958772",
     "bazos:227947874",
-    "bazos:227943638",
     "bazos:227918497",
     "bazos:227787011",
     "bazos:227743175",
@@ -350,6 +350,7 @@
     "bazos:226125108",
     "bazos:225888212",
     "bazos:225863269",
+    "bazos:227943638",
     "bazos:228122324",
     "bazos:227882645",
     "bazos:228110876",
@@ -459,12 +460,12 @@
     "bazos:228012259"
   ],
   "backup": {
-    "githubSyncedAt": "2026-12-25T22:45:59.422Z",
+    "githubSyncedAt": "2026-12-26T02:29:01.211Z",
     "supabase": {
       "enabled": true,
       "ok": true,
       "status": "ok",
-      "backedUpAt": "2026-12-25T22:46:16.009Z",
+      "backedUpAt": "2026-12-26T02:29:19.125Z",
       "dealsUpserted": 0,
       "error": null
     }

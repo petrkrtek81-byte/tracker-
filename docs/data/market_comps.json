@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-25T22:45:59.422Z",
-  "poolCount": 748,
-  "totalMarketReported": 6311,
+  "generatedAt": "2026-12-26T02:29:01.211Z",
+  "poolCount": 757,
+  "totalMarketReported": 6254,
   "moto": {
     "KTM|SX|85": {
       "compsCount": 12,
@@ -1248,78 +1248,6 @@
         }
       ]
     },
-    "KTM|EXC|525": {
-      "compsCount": 3,
-      "rawCount": 3,
-      "medianCzk": 75000,
-      "p25Czk": 65000,
-      "minCzk": 65000,
-      "maxCzk": 90000,
-      "quickSalePriceCzk": 60000,
-      "discountPolicyPct": 20,
-      "sourceCounts": {
-        "bazos": 3
-      },
-      "samples": [
-        {
-          "title": "Ktm 525",
-          "priceCzk": 65000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/227958772/ktm-525.php",
-          "year": 2007
-        },
-        {
-          "title": "KTM exc 525 Supermoto",
-          "priceCzk": 80000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/228148616/ktm-exc-525-supermoto.php",
-          "year": 2005
-        },
-        {
-          "title": "KTM EXC 525 Racing supermoto / motard",
-          "priceCzk": 90000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/227585183/ktm-exc-525-racing-supermoto-motard.php",
-          "year": null
-        }
-      ]
-    },
-    "KTM|EXC|350": {
-      "compsCount": 3,
-      "rawCount": 3,
-      "medianCzk": 101000,
-      "p25Czk": 75000,
-      "minCzk": 75000,
-      "maxCzk": 225000,
-      "quickSalePriceCzk": 81000,
-      "discountPolicyPct": 20,
-      "sourceCounts": {
-        "bazos": 3
-      },
-      "samples": [
-        {
-          "title": "KTM exc 350/2016",
-          "priceCzk": 75000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/228138177/ktm-exc-3502016.php",
-          "year": 2016
-        },
-        {
-          "title": "Ktm exc 350 2018",
-          "priceCzk": 115000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/227835208/ktm-exc-350-2018.php",
-          "year": 2018
-        },
-        {
-          "title": "Prodam zánovní KTM EXC 350 2026",
-          "priceCzk": 225000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/227990527/prodam-zanovni-ktm-exc-350-2026.php",
-          "year": 2026
-        }
-      ]
-    },
     "KTM|EXC-F|250": {
       "compsCount": 7,
       "rawCount": 7,
@@ -1345,7 +1273,7 @@
           "title": "KTM excf 250 r.v. 2011 Six Days super stav",
           "priceCzk": 74000,
           "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/227943638/ktm-excf-250-rv-2011-six-days-super-stav.php",
+          "url": "https://motorky.bazos.cz/inzerat/228153663/ktm-excf-250-rv-2011-six-days-super-stav.php",
           "year": 2011
         },
         {
@@ -1419,6 +1347,78 @@
           "source": "sbazar",
           "url": "https://www.sbazar.cz/139-moto-ostatni/detail/161219206",
           "year": null
+        }
+      ]
+    },
+    "KTM|EXC|525": {
+      "compsCount": 3,
+      "rawCount": 3,
+      "medianCzk": 75000,
+      "p25Czk": 65000,
+      "minCzk": 65000,
+      "maxCzk": 90000,
+      "quickSalePriceCzk": 60000,
+      "discountPolicyPct": 20,
+      "sourceCounts": {
+        "bazos": 3
+      },
+      "samples": [
+        {
+          "title": "Ktm 525",
+          "priceCzk": 65000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/227958772/ktm-525.php",
+          "year": 2007
+        },
+        {
+          "title": "KTM exc 525 Supermoto",
+          "priceCzk": 80000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/228148616/ktm-exc-525-supermoto.php",
+          "year": 2005
+        },
+        {
+          "title": "KTM EXC 525 Racing supermoto / motard",
+          "priceCzk": 90000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/227585183/ktm-exc-525-racing-supermoto-motard.php",
+          "year": null
+        }
+      ]
+    },
+    "KTM|EXC|350": {
+      "compsCount": 3,
+      "rawCount": 3,
+      "medianCzk": 101000,
+      "p25Czk": 75000,
+      "minCzk": 75000,
+      "maxCzk": 225000,
+      "quickSalePriceCzk": 81000,
+      "discountPolicyPct": 20,
+      "sourceCounts": {
+        "bazos": 3
+      },
+      "samples": [
+        {
+          "title": "KTM exc 350/2016",
+          "priceCzk": 75000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/228138177/ktm-exc-3502016.php",
+          "year": 2016
+        },
+        {
+          "title": "Ktm exc 350 2018",
+          "priceCzk": 115000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/227835208/ktm-exc-350-2018.php",
+          "year": 2018
+        },
+        {
+          "title": "Prodam zánovní KTM EXC 350 2026",
+          "priceCzk": 225000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/227990527/prodam-zanovni-ktm-exc-350-2026.php",
+          "year": 2026
         }
       ]
     },
@@ -3706,16 +3706,16 @@
       ]
     },
     "rx-5700-xt": {
-      "compsCount": 7,
-      "rawCount": 7,
-      "medianCzk": 16600,
+      "compsCount": 8,
+      "rawCount": 8,
+      "medianCzk": 16300,
       "p25Czk": 15500,
       "minCzk": 7990,
       "maxCzk": 22990,
-      "quickSalePriceCzk": 13300,
+      "quickSalePriceCzk": 13000,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "sbazar": 3,
+        "sbazar": 4,
         "bazos": 4
       },
       "samples": [
@@ -3729,8 +3729,8 @@
         {
           "title": "Herní počítač s RX 5700 XT, i7-8700",
           "priceCzk": 15500,
-          "source": "bazos",
-          "url": "https://pc.bazos.cz/inzerat/228132860/herni-pocitac-s-rx-5700-xt-i7-8700.php",
+          "source": "sbazar",
+          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237029806",
           "year": null
         },
         {
@@ -4398,17 +4398,17 @@
           "year": null
         },
         {
-          "title": "Herní PC s RX 6900 XT a Ryzen 7 5700",
-          "priceCzk": 35990,
-          "source": "sbazar",
-          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237052351",
-          "year": null
-        },
-        {
           "title": "PC na hry RX 6900 XT + Ryzen 7 5700",
           "priceCzk": 35990,
           "source": "sbazar",
           "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237057637",
+          "year": null
+        },
+        {
+          "title": "Herní PC s RX 6900 XT a Ryzen 7 5700",
+          "priceCzk": 35990,
+          "source": "sbazar",
+          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237052351",
           "year": null
         }
       ]
