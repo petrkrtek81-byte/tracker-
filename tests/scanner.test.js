@@ -231,6 +231,37 @@ describe('LlmAnalyzer & Notifier', () => {
     );
     assert.equal(fallback.analysisProvider, 'catalog-offline');
     assert.equal(fallback.score, 75);
+
+    const calledModels = [];
+    const cachedAndTimeoutAnalyzer = new LlmAnalyzer({
+      geminiKey: 'gk-test',
+      timeoutMs: 40,
+      totalCallBudgetMs: 300,
+      fetch: (url, init) => {
+        calledModels.push(String(url).match(/models\/([^:]+):/)?.[1] || 'unknown');
+        if (String(url).includes('gemini-3.5-flash-lite')) {
+          return Promise.resolve({ ok: false, status: 404 });
+        }
+        if (String(url).includes('gemini-3.5-flash:')) {
+          return new Promise((_, reject) => {
+            init.signal?.addEventListener('abort', () => reject(new Error('Aborted by timeout')), { once: true });
+          });
+        }
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({
+            candidates: [{ content: { parts: [{ text: JSON.stringify({ estimatedMarketValueCzk: 9000, isGoodDeal: true, noteCs: 'Model cached' }) }] } }]
+          })
+        });
+      }
+    });
+    const firstTimeoutRes = await cachedAndTimeoutAnalyzer.analyze({ title: 'Item 1', description: '' }, 'general', { score: 80 });
+    assert.equal(firstTimeoutRes.analysisProvider, 'gemini');
+    assert.equal(firstTimeoutRes.aiNote, 'Model cached');
+    const lenAfterFirst = calledModels.length;
+    const secondCachedRes = await cachedAndTimeoutAnalyzer.analyze({ title: 'Item 2', description: '' }, 'general', { score: 80 });
+    assert.equal(secondCachedRes.analysisProvider, 'gemini');
+    assert.equal(calledModels.length - lenAfterFirst, 1);
   });
 
   it('Notifier odešle na ntfy, Telegram i Discord pokud jsou nakonfigurovány', async () => {

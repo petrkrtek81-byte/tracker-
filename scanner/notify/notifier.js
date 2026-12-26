@@ -41,6 +41,16 @@ export class Notifier {
     return channels;
   }
 
+  async postWithTimeout(url, init) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10_000);
+    try {
+      return await this.fetch(url, { ...init, signal: controller.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async notifyDeal(deal) {
     const channels = this.getConfiguredChannels();
     if (channels.length === 0) return { sent: [], errors: [] };
@@ -52,7 +62,7 @@ export class Notifier {
 
     if (this.ntfyTopic) {
       try {
-        const res = await this.fetch(`${this.ntfyServer}/${encodeURIComponent(this.ntfyTopic)}`, {
+        const res = await this.postWithTimeout(`${this.ntfyServer}/${encodeURIComponent(this.ntfyTopic)}`, {
           method: 'POST',
           headers: {
             Title: title,
@@ -71,7 +81,7 @@ export class Notifier {
 
     if (this.telegramToken && this.telegramChatId) {
       try {
-        const res = await this.fetch(`https://api.telegram.org/bot${this.telegramToken}/sendMessage`, {
+        const res = await this.postWithTimeout(`https://api.telegram.org/bot${this.telegramToken}/sendMessage`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -91,7 +101,7 @@ export class Notifier {
     if (this.discordWebhook) {
       try {
         const score = deal.evaluation?.score ?? 50;
-        const res = await this.fetch(this.discordWebhook, {
+        const res = await this.postWithTimeout(this.discordWebhook, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({

@@ -219,6 +219,7 @@ export async function runScanner(options = {}) {
   });
 
   // 1) Stáhni všechny zdroje + surové tržní inzeráty pro porovnání cen
+  const sourcesStartedAt = Date.now();
   const rawEntries = [];
   const baseListingsForComps = [];
   const checkedFbIdsThisRun = [];
@@ -270,8 +271,10 @@ export async function runScanner(options = {}) {
       }
     }
   }
+  const fetchSourcesMs = Date.now() - sourcesStartedAt;
 
   // 2) Nasbírej široký tržní vzorek ze Sbazar.cz + Bazoše a vytvoř cenový index
+  const compsStartedAt = Date.now();
   const compCollection = await collectMarketComps({
     watchlists: activeWatchlists,
     baseListings: [...baseListingsForComps, ...existingRealDeals],
@@ -281,8 +284,11 @@ export async function runScanner(options = {}) {
     maxExtraBazosSweeps: bazosAdapter.delayMs === 0 ? 0 : 6
   });
   const compIndex = buildMarketCompIndex(compCollection.compPool);
+  const marketCompsMs = Date.now() - compsStartedAt;
 
   // 3) Vyhodnoť všechny stažené položky proti živému tržnímu indexu
+  const aiMaxWallMs = Number(options.aiMaxWallMs ?? 150_000);
+  let aiDurationMs = 0;
   const homePostalCode = config.settings.homePostalCode || '41712';
   for (const { rawItem, wl } of rawEntries) {
     rawFetchedCount++;
@@ -332,9 +338,11 @@ export async function runScanner(options = {}) {
     const prevFaktDeal = existingById.get(rawItem.id);
     const prevWasOffline = !prevFaktDeal || (prevFaktDeal.evaluation?.analysisProvider || 'catalog-offline') === 'catalog-offline';
     const maxAi = config.settings.maxAiEvaluationsPerRun ?? 12;
-    if (prevWasOffline && llmAnalyzer.getProviderName() !== 'catalog-offline' && evaluation.score >= 55 && aiEvaluationsUsed < maxAi) {
+    if (prevWasOffline && llmAnalyzer.getProviderName() !== 'catalog-offline' && evaluation.score >= 55 && aiEvaluationsUsed < maxAi && (Date.now() - startedAt) < aiMaxWallMs) {
       aiEvaluationsUsed++;
+      const aiStarted = Date.now();
       evaluation = await llmAnalyzer.analyze(rawItem, wl.mode, evaluation);
+      aiDurationMs += Date.now() - aiStarted;
       if (evaluation.filteredOut) {
         filteredOutCount++;
         evaluatedEntriesForSeen.push({ ...rawItem, mode: wl.mode, evaluation });
@@ -426,9 +434,11 @@ export async function runScanner(options = {}) {
     }
 
     const maxAi = config.settings.maxAiEvaluationsPerRun ?? 12;
-    if ((prev.evaluation?.analysisProvider || 'catalog-offline') === 'catalog-offline' && llmAnalyzer.getProviderName() !== 'catalog-offline' && reEval.score >= 55 && aiEvaluationsUsed < maxAi) {
+    if ((prev.evaluation?.analysisProvider || 'catalog-offline') === 'catalog-offline' && llmAnalyzer.getProviderName() !== 'catalog-offline' && reEval.score >= 55 && aiEvaluationsUsed < maxAi && (Date.now() - startedAt) < aiMaxWallMs) {
       aiEvaluationsUsed++;
+      const aiStarted = Date.now();
       reEval = await llmAnalyzer.analyze(prev, prevWl.mode, reEval);
+      aiDurationMs += Date.now() - aiStarted;
       if (reEval.filteredOut) continue;
       if (prevEnforceCheap && !isFaktCheapDeal(reEval, prevWl).accepted) continue;
     } else {
@@ -524,11 +534,18 @@ export async function runScanner(options = {}) {
     paused: false,
     lastRunAt: nowIso,
     durationMs,
+    timingsMs: {
+      fetchSources: fetchSourcesMs,
+      marketComps: marketCompsMs,
+      ai: aiDurationMs,
+      supabase: 0
+    },
     scanIntervalMinutes: config.settings.scanIntervalMinutes || 10,
     homePostalCode,
     trigger: process.env.GITHUB_EVENT_NAME || (dryRun ? 'dry_run' : 'local'),
     repository: process.env.GITHUB_REPOSITORY || null,
     aiProvider: llmAnalyzer.getProviderName(),
+    activeGeminiModel: llmAnalyzer.activeGeminiModel || null,
     notificationChannels: notifier.getConfiguredChannels(),
     exchangeRates: fx,
     stats: {
@@ -572,6 +589,7 @@ export async function runScanner(options = {}) {
   await writeFile(marketCompsPath, `${JSON.stringify(marketCompsSummary, null, 2)}\n`, 'utf8');
   await writeFile(seenListingsPath, `${JSON.stringify(seenListings)}\n`, 'utf8');
 
+  const supaStarted = Date.now();
   const backupRes = dryRun
     ? {
         enabled: supabaseClient.hasCredentials(),
@@ -587,6 +605,8 @@ export async function runScanner(options = {}) {
         statusOutput,
         marketCompsSummary
       });
+  statusOutput.timingsMs.supabase = Date.now() - supaStarted;
+  statusOutput.durationMs = Date.now() - startedAt;
 
   statusOutput.backup.supabase = backupRes;
   if (backupRes.enabled && !backupRes.ok && backupRes.error) {
@@ -601,8 +621,9 @@ export async function runScanner(options = {}) {
 const isCli = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isCli) {
   const { statusOutput } = await runScanner();
+  const t = statusOutput.timingsMs || {};
   console.log(
-    `[DealRadar] Dokončeno za ${statusOutput.durationMs} ms | Nalezeno nových: ${statusOutput.stats.newDeals} | Vyřazeno filtrem: ${statusOutput.stats.filteredOut} | Uloženo: ${statusOutput.stats.totalStored} (+${statusOutput.stats.otherDealsStored} ostatních levných) | Viděno: ${statusOutput.stats.seenListingsStored} | Notifikací: ${statusOutput.stats.notified}`
+    `[DealRadar] Dokončeno za ${statusOutput.durationMs} ms (zdroje ${t.fetchSources ?? '?'}ms, comps ${t.marketComps ?? '?'}ms, AI ${t.ai ?? '?'}ms, DB ${t.supabase ?? '?'}ms) | Nalezeno nových: ${statusOutput.stats.newDeals} | Vyřazeno filtrem: ${statusOutput.stats.filteredOut} | Uloženo: ${statusOutput.stats.totalStored} (+${statusOutput.stats.otherDealsStored} ostatních levných) | Viděno: ${statusOutput.stats.seenListingsStored} | Notifikací: ${statusOutput.stats.notified}`
   );
   if (statusOutput.warnings.length) {
     console.warn('[DealRadar] Varování:', statusOutput.warnings.join(' | '));

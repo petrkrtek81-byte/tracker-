@@ -86,6 +86,10 @@ export class LlmAnalyzer {
     this.geminiModel = options.geminiModel || process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
     this.openaiModel = options.openaiModel || process.env.OPENAI_MODEL || 'gpt-4o-mini';
     this.includeImage = options.includeImage !== false;
+    this.timeoutMs = Number.isFinite(options.timeoutMs) ? options.timeoutMs : 12_000;
+    this.totalCallBudgetMs = Number.isFinite(options.totalCallBudgetMs) ? options.totalCallBudgetMs : 28_000;
+    this.activeGeminiModel = null;
+    this.deadGeminiModels = new Set();
   }
 
   getProviderName() {
@@ -133,22 +137,33 @@ export class LlmAnalyzer {
   async callGemini(prompt, imagePart = null) {
     const parts = imagePart ? [imagePart, { text: prompt }] : [{ text: prompt }];
     const candidates = [...new Set([
+      this.activeGeminiModel,
       this.geminiModel,
       'gemini-3.5-flash-lite',
       'gemini-3.5-flash',
       'gemini-3.6-flash',
       'gemini-3.7-flash',
       'gemini-3.8-flash',
+      'gemini-2.5-flash-lite',
+      'gemini-2.5-flash',
       'gemini-flash-lite-latest',
       'gemini-flash-latest'
-    ])].filter(Boolean);
+    ])].filter((m) => m && !this.deadGeminiModels.has(m));
 
+    const startedCallAt = Date.now();
     let lastErr = null;
     for (const model of candidates) {
+      if (Date.now() - startedCallAt > this.totalCallBudgetMs) {
+        lastErr = lastErr || new Error('Gemini časový limit vyčerpán');
+        break;
+      }
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), this.timeoutMs);
       try {
         const url = `${GEMINI_ENDPOINT}/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(this.geminiKey)}`;
         const res = await this.fetch(url, {
           method: 'POST',
+          signal: controller.signal,
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             contents: [{ parts }],
@@ -159,6 +174,9 @@ export class LlmAnalyzer {
           })
         });
         if (!res.ok) {
+          if (res.status === 404 || res.status === 400) {
+            this.deadGeminiModels.add(model);
+          }
           lastErr = new Error(`Gemini ${model} HTTP ${res.status}`);
           continue;
         }
@@ -177,32 +195,41 @@ export class LlmAnalyzer {
       } catch (err) {
         lastErr = err;
         continue;
+      } finally {
+        clearTimeout(timer);
       }
     }
     throw lastErr || new Error('Gemini API nedostupné');
   }
 
   async callOpenAI(prompt) {
-    const res = await this.fetch(OPENAI_ENDPOINT, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${this.openaiKey}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: this.openaiModel,
-        temperature: 0.1,
-        response_format: { type: 'json_object' },
-        messages: [
-          { role: 'system', content: 'Odpovídej výhradně jako validní JSON objekt v češtině.' },
-          { role: 'user', content: prompt }
-        ]
-      })
-    });
-    if (!res.ok) throw new Error(`OpenAI HTTP ${res.status}`);
-    const data = await res.json();
-    const rawText = data?.choices?.[0]?.message?.content || '';
-    return extractJsonFromLlmText(rawText);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+    try {
+      const res = await this.fetch(OPENAI_ENDPOINT, {
+        method: 'POST',
+        signal: controller.signal,
+        headers: {
+          Authorization: `Bearer ${this.openaiKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          model: this.openaiModel,
+          temperature: 0.1,
+          response_format: { type: 'json_object' },
+          messages: [
+            { role: 'system', content: 'Odpovídej výhradně jako validní JSON objekt v češtině.' },
+            { role: 'user', content: prompt }
+          ]
+        })
+      });
+      if (!res.ok) throw new Error(`OpenAI HTTP ${res.status}`);
+      const data = await res.json();
+      const rawText = data?.choices?.[0]?.message?.content || '';
+      return extractJsonFromLlmText(rawText);
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   async analyze(listing, mode, deterministicEval) {

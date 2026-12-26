@@ -28,6 +28,16 @@ export class EbayAdapter {
     return Boolean(this.clientId && this.clientSecret);
   }
 
+  async fetchWithTimeout(url, init = {}, timeoutMs = 10_000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await this.fetch(url, { ...init, signal: controller.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async getAccessToken() {
     if (this._token && Date.now() < this._tokenExpiresAt - 30_000) {
       return this._token;
@@ -38,7 +48,7 @@ export class EbayAdapter {
       scope: 'https://api.ebay.com/oauth/api_scope'
     });
 
-    const res = await this.fetch(this.oauthUrl, {
+    const res = await this.fetchWithTimeout(this.oauthUrl, {
       method: 'POST',
       headers: {
         Authorization: `Basic ${basicAuth}`,
@@ -163,7 +173,7 @@ export class EbayAdapter {
       }
 
       try {
-        const res = await this.fetch(`${this.searchUrl}?${params.toString()}`, {
+        const res = await this.fetchWithTimeout(`${this.searchUrl}?${params.toString()}`, {
           headers: {
             Authorization: `Bearer ${token}`,
             'X-EBAY-C-MARKETPLACE-ID': marketplace,
