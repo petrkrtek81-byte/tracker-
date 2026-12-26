@@ -248,4 +248,24 @@ describe('FacebookMarketplaceAdapter', () => {
     assert.equal(res.items.length, 0);
     assert.match(res.warnings[0], /Apify HTTP 401.*Invalid Apify token/);
   });
+
+  it('spadne zpět na výchozí actor ID i když je APIFY_ACTOR_ID v env prázdný řetězec', async () => {
+    const prevActorEnv = process.env.APIFY_ACTOR_ID;
+    process.env.APIFY_ACTOR_ID = '';
+    try {
+      let seenUrl = '';
+      const adapter = new FacebookMarketplaceAdapter({
+        token: 'apify_test_token',
+        fetch: async (url) => {
+          seenUrl = url;
+          return { ok: true, json: async () => [] };
+        }
+      });
+      await adapter.searchWatchlist({ mode: 'moto_cross', queries: ['ktm sx'] });
+      assert.match(seenUrl, /\/v2\/acts\/apify~facebook-marketplace-scraper\/run-sync-get-dataset-items/);
+    } finally {
+      if (prevActorEnv === undefined) delete process.env.APIFY_ACTOR_ID;
+      else process.env.APIFY_ACTOR_ID = prevActorEnv;
+    }
+  });
 });

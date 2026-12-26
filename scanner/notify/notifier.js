@@ -26,8 +26,8 @@ function formatDealMessage(deal) {
 export class Notifier {
   constructor(options = {}) {
     this.fetch = options.fetch || globalThis.fetch;
-    this.ntfyTopic = options.ntfyTopic ?? process.env.NTFY_TOPIC ?? '';
-    this.ntfyServer = (options.ntfyServer ?? process.env.NTFY_SERVER ?? 'https://ntfy.sh').replace(/\/+$/, '');
+    this.ntfyTopic = String(options.ntfyTopic ?? process.env.NTFY_TOPIC ?? '').trim();
+    this.ntfyServer = (String(options.ntfyServer || process.env.NTFY_SERVER || 'https://ntfy.sh').trim() || 'https://ntfy.sh').replace(/\/+$/, '');
     this.telegramToken = options.telegramToken ?? process.env.TELEGRAM_BOT_TOKEN ?? '';
     this.telegramChatId = options.telegramChatId ?? process.env.TELEGRAM_CHAT_ID ?? '';
     this.discordWebhook = options.discordWebhook ?? process.env.DISCORD_WEBHOOK_URL ?? '';

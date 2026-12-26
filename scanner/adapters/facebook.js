@@ -6,8 +6,8 @@ const DEFAULT_ACTOR_ID = 'apify~facebook-marketplace-scraper';
 export class FacebookMarketplaceAdapter {
   constructor(options = {}) {
     this.fetch = options.fetch || globalThis.fetch;
-    this.token = options.token ?? process.env.APIFY_TOKEN ?? '';
-    this.actorId = options.actorId ?? process.env.APIFY_ACTOR_ID ?? DEFAULT_ACTOR_ID;
+    this.token = String(options.token ?? process.env.APIFY_TOKEN ?? '').trim();
+    this.actorId = String(options.actorId || process.env.APIFY_ACTOR_ID || DEFAULT_ACTOR_ID).trim() || DEFAULT_ACTOR_ID;
     this.city = options.city || 'prague';
     this.timeoutMs = options.timeoutMs ?? 65_000;
     this.resultsLimit = options.resultsLimit ?? 5;
