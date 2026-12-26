@@ -268,4 +268,80 @@ describe('FacebookMarketplaceAdapter', () => {
       else process.env.APIFY_ACTOR_ID = prevActorEnv;
     }
   });
+
+  it('ve dvoufázovém režimu stahuje detaily a vrací POUZE nové inzeráty mimo seenIds a šum', async () => {
+    const calls = [];
+    const adapter = new FacebookMarketplaceAdapter({
+      token: 'apify_test_token',
+      resultsLimit: 4,
+      daysSinceListed: 7,
+      fetch: async (_url, init) => {
+        const body = JSON.parse(init.body);
+        calls.push(body);
+        if (!body.includeListingDetails) {
+          return {
+            ok: true,
+            json: async () => [
+              {
+                id: '111',
+                marketplace_listing_title: 'KTM EXC 300 2021',
+                listing_price: { amount: '89000', currency: 'CZK' },
+                listingUrl: 'https://www.facebook.com/marketplace/item/111/'
+              },
+              {
+                id: '222',
+                marketplace_listing_title: 'KTM SX 125 2022',
+                listing_price: { amount: '82000', currency: 'CZK' },
+                listingUrl: 'https://www.facebook.com/marketplace/item/222/'
+              },
+              {
+                id: '333',
+                marketplace_listing_title: 'Koupim KTM EXC 300',
+                listing_price: { amount: '85000', currency: 'CZK' },
+                listingUrl: 'https://www.facebook.com/marketplace/item/333/'
+              },
+              {
+                id: '444',
+                marketplace_listing_title: 'KTM 50 SX',
+                listing_price: { amount: '29000', currency: 'CZK' },
+                listingUrl: 'https://www.facebook.com/marketplace/item/444/'
+              }
+            ]
+          };
+        }
+        return {
+          ok: true,
+          json: async () => [
+            {
+              id: '222',
+              listingTitle: 'KTM SX 125 2022',
+              description: { text: 'Najeto 55 mth, TOP stav' },
+              itemUrl: 'https://www.facebook.com/marketplace/item/222/',
+              listingPrice: { amount: '82000.00', currency: 'CZK' },
+              locationText: { text: 'Teplice, Ústecký kraj' },
+              timestamp: '2026-12-25T10:00:00.000Z'
+            }
+          ]
+        };
+      }
+    });
+
+    const res = await adapter.searchWatchlist(
+      { mode: 'moto_cross', queries: ['ktm sx'], minPriceCzk: 25000, maxPriceCzk: 100000 },
+      { seenIds: new Set(['facebook:111']) }
+    );
+
+    assert.equal(calls.length, 2);
+    assert.equal(calls[0].includeListingDetails, false);
+    assert.match(calls[0].startUrls[0].url, /daysSinceListed=7/);
+    // Do 2. fáze (detail) smí jen '222' (111 už byla viděná, 333 je koupím, 444 je 50 SX)
+    assert.equal(calls[1].includeListingDetails, true);
+    assert.deepEqual(calls[1].startUrls, [{ url: 'https://www.facebook.com/marketplace/item/222/' }]);
+    assert.equal(res.skippedSeenCount, 1);
+    assert.equal(res.items.length, 3); // nové karty 222, 333, 444 (333 a 444 pak standardně odfiltruje filterMotoCrossListing, ale detail zůstal ušetřený!)
+    assert.equal(res.items.some((x) => x.id === 'facebook:111'), false);
+    const detailed = res.items.find((x) => x.id === 'facebook:222');
+    assert.match(detailed.description, /55 mth/);
+    assert.deepEqual(res.checkedIds, ['facebook:111', 'facebook:222', 'facebook:333', 'facebook:444']);
+  });
 });

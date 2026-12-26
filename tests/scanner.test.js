@@ -665,9 +665,10 @@ describe('LlmAnalyzer & Notifier', () => {
       assert.equal(fbCalls, 1);
       assert.equal(run1.statusOutput.sources.facebook.status, 'ok');
       assert.ok(run1.statusOutput.sources.facebook.lastFetchedAt);
+      assert.ok(run1.statusOutput.facebookCheckedIds.includes('facebook:777888'));
       assert.ok(run1.dealsOutput.deals.some((d) => d.id === 'facebook:777888'));
 
-      // Druhý běh za 10 minut nesmí volat Apify, ale FB deal musí v deals.json zůstat zachován
+      // Druhý běh za 10 minut nesmí volat Apify, ale FB deal i facebookCheckedIds musí zůstat zachované
       const run2 = await runScanner({
         configPath,
         docsWatchlistsPath,
@@ -686,7 +687,36 @@ describe('LlmAnalyzer & Notifier', () => {
 
       assert.equal(fbCalls, 1);
       assert.equal(run2.statusOutput.sources.facebook.status, 'cached_cooldown');
+      assert.ok(run2.statusOutput.facebookCheckedIds.includes('facebook:777888'));
       assert.ok(run2.dealsOutput.deals.some((d) => d.id === 'facebook:777888'));
+
+      // Třetí běh po uplynutí cooldownu už zná facebook:777888 v seenIds a přeskočí jej jako už viděný
+      let seenInRun3 = null;
+      const run3 = await runScanner({
+        configPath,
+        docsWatchlistsPath,
+        dealsPath,
+        statusPath,
+        fetch: offlineFetch,
+        currentYear: 2026,
+        forceFacebook: true,
+        nowMs: Date.UTC(2026, 11, 25, 20, 30, 0),
+        ratesResult: { rates: { CZK: 1, EUR: 25, USD: 23, GBP: 29 }, source: 'test' },
+        bazosAdapter: new BazosAdapter({ fetch: offlineFetch, delayMs: 0, maxDetailFetchesPerRun: 0 }),
+        ebayAdapter: { hasCredentials: () => false },
+        fbAdapter: {
+          hasCredentials: () => true,
+          searchWatchlist: async (_wl, ctx) => {
+            seenInRun3 = ctx.seenIds;
+            return { source: 'facebook', status: 'ok', items: [], checkedIds: ['facebook:777888'], skippedSeenCount: 1, prefilledUrls: [], warnings: [] };
+          }
+        },
+        llmAnalyzer: new LlmAnalyzer({ geminiKey: '', openaiKey: '' }),
+        notifier: { getConfiguredChannels: () => [], notifyDeal: async () => ({ sent: [], errors: [] }) }
+      });
+      assert.equal(seenInRun3.has('facebook:777888'), true);
+      assert.equal(run3.statusOutput.sources.facebook.skippedSeen, 1);
+      assert.ok(run3.dealsOutput.deals.some((d) => d.id === 'facebook:777888'));
     } finally {
       await rm(workDir, { recursive: true, force: true });
     }

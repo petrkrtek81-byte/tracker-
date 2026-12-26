@@ -79,7 +79,18 @@ export async function runScanner(options = {}) {
   const existingById = new Map(existingRealDeals.map((d) => [d.id, d]));
   const existingOtherById = new Map(existingOtherDeals.map((d) => [d.id, d]));
   const priorRecentIds = Array.isArray(existingStatus.recentCheckedIds) ? existingStatus.recentCheckedIds : [];
-  const seenIds = new Set([...existingRealDeals.map((d) => d.id), ...priorRecentIds]);
+  const priorFbCheckedIds = Array.isArray(existingStatus.facebookCheckedIds) ? existingStatus.facebookCheckedIds : [];
+  const existingSeenPayload = await readJsonSafe(seenListingsPath, { items: [] });
+  const priorSeenFbIds = (existingSeenPayload.items || [])
+    .map((x) => x?.id)
+    .filter((id) => typeof id === 'string' && id.startsWith('facebook:'));
+  const seenIds = new Set([
+    ...existingRealDeals.map((d) => d.id),
+    ...existingOtherDeals.filter((d) => d.source === 'facebook').map((d) => d.id),
+    ...priorRecentIds,
+    ...priorFbCheckedIds,
+    ...priorSeenFbIds
+  ]);
 
   const fetchImpl = options.fetch || globalThis.fetch;
   const fx = options.ratesResult || await fetchExchangeRates(fetchImpl);
@@ -210,6 +221,7 @@ export async function runScanner(options = {}) {
   // 1) Stáhni všechny zdroje + surové tržní inzeráty pro porovnání cen
   const rawEntries = [];
   const baseListingsForComps = [];
+  const checkedFbIdsThisRun = [];
   let initialBazosReported = 0;
 
   for (const wl of activeWatchlists) {
@@ -231,8 +243,15 @@ export async function runScanner(options = {}) {
         sourceStats[sourceName].status = res.status;
       }
       sourceStats[sourceName].fetched += res.items.length;
-      if (sourceName === 'facebook' && res.status === 'ok') {
-        sourceStats.facebook.lastFetchedAt = nowIso;
+      if (sourceName === 'facebook') {
+        if (res.status === 'ok') sourceStats.facebook.lastFetchedAt = nowIso;
+        if (Number.isFinite(res.skippedSeenCount)) {
+          sourceStats.facebook.skippedSeen = (sourceStats.facebook.skippedSeen || 0) + res.skippedSeenCount;
+        }
+        for (const id of res.checkedIds || []) checkedFbIdsThisRun.push(id);
+        for (const item of res.items || []) {
+          if (item?.id) checkedFbIdsThisRun.push(item.id);
+        }
       }
       if (res.totalMarketReported) initialBazosReported += res.totalMarketReported;
       if (res.warnings?.length) {
@@ -493,6 +512,12 @@ export async function runScanner(options = {}) {
   });
 
   const nextRecentCheckedIds = [...new Set([...checkedIdsThisRun, ...priorRecentIds])].slice(0, 400);
+  const nextFacebookCheckedIds = [...new Set([
+    ...checkedFbIdsThisRun,
+    ...checkedIdsThisRun.filter((id) => String(id).startsWith('facebook:')),
+    ...priorFbCheckedIds,
+    ...priorSeenFbIds
+  ])].slice(0, 2000);
 
   const statusOutput = {
     status: 'ok',
@@ -524,6 +549,7 @@ export async function runScanner(options = {}) {
     sources: sourceStats,
     facebookSearchLinks: fbSearchLinks,
     recentCheckedIds: nextRecentCheckedIds,
+    facebookCheckedIds: nextFacebookCheckedIds,
     backup: {
       githubSyncedAt: nowIso,
       supabase: existingStatus.backup?.supabase || {

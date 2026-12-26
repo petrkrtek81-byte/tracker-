@@ -1,5 +1,6 @@
 import { DEFAULT_RATES, convertToCzk, parsePriceFromText } from '../../docs/shared/currency.js';
 import { buildFacebookMarketplaceUrl } from '../../docs/shared/fbLinks.js';
+import { isWtbListing, normalizeText } from '../../docs/shared/filters.js';
 
 const DEFAULT_ACTOR_ID = 'apify~facebook-marketplace-scraper';
 
@@ -10,8 +11,10 @@ export class FacebookMarketplaceAdapter {
     this.actorId = String(options.actorId || process.env.APIFY_ACTOR_ID || DEFAULT_ACTOR_ID).trim() || DEFAULT_ACTOR_ID;
     this.city = options.city || 'prague';
     this.timeoutMs = options.timeoutMs ?? 65_000;
-    this.resultsLimit = options.resultsLimit ?? 5;
+    this.resultsLimit = options.resultsLimit ?? 4;
     this.includeListingDetails = options.includeListingDetails ?? true;
+    this.maxDetailFetchesPerRun = options.maxDetailFetchesPerRun ?? 6;
+    this.daysSinceListed = options.daysSinceListed ?? 7;
   }
 
   hasCredentials() {
@@ -120,14 +123,88 @@ export class FacebookMarketplaceAdapter {
     };
   }
 
+  isObviousTitleNoise(item, watchlist = {}) {
+    const title = String(item?.title || '');
+    if (!title) return true;
+    if (isWtbListing(title, item?.description || '')) return true;
+    const titleNorm = normalizeText(title);
+    if ((watchlist.excludeKeywords || []).some((kw) => {
+      const k = normalizeText(kw);
+      return k && titleNorm.includes(k);
+    })) return true;
+
+    const price = item?.priceCzk;
+    if (Number.isFinite(price)) {
+      if (Number.isFinite(watchlist.minPriceCzk) && watchlist.minPriceCzk > 0 && price < watchlist.minPriceCzk) return true;
+      if (Number.isFinite(watchlist.maxPriceCzk) && watchlist.maxPriceCzk > 0 && price > watchlist.maxPriceCzk) return true;
+    }
+
+    if (watchlist.mode === 'moto_cross') {
+      if (/^(?:motor|agregát|válec|převodovka|výfuk|vyfuk|plasty|sada plastů|helma|přilba|boty|chrániče|koleno|kola|ráfky|sedlo|nádrž)\b/i.test(title)) {
+        return true;
+      }
+      if (/\b(?:50\s*sx|sx\s*50|tc\s*50|mc\s*50|minicross|pitbike|dirtbike|dětská|detska|jawa\s*mustang|pionýr|simson|babetta|skútr|skutr)\b/i.test(title)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  async runApifyDataset(startUrls, { resultsLimit = 4, includeListingDetails = false, rates = DEFAULT_RATES } = {}) {
+    const apifyTimeoutSec = Math.max(25, Math.min(120, Math.floor((this.timeoutMs - 5000) / 1000)));
+    const endpoint = `https://api.apify.com/v2/acts/${encodeURIComponent(this.actorId)}/run-sync-get-dataset-items?token=${encodeURIComponent(this.token)}&timeout=${apifyTimeoutSec}`;
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+    let res;
+    try {
+      res = await this.fetch(endpoint, {
+        method: 'POST',
+        signal: controller.signal,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          startUrls: startUrls.map((url) => ({ url })),
+          resultsLimit,
+          includeListingDetails: Boolean(includeListingDetails)
+        })
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+
+    if (!res.ok) {
+      let errDetail = '';
+      try {
+        const bodyText = typeof res.text === 'function' ? await res.text() : '';
+        errDetail = bodyText ? ` (${bodyText.slice(0, 140).replace(/\s+/g, ' ')})` : '';
+      } catch {
+        // ignore
+      }
+      throw new Error(`Apify HTTP ${res.status}${errDetail}`);
+    }
+
+    const dataset = await res.json();
+    const rows = Array.isArray(dataset) ? dataset : [];
+    const collected = new Map();
+    for (const row of rows) {
+      const normalized = this.normalizeApifyItem(row, rates);
+      if (normalized && normalized.title && !collected.has(normalized.id)) {
+        collected.set(normalized.id, normalized);
+      }
+    }
+    return [...collected.values()];
+  }
+
   async searchWatchlist(watchlist, context = {}) {
     const city = context.city || this.city || 'prague';
     const queries = Array.isArray(watchlist.queries) && watchlist.queries.length ? watchlist.queries : [];
+    const daysSinceListed = watchlist.facebookDaysSinceListed ?? context.daysSinceListed ?? this.daysSinceListed;
     const prefilledUrls = queries.map((q) =>
       buildFacebookMarketplaceUrl(q, {
         city,
         minPriceCzk: watchlist.minPriceCzk,
-        maxPriceCzk: watchlist.maxPriceCzk
+        maxPriceCzk: watchlist.maxPriceCzk,
+        daysSinceListed
       })
     );
 
@@ -137,6 +214,7 @@ export class FacebookMarketplaceAdapter {
         status: 'skipped_no_token',
         items: [],
         prefilledUrls,
+        checkedIds: [],
         warnings: []
       };
     }
@@ -147,59 +225,69 @@ export class FacebookMarketplaceAdapter {
         status: 'ok',
         items: [],
         prefilledUrls: [],
+        checkedIds: [],
         warnings: []
       };
     }
 
     const rates = context.rates || DEFAULT_RATES;
-    const resultsLimit = Number(context.resultsLimit ?? this.resultsLimit ?? 5);
+    const resultsLimit = Number(context.resultsLimit ?? this.resultsLimit ?? 4);
     const includeListingDetails = context.includeListingDetails ?? this.includeListingDetails;
-    const apifyTimeoutSec = Math.max(25, Math.min(120, Math.floor((this.timeoutMs - 5000) / 1000)));
-    const endpoint = `https://api.apify.com/v2/acts/${encodeURIComponent(this.actorId)}/run-sync-get-dataset-items?token=${encodeURIComponent(this.token)}&timeout=${apifyTimeoutSec}`;
+    const seenIds = context.seenIds instanceof Set ? context.seenIds : null;
+    const hasSeenFb = Boolean(seenIds && [...seenIds].some((id) => String(id).startsWith('facebook:')));
 
     try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), this.timeoutMs);
-      let res;
-      try {
-        res = await this.fetch(endpoint, {
-          method: 'POST',
-          signal: controller.signal,
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            startUrls: prefilledUrls.map((url) => ({ url })),
-            resultsLimit,
-            includeListingDetails: Boolean(includeListingDetails)
-          })
+      if (includeListingDetails && hasSeenFb) {
+        const cards = await this.runApifyDataset(prefilledUrls, {
+          resultsLimit,
+          includeListingDetails: false,
+          rates
         });
-      } finally {
-        clearTimeout(timer);
+        const checkedIds = cards.map((c) => c.id);
+        const newCards = cards.filter((c) => !seenIds.has(c.id));
+        const detailTargets = newCards
+          .filter((c) => !this.isObviousTitleNoise(c, watchlist) && c.url)
+          .slice(0, this.maxDetailFetchesPerRun);
+
+        let detailedById = new Map();
+        if (detailTargets.length > 0) {
+          const detailed = await this.runApifyDataset(
+            detailTargets.map((c) => c.url),
+            {
+              resultsLimit: detailTargets.length,
+              includeListingDetails: true,
+              rates
+            }
+          );
+          detailedById = new Map(detailed.map((d) => [d.id, d]));
+        }
+
+        const newItems = newCards.map((c) => detailedById.get(c.id) || c);
+        return {
+          source: 'facebook',
+          status: 'ok',
+          items: newItems,
+          rawListings: cards.filter((c) => !this.isObviousTitleNoise(c, watchlist)),
+          checkedIds,
+          skippedSeenCount: cards.length - newCards.length,
+          prefilledUrls,
+          warnings: []
+        };
       }
 
-      if (!res.ok) {
-        let errDetail = '';
-        try {
-          const bodyText = typeof res.text === 'function' ? await res.text() : '';
-          errDetail = bodyText ? ` (${bodyText.slice(0, 140).replace(/\s+/g, ' ')})` : '';
-        } catch {
-          // ignore
-        }
-        throw new Error(`Apify HTTP ${res.status}${errDetail}`);
-      }
-      const dataset = await res.json();
-      const rows = Array.isArray(dataset) ? dataset : [];
-      const collected = new Map();
-      for (const row of rows) {
-        const normalized = this.normalizeApifyItem(row, rates);
-        if (normalized && normalized.title && !collected.has(normalized.id)) {
-          collected.set(normalized.id, normalized);
-        }
-      }
-
+      const items = await this.runApifyDataset(prefilledUrls, {
+        resultsLimit,
+        includeListingDetails: Boolean(includeListingDetails),
+        rates
+      });
+      const filteredItems = seenIds ? items.filter((item) => !seenIds.has(item.id)) : items;
       return {
         source: 'facebook',
         status: 'ok',
-        items: [...collected.values()],
+        items: filteredItems,
+        rawListings: items.filter((c) => !this.isObviousTitleNoise(c, watchlist)),
+        checkedIds: items.map((i) => i.id),
+        skippedSeenCount: items.length - filteredItems.length,
         prefilledUrls,
         warnings: []
       };
@@ -208,6 +296,7 @@ export class FacebookMarketplaceAdapter {
         source: 'facebook',
         status: 'error',
         items: [],
+        checkedIds: [],
         prefilledUrls,
         warnings: [`Facebook/Apify: ${err.message}`]
       };
