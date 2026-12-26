@@ -220,6 +220,7 @@ describe('FacebookMarketplaceAdapter', () => {
     });
     const res = await adapter.searchWatchlist({ mode: 'pc_flip', queries: ['herni pc'] });
     assert.equal(res.status, 'ok');
+    assert.match(seenEndpoint, /\/v2\/acts\//);
     assert.match(seenEndpoint, /timeout=60/);
     assert.equal(res.items.length, 2);
     assert.equal(res.items[0].priceCzk, 11500);

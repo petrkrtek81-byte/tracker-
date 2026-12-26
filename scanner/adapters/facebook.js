@@ -155,7 +155,7 @@ export class FacebookMarketplaceAdapter {
     const resultsLimit = Number(context.resultsLimit ?? this.resultsLimit ?? 5);
     const includeListingDetails = context.includeListingDetails ?? this.includeListingDetails;
     const apifyTimeoutSec = Math.max(25, Math.min(120, Math.floor((this.timeoutMs - 5000) / 1000)));
-    const endpoint = `https://api.apify.com/v2/actors/${encodeURIComponent(this.actorId)}/run-sync-get-dataset-items?token=${encodeURIComponent(this.token)}&timeout=${apifyTimeoutSec}`;
+    const endpoint = `https://api.apify.com/v2/acts/${encodeURIComponent(this.actorId)}/run-sync-get-dataset-items?token=${encodeURIComponent(this.token)}&timeout=${apifyTimeoutSec}`;
 
     try {
       const controller = new AbortController();
