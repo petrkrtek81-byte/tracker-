@@ -71,6 +71,7 @@ describe('PWA, GitHub Pages & Config Integrity', () => {
     const moto = cfg.watchlists.find((w) => w.mode === 'moto_cross');
     assert.ok(moto, 'Chybí přednastavený režim moto_cross');
     assert.equal(moto.sources.includes('ebay'), false);
+    assert.equal(moto.sources.includes('facebook'), true);
     assert.equal(moto.countryFilter, 'CZ');
     assert.equal(moto.onlyCheap, true);
     assert.equal(moto.maxPriceCzk, 100000);
@@ -78,6 +79,7 @@ describe('PWA, GitHub Pages & Config Integrity', () => {
     const pc = cfg.watchlists.find((w) => w.mode === 'pc_flip');
     assert.ok(pc);
     assert.equal(pc.onlyCheap, true);
+    assert.equal(pc.sources.includes('facebook'), false);
 
     const general = cfg.watchlists.find((w) => w.mode === 'general');
     assert.ok(general);

@@ -35,8 +35,7 @@
       "countryFilter": "all",
       "sources": [
         "bazos",
-        "ebay",
-        "facebook"
+        "ebay"
       ],
       "queries": [
         "herní pc",
