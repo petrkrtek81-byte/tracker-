@@ -12,17 +12,25 @@ jobs:
   deploy:
     name: Nasadit Edge Functions na Supabase
     runs-on: ubuntu-latest
-    if: ${{ secrets.SUPABASE_ACCESS_TOKEN != '' }}
     steps:
+      - name: Zkontrolovat SUPABASE_ACCESS_TOKEN
+        id: check_token
+        env:
+          HAS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN != '' }}
+        run: echo "has_token=$HAS_TOKEN" >> "$GITHUB_OUTPUT"
+
       - name: Checkout repozitáře
+        if: steps.check_token.outputs.has_token == 'true'
         uses: actions/checkout@v4
 
       - name: Nastavit Supabase CLI
+        if: steps.check_token.outputs.has_token == 'true'
         uses: supabase/setup-cli@v1
         with:
           version: latest
 
       - name: Synchronizovat GEMINI_API_KEY do Supabase Secrets a nasadit funkce
+        if: steps.check_token.outputs.has_token == 'true'
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
