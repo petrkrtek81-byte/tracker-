@@ -133,10 +133,32 @@ export async function runScanner(options = {}) {
     facebook: fbAdapter
   };
 
+  const prevFbLastFetchedAt = existingStatus?.sources?.facebook?.lastFetchedAt || null;
+  const prevFbLastFetchedMs = prevFbLastFetchedAt ? new Date(prevFbLastFetchedAt).getTime() : 0;
+  const fbMinIntervalMin = Number(config.settings.facebookMinIntervalMinutes ?? 120);
+  const fbResultsLimit = Number(config.settings.facebookResultsLimit ?? 8);
+  const forceFacebook = options.forceFacebook ?? (
+    process.env.FORCE_FACEBOOK === '1'
+    || process.env.GITHUB_EVENT_NAME === 'workflow_dispatch'
+  );
+  const fbOnCooldown = Boolean(
+    fbAdapter.hasCredentials()
+    && !forceFacebook
+    && fbMinIntervalMin > 0
+    && Number.isFinite(prevFbLastFetchedMs)
+    && prevFbLastFetchedMs > 0
+    && (startedAt - prevFbLastFetchedMs) < fbMinIntervalMin * 60_000
+  );
+
   const sourceStats = {
     bazos: { status: 'idle', fetched: 0, warnings: [] },
     ebay: { status: ebayAdapter.hasCredentials() ? 'idle' : 'skipped_no_credentials', fetched: 0, warnings: [] },
-    facebook: { status: fbAdapter.hasCredentials() ? 'idle' : 'skipped_no_token', fetched: 0, warnings: [] }
+    facebook: {
+      status: fbAdapter.hasCredentials() ? (fbOnCooldown ? 'cached_cooldown' : 'idle') : 'skipped_no_token',
+      fetched: 0,
+      lastFetchedAt: prevFbLastFetchedAt,
+      warnings: []
+    }
   };
 
   let rawFetchedCount = 0;
@@ -194,15 +216,24 @@ export async function runScanner(options = {}) {
     for (const sourceName of wl.sources) {
       const adapter = adaptersBySource[sourceName];
       if (!adapter) continue;
+      if (sourceName === 'facebook' && fbOnCooldown) continue;
 
       const res = await adapter.searchWatchlist(wl, {
         seenIds,
         rates: fx.rates,
-        city: config.settings.defaultCityFb
+        city: config.settings.defaultCityFb,
+        resultsLimit: sourceName === 'facebook' ? fbResultsLimit : undefined
       });
 
-      sourceStats[sourceName].status = res.status;
+      if (sourceStats[sourceName].fetched > 0 && res.status === 'error') {
+        sourceStats[sourceName].status = 'partial';
+      } else {
+        sourceStats[sourceName].status = res.status;
+      }
       sourceStats[sourceName].fetched += res.items.length;
+      if (sourceName === 'facebook' && res.status === 'ok') {
+        sourceStats.facebook.lastFetchedAt = nowIso;
+      }
       if (res.totalMarketReported) initialBazosReported += res.totalMarketReported;
       if (res.warnings?.length) {
         sourceStats[sourceName].warnings.push(...res.warnings);

@@ -5,10 +5,14 @@
 
 export const FB_CITIES = [
   { id: 'prague', label: 'Praha + okolí' },
-  { id: 'brno', label: 'Brno + okolí' },
-  { id: 'ostrava', label: 'Ostrava + okolí' },
+  { id: 'usti-nad-labem', label: 'Ústí n. L. / Teplice (u 417 12)' },
+  { id: 'teplice', label: 'Teplice + okolí' },
+  { id: 'liberec', label: 'Liberec + okolí' },
+  { id: 'hradec-kralove', label: 'Hradec Králové + okolí' },
   { id: 'plzen', label: 'Plzeň + okolí' },
+  { id: 'brno', label: 'Brno + okolí' },
   { id: 'olomouc', label: 'Olomouc + okolí' },
+  { id: 'ostrava', label: 'Ostrava + okolí' },
   { id: 'ceske-budejovice', label: 'České Budějovice' }
 ];
 

@@ -181,16 +181,60 @@ describe('FacebookMarketplaceAdapter', () => {
     assert.match(res.prefilledUrls[0], /facebook\.com\/marketplace\/prague\/search\/\?query=ktm\+exc/);
   });
 
-  it('parsuje položky z Apify datasetu pokud je APIFY_TOKEN nastaven', async () => {
+  it('parsuje položky z Apify datasetu pokud je APIFY_TOKEN nastaven a vyřadí prodané položky', async () => {
     const fbJson = await fixture('apify-fb.json');
+    const parsedFixture = JSON.parse(fbJson);
+    const dataset = [
+      ...parsedFixture,
+      {
+        id: '9911223345',
+        marketplace_listing_title: 'KTM EXC 300 2022',
+        formatted_price: '85 000 Kč',
+        is_sold: true,
+        location_text: 'Teplice'
+      },
+      {
+        id: '9911223346',
+        custom_title: 'KTM SX-F 250 2021',
+        listing_price: { amount: '82000.00', currency: 'CZK' },
+        location_text: 'Teplice, Ústecký kraj',
+        primary_listing_photo: { photo_image_url: 'https://scontent.xx.fbcdn.net/photo.jpg' },
+        creation_time: '2026-12-20T12:00:00Z'
+      }
+    ];
+    let seenEndpoint = '';
     const adapter = new FacebookMarketplaceAdapter({
       token: 'apify_test_token',
-      fetch: async () => ({ ok: true, json: async () => JSON.parse(fbJson) })
+      resultsLimit: 8,
+      fetch: async (url) => {
+        seenEndpoint = url;
+        return { ok: true, json: async () => dataset };
+      }
     });
     const res = await adapter.searchWatchlist({ mode: 'pc_flip', queries: ['herni pc'] });
     assert.equal(res.status, 'ok');
-    assert.equal(res.items.length, 1);
+    assert.match(seenEndpoint, /timeout=50/);
+    assert.equal(res.items.length, 2);
     assert.equal(res.items[0].priceCzk, 11500);
     assert.equal(res.items[0].location, 'Praha');
+    assert.equal(res.items[1].priceCzk, 82000);
+    assert.equal(res.items[1].location, 'Teplice, Ústecký kraj');
+    assert.equal(res.items[1].imageUrl, 'https://scontent.xx.fbcdn.net/photo.jpg');
+    assert.equal(res.items[1].postedDateText, '2026-12-20');
+  });
+
+  it('vrátí čitelnou chybu pokud Apify odpoví HTTP 401/402', async () => {
+    const adapter = new FacebookMarketplaceAdapter({
+      token: 'bad_token',
+      fetch: async () => ({
+        ok: false,
+        status: 401,
+        text: async () => '{"error":{"message":"Invalid Apify token"}}'
+      })
+    });
+    const res = await adapter.searchWatchlist({ mode: 'moto_cross', queries: ['ktm sx'] });
+    assert.equal(res.status, 'error');
+    assert.equal(res.items.length, 0);
+    assert.match(res.warnings[0], /Apify HTTP 401.*Invalid Apify token/);
   });
 });

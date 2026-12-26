@@ -600,15 +600,54 @@ function renderFeed() {
   const grid = document.getElementById('deals-grid');
   const teaser = document.getElementById('feed-other-teaser');
   if (filtered.length === 0) {
-    grid.innerHTML = `
-      <div class="empty-state">
-        <h3>${allDeals.length === 0 ? 'Seznam nabídek je vyčištěný (0 inzerátů)' : 'Žádné nabídky neodpovídají filtru'}</h3>
-        <p class="muted">${allDeals.length === 0
-          ? 'Zapni hlídání nahoře nebo vyčkej na 10minutovou kontrolu — zobrazí se jen fakt cheap celá PC a crossky v ČR.'
-          : 'Zkus změnit filtry, zapnout <strong>+ I ostatní levné</strong>, nebo vlož inzerát do <strong>Rychlého analyzátoru</strong>.'}</p>
-        ${!state.showOtherCheap && otherOnlyCount > 0 ? `<button type="button" class="btn btn-primary btn-sm" id="feed-empty-show-other-btn" style="margin-top:10px">+ Zobrazit i ostatní levné (${otherOnlyCount})</button>` : ''}
-      </div>
-    `;
+    const fbStatus = state.status?.sources?.facebook?.status;
+    if (state.sourceFilter === 'facebook') {
+      const fbLinks = generateFacebookSearchLinks(state.watchlistsConfig?.watchlists || [], state.fbCity);
+      const cityLabel = FB_CITIES.find((c) => c.id === state.fbCity)?.label || state.fbCity;
+      const isMissingToken = !fbStatus || fbStatus === 'skipped_no_token';
+      const reasonText = isMissingToken
+        ? 'Automatický sken Facebook Marketplace je přeskočený, protože v GitHub Secrets repozitáře chybí <code>APIFY_TOKEN</code> (Facebook bez scraperu/přihlášení server přesměruje na login).'
+        : fbStatus === 'error'
+          ? `Napojení na Apify vrátilo chybu (${escapeHtml((state.status?.sources?.facebook?.warnings || [])[0] || 'zkontroluj APIFY_TOKEN a kredit')}).`
+          : 'Žádný stažený FB inzerát teď neodpovídá zvoleným filtrům (zkus „+ Ostatní levné“ nebo upravit limit ceny/vzdálenosti).';
+      grid.innerHTML = `
+        <div class="empty-state">
+          <h3>Facebook Marketplace: 0 automatických nabídek</h3>
+          <p class="muted">${reasonText}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px">
+            <button type="button" class="btn btn-primary btn-sm" id="empty-open-analyzer-btn">Analyzovat FB odkaz / screenshot →</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="empty-open-status-btn">Nastavit APIFY_TOKEN / lokalitu →</button>
+            ${!state.showOtherCheap && otherOnlyCount > 0 ? `<button type="button" class="btn btn-secondary btn-sm" id="feed-empty-show-other-btn">+ Zobrazit i ostatní levné (${otherOnlyCount})</button>` : ''}
+          </div>
+          ${fbLinks.length ? `
+            <div style="margin-top:16px;text-align:left">
+              <div class="muted small" style="margin-bottom:8px;text-align:center">Otevřít rovnou předvyplněné hledání na FB Marketplace (${escapeHtml(cityLabel)}):</div>
+              <div class="fb-links-grid">
+                ${fbLinks.slice(0, 6).map((lnk) => `
+                  <a href="${escapeHtml(lnk.url)}" target="_blank" rel="noopener noreferrer" class="fb-link-card">
+                    <div>
+                      <strong>${escapeHtml(lnk.query)}</strong>
+                      <div class="muted small">${escapeHtml(lnk.watchlistName)}</div>
+                    </div>
+                    <span class="badge badge-facebook">Otevřít FB ↗</span>
+                  </a>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    } else {
+      grid.innerHTML = `
+        <div class="empty-state">
+          <h3>${allDeals.length === 0 ? 'Seznam nabídek je vyčištěný (0 inzerátů)' : 'Žádné nabídky neodpovídají filtru'}</h3>
+          <p class="muted">${allDeals.length === 0
+            ? 'Zapni hlídání nahoře nebo vyčkej na 10minutovou kontrolu — zobrazí se jen fakt cheap celá PC a crossky v ČR.'
+            : 'Zkus změnit filtry, zapnout <strong>+ I ostatní levné</strong>, nebo vlož inzerát do <strong>Rychlého analyzátoru</strong>.'}</p>
+          ${!state.showOtherCheap && otherOnlyCount > 0 ? `<button type="button" class="btn btn-primary btn-sm" id="feed-empty-show-other-btn" style="margin-top:10px">+ Zobrazit i ostatní levné (${otherOnlyCount})</button>` : ''}
+        </div>
+      `;
+    }
   } else {
     grid.innerHTML = filtered.map(renderDealCard).join('');
   }
@@ -2148,15 +2187,18 @@ function renderStatusTab() {
       ok: 'Aktivní ✓',
       ready: 'Připraveno',
       partial: 'Částečný výsledek',
+      cached_cooldown: 'Aktivní ✓ (úsporný interval)',
       skipped_no_credentials: 'Přeskočeno (chybí EBAY klíče)',
       skipped_no_token: 'Přeskočeno (chybí APIFY_TOKEN → použij odkazy níže)',
       error: 'Chyba spojení'
     };
+    const extraMeta = src.lastFetchedAt ? ` · FB kontrola: ${formatRelativeTime(src.lastFetchedAt)}` : '';
+    const warnLine = src.warnings?.[0] ? ` · ${src.warnings[0].slice(0, 70)}` : '';
     return `
       <div class="surface-card">
         <div class="kpi-label">${escapeHtml(label)}</div>
         <div class="kpi-val" style="font-size:1.05rem">${escapeHtml(statusMap[src.status] || src.status)}</div>
-        <div class="kpi-sub">Staženo v běhu: ${src.fetched ?? 0} inzerátů</div>
+        <div class="kpi-sub">Staženo v běhu: ${src.fetched ?? 0} inzerátů${escapeHtml(extraMeta)}${escapeHtml(warnLine)}</div>
       </div>
     `;
   }).join('');
@@ -2584,6 +2626,14 @@ function setupEventListeners() {
   });
 
   document.getElementById('deals-grid').addEventListener('click', (e) => {
+    if (e.target.closest('#empty-open-analyzer-btn')) {
+      switchTab('analyzer');
+      return;
+    }
+    if (e.target.closest('#empty-open-status-btn')) {
+      switchTab('status');
+      return;
+    }
     if (e.target.closest('#feed-empty-show-other-btn')) {
       state.showOtherCheap = true;
       state.onlyGood = false;

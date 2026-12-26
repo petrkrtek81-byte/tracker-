@@ -588,5 +588,108 @@ describe('LlmAnalyzer & Notifier', () => {
       await rm(workDir, { recursive: true, force: true });
     }
   });
+
+  it('šetří Apify kredit přes facebookMinIntervalMinutes a drží předchozí FB nabídky přes cached_cooldown', async () => {
+    const workDir = await mkdtemp(resolve(tmpdir(), 'dealradar-fb-cd-'));
+    try {
+      const configPath = resolve(workDir, 'watchlists.json');
+      const docsWatchlistsPath = resolve(workDir, 'docs-watchlists.json');
+      const dealsPath = resolve(workDir, 'deals.json');
+      const statusPath = resolve(workDir, 'status.json');
+
+      await writeFile(configPath, JSON.stringify({
+        version: 1,
+        settings: { bazosDelayMs: 0, bazosMaxDetailFetchesPerRun: 0, facebookMinIntervalMinutes: 120, facebookResultsLimit: 8 },
+        watchlists: [
+          {
+            id: 'moto-fb',
+            name: 'Cross FB Test',
+            mode: 'moto_cross',
+            enabled: true,
+            onlyCheap: true,
+            countryFilter: 'CZ',
+            sources: ['facebook'],
+            queries: ['ktm sx'],
+            minPriceCzk: 25000,
+            maxPriceCzk: 100000
+          }
+        ]
+      }));
+
+      let fbCalls = 0;
+      const fbAdapter = {
+        hasCredentials: () => true,
+        searchWatchlist: async (_wl, ctx) => {
+          fbCalls++;
+          assert.equal(ctx.resultsLimit, 8);
+          return {
+            source: 'facebook',
+            status: 'ok',
+            items: [
+              {
+                id: 'facebook:777888',
+                externalId: '777888',
+                source: 'facebook',
+                title: 'KTM SX-F 250 2022',
+                description: 'Najeto 85 mth, top stav',
+                url: 'https://www.facebook.com/marketplace/item/777888/',
+                priceCzk: 78000,
+                currency: 'CZK',
+                location: 'Teplice, 415 01',
+                postedDateText: '24.12.2026'
+              }
+            ],
+            prefilledUrls: [],
+            warnings: []
+          };
+        }
+      };
+
+      const offlineFetch = async () => ({ ok: false, status: 404, text: async () => '', json: async () => ({}) });
+      const run1 = await runScanner({
+        configPath,
+        docsWatchlistsPath,
+        dealsPath,
+        statusPath,
+        fetch: offlineFetch,
+        currentYear: 2026,
+        nowMs: Date.UTC(2026, 11, 25, 18, 0, 0),
+        ratesResult: { rates: { CZK: 1, EUR: 25, USD: 23, GBP: 29 }, source: 'test' },
+        bazosAdapter: new BazosAdapter({ fetch: offlineFetch, delayMs: 0, maxDetailFetchesPerRun: 0 }),
+        ebayAdapter: { hasCredentials: () => false },
+        fbAdapter,
+        llmAnalyzer: new LlmAnalyzer({ geminiKey: '', openaiKey: '' }),
+        notifier: { getConfiguredChannels: () => [], notifyDeal: async () => ({ sent: [], errors: [] }) }
+      });
+
+      assert.equal(fbCalls, 1);
+      assert.equal(run1.statusOutput.sources.facebook.status, 'ok');
+      assert.ok(run1.statusOutput.sources.facebook.lastFetchedAt);
+      assert.ok(run1.dealsOutput.deals.some((d) => d.id === 'facebook:777888'));
+
+      // Druhý běh za 10 minut nesmí volat Apify, ale FB deal musí v deals.json zůstat zachován
+      const run2 = await runScanner({
+        configPath,
+        docsWatchlistsPath,
+        dealsPath,
+        statusPath,
+        fetch: offlineFetch,
+        currentYear: 2026,
+        nowMs: Date.UTC(2026, 11, 25, 18, 10, 0),
+        ratesResult: { rates: { CZK: 1, EUR: 25, USD: 23, GBP: 29 }, source: 'test' },
+        bazosAdapter: new BazosAdapter({ fetch: offlineFetch, delayMs: 0, maxDetailFetchesPerRun: 0 }),
+        ebayAdapter: { hasCredentials: () => false },
+        fbAdapter,
+        llmAnalyzer: new LlmAnalyzer({ geminiKey: '', openaiKey: '' }),
+        notifier: { getConfiguredChannels: () => [], notifyDeal: async () => ({ sent: [], errors: [] }) }
+      });
+
+      assert.equal(fbCalls, 1);
+      assert.equal(run2.statusOutput.sources.facebook.status, 'cached_cooldown');
+      assert.ok(run2.dealsOutput.deals.some((d) => d.id === 'facebook:777888'));
+    } finally {
+      await rm(workDir, { recursive: true, force: true });
+    }
+  });
 });
 
