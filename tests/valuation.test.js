@@ -1,13 +1,15 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  computeSeasonalPricing,
   evaluateListing,
   evaluateMotoCross,
   evaluatePcFlip,
   extractMotoSpecs,
   extractPcComponents,
   isFaktCheapDeal,
-  isOtherCheapDeal
+  isOtherCheapDeal,
+  mergeSeasonalAiEstimate
 } from '../docs/shared/valuation.js';
 import { analyzeListingAge } from '../docs/shared/listingAge.js';
 import { filterMotoCrossListing } from '../docs/shared/filters.js';
@@ -488,5 +490,63 @@ describe('General mode evaluation', () => {
     );
     assert.match(pcRes.summaryReason, /prodá se hned/i);
     assert.doesNotMatch(pcRes.summaryReason, /trh \+/i);
+  });
+
+  it('vypočítá sezónní prodej v zimě vs. na jaře pro motorky, PC i AI přepis', () => {
+    const winterMs = Date.UTC(2026, 11, 26, 12, 0, 0);
+    const springMs = Date.UTC(2026, 3, 15, 12, 0, 0);
+
+    const motoWinter = evaluateMotoCross(
+      {
+        title: 'KTM EXC 300 2021',
+        description: 'Najeto 95 mth, pěkný stav.',
+        priceCzk: 89000
+      },
+      { currentYear: 2026, nowMs: winterMs }
+    );
+    assert.ok(motoWinter.seasonalPricing);
+    assert.ok(motoWinter.seasonalPricing.springPriceCzk > motoWinter.seasonalPricing.winterPriceCzk);
+    assert.ok(motoWinter.seasonalPricing.winterVsSpringDiffPct >= 15);
+    assert.equal(
+      motoWinter.seasonalPricing.springProfitCzk,
+      motoWinter.seasonalPricing.springPriceCzk - 89000
+    );
+
+    const motoInSpring = evaluateListing(
+      {
+        title: 'KTM EXC 300 2021',
+        description: 'Najeto 95 mth.',
+        priceCzk: 99000,
+        location: 'Teplice, 415 01'
+      },
+      { mode: 'moto_cross', countryFilter: 'CZ' },
+      { currentYear: 2026, nowMs: springMs }
+    );
+    assert.equal(motoInSpring.seasonalPricing.currentSeason, 'spring');
+    assert.ok(motoInSpring.seasonalPricing.winterPriceCzk < motoInSpring.seasonalPricing.springPriceCzk);
+
+    const pcSeasonal = computeSeasonalPricing({
+      mode: 'pc_flip',
+      baseMarketCzk: 15000,
+      buyPriceCzk: 12000,
+      title: 'Herní PC RTX 3070',
+      nowMs: winterMs
+    });
+    assert.ok(pcSeasonal.winterPriceCzk > pcSeasonal.springPriceCzk);
+    assert.equal(pcSeasonal.winterProfitCzk, pcSeasonal.winterPriceCzk - 12000);
+
+    const aiMerged = mergeSeasonalAiEstimate(
+      motoWinter.seasonalPricing,
+      92000,
+      115000,
+      'Na jaře bývá poptávka po 2T enduru nejvyšší.',
+      89000,
+      'gemini'
+    );
+    assert.equal(aiMerged.provider, 'gemini');
+    assert.equal(aiMerged.winterPriceCzk, 92000);
+    assert.equal(aiMerged.springPriceCzk, 115000);
+    assert.equal(aiMerged.winterVsSpringDiffCzk, 23000);
+    assert.equal(aiMerged.springProfitCzk, 26000);
   });
 });

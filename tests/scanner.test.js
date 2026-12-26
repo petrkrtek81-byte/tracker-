@@ -161,7 +161,7 @@ describe('LlmAnalyzer & Notifier', () => {
         return {
           ok: true,
           json: async () => ({
-            candidates: [{ content: { parts: [{ text: JSON.stringify({ isCompleteCrossBike: true, visualCondition: 'Výborný / zachovalý', isNonRunning: false, noteCs: 'Čisté plasty i svody, vypadá zachovale' }) }] } }]
+            candidates: [{ content: { parts: [{ text: JSON.stringify({ isCompleteCrossBike: true, visualCondition: 'Výborný / zachovalý', isNonRunning: false, winterPriceCzk: 89000, springPriceCzk: 112000, seasonalNoteCs: 'V zimě pomalejší prodej kolem 89 tis., na jaře start sezóny ~112 tis.', noteCs: 'Čisté plasty i svody, vypadá zachovale' }) }] } }]
           })
         };
       }
@@ -186,7 +186,7 @@ describe('LlmAnalyzer & Notifier', () => {
     const motoRes = await analyzer.analyze(
       { title: 'KTM EXC 300 2023', description: 'Pěkný stav', imageUrl: 'https://www.bazos.cz/img/img-test.jpg' },
       'moto_cross',
-      { score: 85, visualTier: 'unspecified', visualCondition: 'Vzhled neuveden (ověřit foto)', summaryReason: 'KTM EXC 300' }
+      { score: 85, buyPriceCzk: 79000, visualTier: 'unspecified', visualCondition: 'Vzhled neuveden (ověřit foto)', summaryReason: 'KTM EXC 300' }
     );
     assert.equal(motoRes.analysisProvider, 'gemini');
     assert.equal(motoRes.aiPhotoChecked, true);
@@ -194,6 +194,11 @@ describe('LlmAnalyzer & Notifier', () => {
     assert.equal(seenParts[0].inline_data.mime_type, 'image/jpeg');
     assert.equal(motoRes.visualTier, 'excellent');
     assert.match(motoRes.visualCondition, /AI z fotky/);
+    assert.equal(motoRes.seasonalPricing.winterPriceCzk, 89000);
+    assert.equal(motoRes.seasonalPricing.springPriceCzk, 112000);
+    assert.equal(motoRes.seasonalPricing.winterVsSpringDiffCzk, 23000);
+    assert.equal(motoRes.seasonalPricing.springProfitCzk, 33000);
+    assert.equal(motoRes.seasonalPricing.provider, 'gemini');
 
     const fallbackCalls = [];
     const fallbackAnalyzer = new LlmAnalyzer({

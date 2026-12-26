@@ -2260,4 +2260,107 @@ code {
   }
 }
 
+/* ---------- Seasonal Winter vs Spring Comparison ---------- */
+.seasonal-box {
+  margin-top: 14px;
+  padding: 13px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.012));
+}
 
+.seasonal-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.seasonal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.seasonal-card {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.seasonal-card--peak {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.seasonal-card-label {
+  font-size: 0.74rem;
+  color: var(--text-sec);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.seasonal-card-price {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--highlight);
+}
+
+.seasonal-card-sub {
+  font-size: 0.78rem;
+  color: var(--text-sec);
+  line-height: 1.35;
+}
+
+.seasonal-diff-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--highlight);
+  width: fit-content;
+}
+
+.seasonal-note {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-sec);
+  line-height: 1.4;
+}
+
+.seasonal-mini-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.025);
+  font-size: 0.77rem;
+  color: var(--text-sec);
+}
+
+.seasonal-mini-bar strong {
+  color: var(--highlight);
+  font-family: var(--font-mono);
+}
+
+@media (max-width: 600px) {
+  .seasonal-grid {
+    grid-template-columns: 1fr;
+  }
+}

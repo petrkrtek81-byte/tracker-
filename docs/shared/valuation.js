@@ -45,6 +45,179 @@ function getCurrentYear(options) {
   return Number(options?.currentYear) || new Date().getFullYear();
 }
 
+function roundStep(val, step = 500) {
+  if (!Number.isFinite(val) || val <= 0) return null;
+  return Math.round(val / step) * step;
+}
+
+export function getSeasonKeyFromTime(nowMs = Date.now()) {
+  const month = new Date(nowMs).getUTCMonth() + 1;
+  if (month === 11 || month === 12 || month === 1 || month === 2) return 'winter';
+  if (month >= 3 && month <= 6) return 'spring';
+  if (month === 7 || month === 8) return 'summer';
+  return 'autumn';
+}
+
+/**
+ * Odhadne sezónní prodejní cenu v zimě (XI–II) vs. na jaře (III–VI),
+ * protože zvlášť u cross/enduro motorek se ceny mezi zimou a jarem výrazně liší.
+ */
+export function computeSeasonalPricing({
+  mode = 'general',
+  baseMarketCzk = null,
+  buyPriceCzk = null,
+  specs = null,
+  subjectType = null,
+  title = '',
+  nowMs = Date.now()
+} = {}) {
+  if (!Number.isFinite(baseMarketCzk) || baseMarketCzk <= 0) return null;
+
+  const currentSeason = getSeasonKeyFromTime(nowMs);
+  const seasonLabels = {
+    winter: 'Zima (XI–II)',
+    spring: 'Jaro (III–VI)',
+    summer: 'Léto (VII–VIII)',
+    autumn: 'Podzim (IX–X)'
+  };
+
+  let winterPriceCzk;
+  let springPriceCzk;
+  let step = mode === 'moto_cross' ? 500 : mode === 'pc_flip' ? 100 : 100;
+  let noteCs = '';
+  let bestBuySeason = 'Zima (XI–II)';
+  let bestSellSeason = 'Jaro (III–VI)';
+
+  const normTitle = normalizeText(title || '');
+  const looksOutdoorVehicle = /\b(?:motork|moto\b|enduro|cross|skutr|ctyrkol|pitbike|kolo|elektrokolo|ebike|bicykl|sekack|ktm|husqvarna|yamaha|honda|gasgas|crf|yz|exc|sx)\b/.test(normTitle);
+  const looksWinterTech = ['gpu', 'console', 'monitor'].includes(subjectType) || /\b(?:pc|herni|rtx|radeon|ryzen|playstation|ps5|xbox|lyze|snowboard|sjezdov)\b/.test(normTitle);
+
+  if (mode === 'moto_cross' || (mode === 'general' && looksOutdoorVehicle)) {
+    step = 500;
+    let spread = mode === 'moto_cross' ? 0.18 : 0.15;
+    if (mode === 'moto_cross') {
+      if (specs?.isNonRunning) {
+        spread = 0.11;
+      } else if (specs?.year && specs.year < 2005) {
+        spread = 0.15;
+      } else if (specs?.bikeType === 'enduro' || (specs?.year && specs.year >= 2016) || specs?.isPreferredBrand) {
+        spread = 0.21;
+      }
+    }
+
+    if (currentSeason === 'winter') {
+      winterPriceCzk = Math.max(12000, roundStep(baseMarketCzk * 0.97, step));
+      springPriceCzk = Math.max(winterPriceCzk, roundStep(winterPriceCzk * (1 + spread), step));
+    } else if (currentSeason === 'spring') {
+      springPriceCzk = Math.max(12000, roundStep(baseMarketCzk * 1.01, step));
+      winterPriceCzk = Math.max(10000, roundStep(springPriceCzk / (1 + spread), step));
+    } else if (currentSeason === 'autumn') {
+      winterPriceCzk = Math.max(10000, roundStep(baseMarketCzk * 0.92, step));
+      springPriceCzk = Math.max(winterPriceCzk, roundStep(winterPriceCzk * (1 + spread), step));
+    } else {
+      winterPriceCzk = Math.max(10000, roundStep(baseMarketCzk * 0.90, step));
+      springPriceCzk = Math.max(winterPriceCzk, roundStep(winterPriceCzk * (1 + spread), step));
+    }
+
+    const diffCzkTemp = springPriceCzk - winterPriceCzk;
+    const pctTemp = Math.round((diffCzkTemp / Math.max(1, winterPriceCzk)) * 100);
+    if (specs?.isNonRunning) {
+      noteCs = `Nepojízdná motorka: v zimě nejnižší zájem; po opravě se na jaře prodává výrazně lépe (+${pctTemp} % jen sezónním posunem).`;
+    } else if (currentSeason === 'winter') {
+      noteCs = `V zimě (XI–II) bývá u cross/enduro motorek nejnižší poptávka – na jaře (III–VI) se stejný stroj prodává zhruba o ${pctTemp} % dráž (+${formatCzk(diffCzkTemp)}).`;
+    } else if (currentSeason === 'spring') {
+      noteCs = `Jaro (III–VI) je hlavní cenová špička sezóny. V zimě mimo sezónu stejná motorka chodí zhruba o ${Math.round((diffCzkTemp / Math.max(1, springPriceCzk)) * 100)} % levněji.`;
+    } else {
+      noteCs = `Na jaře (III–VI) se tyto motorky v ČR prodávají zhruba o ${pctTemp} % dráž než v zimě (+${formatCzk(diffCzkTemp)}).`;
+    }
+  } else if (mode === 'pc_flip' || (mode === 'general' && looksWinterTech)) {
+    step = 100;
+    bestBuySeason = 'Jaro / Léto (IV–VIII)';
+    bestSellSeason = 'Zima (XI–II)';
+    if (currentSeason === 'winter') {
+      winterPriceCzk = roundStep(baseMarketCzk * 1.01, step);
+    } else if (currentSeason === 'spring') {
+      winterPriceCzk = roundStep(baseMarketCzk * 1.07, step);
+    } else {
+      winterPriceCzk = roundStep(baseMarketCzk * 1.03, step);
+    }
+    springPriceCzk = roundStep(winterPriceCzk * 0.93, step);
+    noteCs = 'U PC hardware / elektroniky je poptávka nejsilnější v zimě (XI–II); na jaře zájem a ceny mírně klesají (~7 %).';
+  } else {
+    step = 50;
+    winterPriceCzk = roundStep(baseMarketCzk * 0.98, step);
+    springPriceCzk = roundStep(baseMarketCzk * 1.02, step);
+    noteCs = 'Běžné spotřební zboží mívá jen malý sezónní výkyv mezi zimou a jarem (~4 %).';
+  }
+
+  const winterQuickSaleCzk = roundStep(winterPriceCzk * 0.85, step);
+  const springQuickSaleCzk = roundStep(springPriceCzk * 0.85, step);
+  const winterVsSpringDiffCzk = springPriceCzk - winterPriceCzk;
+  const winterVsSpringDiffPct = Math.round((winterVsSpringDiffCzk / Math.max(1, winterPriceCzk)) * 100);
+  const hasBuy = Number.isFinite(buyPriceCzk) && buyPriceCzk > 0;
+
+  return {
+    winterPriceCzk,
+    winterQuickSaleCzk,
+    springPriceCzk,
+    springQuickSaleCzk,
+    winterVsSpringDiffCzk,
+    winterVsSpringDiffPct,
+    winterProfitCzk: hasBuy ? winterPriceCzk - buyPriceCzk : null,
+    springProfitCzk: hasBuy ? springPriceCzk - buyPriceCzk : null,
+    currentSeason,
+    currentSeasonLabel: seasonLabels[currentSeason],
+    bestBuySeason,
+    bestSellSeason,
+    noteCs,
+    provider: 'catalog-offline'
+  };
+}
+
+export function mergeSeasonalAiEstimate(baseSeasonal, aiWinterCzk, aiSpringCzk, aiSeasonalNote, buyPriceCzk = null, provider = 'gemini') {
+  const wNum = Number(aiWinterCzk);
+  const sNum = Number(aiSpringCzk);
+  const hasValidPrices = Number.isFinite(wNum) && wNum >= 500 && Number.isFinite(sNum) && sNum >= 500;
+  if (!hasValidPrices && !aiSeasonalNote) return baseSeasonal || null;
+  if (!hasValidPrices && baseSeasonal) {
+    return {
+      ...baseSeasonal,
+      noteCs: String(aiSeasonalNote).trim(),
+      provider
+    };
+  }
+
+  const winterPriceCzk = Math.round(wNum / 100) * 100;
+  const springPriceCzk = Math.round(sNum / 100) * 100;
+  const step = Math.max(winterPriceCzk, springPriceCzk) >= 25000 ? 500 : 100;
+  const winterQuickSaleCzk = roundStep(winterPriceCzk * 0.85, step);
+  const springQuickSaleCzk = roundStep(springPriceCzk * 0.85, step);
+  const winterVsSpringDiffCzk = springPriceCzk - winterPriceCzk;
+  const winterVsSpringDiffPct = Math.round((winterVsSpringDiffCzk / Math.max(1, winterPriceCzk)) * 100);
+  const hasBuy = Number.isFinite(buyPriceCzk) && buyPriceCzk > 0;
+
+  return {
+    ...(baseSeasonal || {
+      currentSeason: getSeasonKeyFromTime(),
+      currentSeasonLabel: 'Aktuální sezóna',
+      bestBuySeason: springPriceCzk >= winterPriceCzk ? 'Zima (XI–II)' : 'Jaro / Léto',
+      bestSellSeason: springPriceCzk >= winterPriceCzk ? 'Jaro (III–VI)' : 'Zima (XI–II)'
+    }),
+    winterPriceCzk,
+    winterQuickSaleCzk,
+    springPriceCzk,
+    springQuickSaleCzk,
+    winterVsSpringDiffCzk,
+    winterVsSpringDiffPct,
+    winterProfitCzk: hasBuy ? winterPriceCzk - buyPriceCzk : null,
+    springProfitCzk: hasBuy ? springPriceCzk - buyPriceCzk : null,
+    bestBuySeason: springPriceCzk >= winterPriceCzk ? 'Zima (XI–II)' : 'Jaro / Léto',
+    bestSellSeason: springPriceCzk >= winterPriceCzk ? 'Jaro (III–VI)' : 'Zima (XI–II)',
+    noteCs: (typeof aiSeasonalNote === 'string' && aiSeasonalNote.trim()) ? aiSeasonalNote.trim() : (baseSeasonal?.noteCs || ''),
+    provider
+  };
+}
+
 function extractRam(textWithoutGpu, cpuEntry, mbEntry) {
   // Rozpoznej kapacitu a DDR generaci, vyhni se záměně s VRAM / GDDR
   const cleaned = textWithoutGpu
@@ -585,6 +758,16 @@ export function evaluatePcFlip(listing, options = {}) {
     summaryReason = 'V textu chybí konkrétní označení CPU a GPU pro spolehlivé nacenění.';
   }
 
+  const seasonalPricing = wholePcEstimateCzk > 0
+    ? computeSeasonalPricing({
+        mode: 'pc_flip',
+        baseMarketCzk: wholePcEstimateCzk,
+        buyPriceCzk,
+        title: listing.title || '',
+        nowMs: options.nowMs ?? Date.now()
+      })
+    : null;
+
   return {
     mode: 'pc_flip',
     buyPriceCzk,
@@ -610,6 +793,7 @@ export function evaluatePcFlip(listing, options = {}) {
     quickSaleProfitPartsCzk,
     quickSaleProfitCzk,
     marketComps,
+    seasonalPricing,
     roiPct,
     recommendation,
     score,
@@ -897,6 +1081,15 @@ export function evaluateMotoCross(listing, options = {}) {
     ? `${specs.model || 'Cross/Enduro'} (${specs.year || 'neznámý r.v.'}${specs.mth ? `, ${specs.mth} mth` : ''}) – prodá se hned (-20 %): ${formatCzk(quickSalePriceCzk)}${quickNote}, trh ~${formatCzk(marketAvgCzk)}${compsNote}.${stateNote}`
     : `${specs.model || 'Cross/Enduro'} – cena neuvedena, prodá se hned (-20 %): ${formatCzk(quickSalePriceCzk)}, trh ~${formatCzk(marketAvgCzk)}${compsNote}.${stateNote}`;
 
+  const seasonalPricing = computeSeasonalPricing({
+    mode: 'moto_cross',
+    baseMarketCzk: marketAvgCzk,
+    buyPriceCzk,
+    specs,
+    title: listing.title || '',
+    nowMs: options.nowMs ?? Date.now()
+  });
+
   return {
     mode: 'moto_cross',
     filteredOut: false,
@@ -921,6 +1114,7 @@ export function evaluateMotoCross(listing, options = {}) {
     quickSalePriceCzk,
     quickSaleSavingsCzk,
     marketComps,
+    seasonalPricing,
     savingsCzk,
     discountPct,
     recommendation,
@@ -1028,6 +1222,18 @@ export function evaluateGeneralDeal(listing, watchlist = {}, options = {}) {
     summaryReason = `Nalezeno pro „${matchedQuery || listing.title}“ – zatím bez dostatku stejných inzerátů pro tržní medián.`;
   }
 
+  const seasonalBase = marketMedianCzk || explicitTarget || buyPriceCzk || null;
+  const seasonalPricing = seasonalBase
+    ? computeSeasonalPricing({
+        mode: 'general',
+        baseMarketCzk: seasonalBase,
+        buyPriceCzk,
+        subjectType: subject?.type || null,
+        title: `${listing.title || ''} ${subject?.label || ''}`.trim(),
+        nowMs: options.nowMs ?? Date.now()
+      })
+    : null;
+
   return {
     mode: 'general',
     filteredOut: false,
@@ -1040,6 +1246,7 @@ export function evaluateGeneralDeal(listing, watchlist = {}, options = {}) {
     quickSalePriceCzk,
     quickSaleSavingsCzk,
     marketComps,
+    seasonalPricing,
     matchedQuery,
     savingsCzk,
     discountPct,
@@ -1191,11 +1398,11 @@ export function evaluateListing(listing, watchlist = {}, options = {}) {
         ...geoMeta
       };
     }
-    baseEval = { filteredOut: false, filterReason: null, ...evaluatePcFlip(listing, { ...options, watchlist }), ...geoMeta };
+    baseEval = { filteredOut: false, filterReason: null, ...evaluatePcFlip(listing, { ...options, nowMs, watchlist }), ...geoMeta };
   } else if (mode === 'moto_cross') {
-    baseEval = { ...evaluateMotoCross(listing, { ...options, watchlist }), ...geoMeta };
+    baseEval = { ...evaluateMotoCross(listing, { ...options, nowMs, watchlist }), ...geoMeta };
   } else {
-    baseEval = { ...evaluateGeneralDeal(listing, watchlist, options), ...geoMeta };
+    baseEval = { ...evaluateGeneralDeal(listing, watchlist, { ...options, nowMs }), ...geoMeta };
   }
 
   if (baseEval.filteredOut) {

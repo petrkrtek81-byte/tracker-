@@ -47,8 +47,10 @@ Otevři **Settings** → **Secrets and variables** → **Actions** → klikni na
 | Název Secretu | Povinnost | K čemu slouží |
 |---|---|---|
 | `NTFY_TOPIC` | Doporučeno | Unikátní název tvého kanálu na [ntfy.sh](https://ntfy.sh) (např. `dealradar-karel-9482`) pro bezplatné push notifikace na mobil bez registrace. |
-| `GEMINI_API_KEY` | Volitelné | API klíč z [Google AI Studio](https://aistudio.google.com/) pro chytré dočítání komponent přes Gemini (`gemini-2.5-flash`). Bez klíče funguje offline katalog. |
+| `GEMINI_API_KEY` | Volitelné | API klíč z [Google AI Studio](https://aistudio.google.com/) pro chytré dočítání komponent, fotek a zimních/jarních cen přes Gemini. Bez klíče funguje offline katalog. |
 | `OPENAI_API_KEY` | Volitelné | Alternativa ke Gemini (použije se, pokud není nastaven `GEMINI_API_KEY`). |
+| `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | Volitelné | Záloha nálezů a historie běhů do Supabase PostgreSQL každých 10 min. |
+| `SUPABASE_ACCESS_TOKEN` | Volitelné | Jednorázově umožní workflow `deploy-supabase.yml` nasadit Edge Functions `gemini-analyze` a `fetch-listing`, takže Gemini v PWA poběží na všech zařízeních bez zadávání klíče. |
 | `EBAY_CLIENT_ID` | Volitelné | Client ID z [eBay Developers](https://developer.ebay.com/) pro oficiální eBay Browse API (`EBAY_DE`). |
 | `EBAY_CLIENT_SECRET` | Volitelné | Client Secret pro eBay Browse API OAuth2. |
 | `APIFY_TOKEN` | Volitelné | Token z [Apify](https://apify.com/) pro automatické stahování Facebook Marketplace. **Když chybí, skript nespadne** — Facebook jen přeskočí a v PWA vygeneruje přímé předvyplněné vyhledávací odkazy. |

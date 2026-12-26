@@ -389,12 +389,12 @@
 
             <details class="gh-sync-box" id="az-ai-box" open>
               <summary>
-                <span>Gemini AI kontrola (text i fotky)</span>
+                <span>Gemini AI kontrola (text, fotky, zima vs. jaro)</span>
                 <span class="badge badge-mode" id="az-gemini-pill">Nepřipojeno</span>
               </summary>
-              <p class="muted small">S klíčem Gemini 3.5 Flash (zdarma na <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio ↗</a>, ukládá se jen v prohlížeči) AI automaticky prověří jak přiloženou fotku (vzhled, kompletnost PC/motorky), tak podezřelé popisy.</p>
+              <p class="muted small">Pokud je nasazená Supabase Edge Function <code>gemini-analyze</code> (využívá <code>GEMINI_API_KEY</code> ze Secrets), AI se připojí automaticky na každém zařízení bez zadávání klíče. Případně si klíč vlož jednou sem (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio ↗</a>, uloží se jen v prohlížeči).</p>
               <div class="inline-add-row">
-                <input type="password" id="az-gemini-key" class="input" placeholder="Klíč Gemini (AQ... nebo AIza...)" autocomplete="off">
+                <input type="password" id="az-gemini-key" class="input" placeholder="Klíč Gemini (AIza...)" autocomplete="off">
                 <button type="button" class="btn btn-secondary btn-sm" id="az-save-gemini-btn">Uložit</button>
               </div>
               <small class="hint" id="az-gemini-status"></small>

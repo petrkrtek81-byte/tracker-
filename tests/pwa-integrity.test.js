@@ -32,8 +32,11 @@ describe('PWA, GitHub Pages & Config Integrity', () => {
       'docs/data/watchlists.json',
       'config/watchlists.json',
       'supabase/schema.sql',
+      'supabase/functions/fetch-listing/index.ts',
+      'supabase/functions/gemini-analyze/index.ts',
       'scanner/storage/supabase.js',
       '.github/workflows/scan.yml',
+      '.github/workflows/deploy-supabase.yml',
       '.github/workflows/test.yml',
       'README.md'
     ];
@@ -165,6 +168,7 @@ describe('PWA, GitHub Pages & Config Integrity', () => {
     assert.match(css, /\.deal-photo-wrap\b/);
     assert.match(css, /\.deal-age-banner\b/);
     assert.match(css, /\.seen-row\b/);
+    assert.match(css, /\.seasonal-box\b/);
 
     for (const symbol of [
       'NOTIFY_PREFS_KEY',
@@ -187,6 +191,9 @@ describe('PWA, GitHub Pages & Config Integrity', () => {
       'openSeenListingsModal',
       'renderSeenListingsModal',
       'callGeminiAnalyzerCheck',
+      'probeGeminiEdgeAvailability',
+      'renderSeasonalComparisonBox',
+      'mergeSeasonalAiEstimate',
       'probeGitHubLiveRun',
       'initIntroSplash',
     ]) {

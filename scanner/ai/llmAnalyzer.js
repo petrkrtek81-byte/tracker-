@@ -3,6 +3,8 @@
  * Vrací striktní JSON a bezpečně obohacuje deterministické vyhodnocení z katalogu.
  */
 
+import { mergeSeasonalAiEstimate } from '../../docs/shared/valuation.js';
+
 const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
 const OPENAI_ENDPOINT = 'https://api.openai.com/v1/chat/completions';
 
@@ -17,7 +19,7 @@ function buildPrompt(listing, mode, deterministicEval, hasImage = false) {
   const baseInfo = `Titulek: ${listing.title}\nCena v Kč: ${deterministicEval.buyPriceCzk ?? 'neuvedena'}${ageLine}\nPopis:\n${(listing.description || '').slice(0, 1400)}${imageInstruction}`;
 
   if (mode === 'pc_flip') {
-    return `Jsi český expert na bazarový PC hardware. Oceňuj přísně konzervativně dle reálných prodejních cen (žádné přepálené odhady, ignoruj marketing typu "podobná RTX"). Pokud jde pouze o samotný díl, prázdnou skříň, krabici, zálohovou cenu nebo pokud je mega levné PC v inzerci podezřele dlouho bez kupce (skrytá vada/podvod), nastav isRedFlag: true (nebo isCompletePc: false u nekompletního dílu). Vrať POUZE validní JSON objekt bez markdownu.
+    return `Jsi český expert na bazarový PC hardware. Oceňuj přísně konzervativně dle reálných prodejních cen (žádné přepálené odhady, ignoruj marketing typu "podobná RTX") a uveď rozdíl prodejní ceny v zimě vs. na jaře. Pokud jde pouze o samotný díl, prázdnou skříň, krabici, zálohovou cenu nebo pokud je mega levné PC v inzerci podezřele dlouho bez kupce (skrytá vada/podvod), nastav isRedFlag: true (nebo isCompletePc: false u nekompletního dílu). Vrať POUZE validní JSON objekt bez markdownu.
 ${baseInfo}
 
 Vrať JSON přesně s těmito klíči:
@@ -33,6 +35,9 @@ Vrať JSON přesně s těmito klíči:
   "estimatedReleaseYear": number nebo null,
   "wholePcEstimateCzk": number,
   "partsSumEstimateCzk": number,
+  "winterPriceCzk": number,
+  "springPriceCzk": number,
+  "seasonalNoteCs": "stručně zima vs. jaro pro toto PC max 140 znaků",
   "recommendation": "Prodat v celku" | "Rozprodat na díly" | "Nevýhodné",
   "isRedFlag": boolean,
   "noteCs": "stručný český komentář (vč. stáří inzerátu/rizika) max 180 znaků"
@@ -40,7 +45,7 @@ Vrať JSON přesně s těmito klíči:
   }
 
   if (mode === 'moto_cross') {
-    return `Jsi český expert na motocross a enduro motorky (KTM, Husqvarna, GasGas, Honda CRF, Yamaha YZ). Ignoruj spam slova ("podobné...") na konci popisu, zkontroluj fotku, text i stáří inzerátu (pokud je motorka nápadně levná a visí týdny či měsíce, ověř skrytou závadu, splátky nebo podezřelý popis), oceňuj realisticky dle ČR bazarů a vrať POUZE validní JSON objekt.
+    return `Jsi český expert na motocross a enduro motorky (KTM, Husqvarna, GasGas, Honda CRF, Yamaha YZ). Ignoruj spam slova ("podobné...") na konci popisu, zkontroluj fotku, text i stáří inzerátu (pokud je motorka nápadně levná a visí týdny či měsíce, ověř skrytou závadu, splátky nebo podezřelý popis), oceňuj realisticky dle ČR bazarů a zvlášť uveď za kolik se tento stroj prodává v zimě (mimo sezónu XI–II) oproti jaru (III–VI, kdy ceny výrazně rostou). Vrať POUZE validní JSON objekt.
 ${baseInfo}
 
 Vrať JSON přesně s těmito klíči:
@@ -55,14 +60,20 @@ Vrať JSON přesně s těmito klíči:
   "isNonRunning": boolean,
   "visualCondition": "Výborný / zachovalý" | "Běžné opotřebení" | "Horší vzhled / kosmetika" | "Neuvedeno",
   "marketAvgCzk": number,
+  "winterPriceCzk": number,
+  "springPriceCzk": number,
+  "seasonalNoteCs": "za kolik a proč se liší prodej v zimě vs. na jaře max 160 znaků",
   "noteCs": "stručný český komentář vč. stavu z fotky a stáří max 180 znaků"
 }`;
   }
 
-  return `Oceňuj přísně realisticky dle běžných českých bazarových cen (Bazoš/Sbazar) pro rychlý prodej, zkontroluj fotku, text i jak dlouho inzerát visí a vrať POUZE validní JSON:
+  return `Oceňuj přísně realisticky dle běžných českých bazarových cen (Bazoš/Sbazar) pro rychlý prodej, zkontroluj fotku, text, jak dlouho inzerát visí i rozdíl prodejní ceny v zimě vs. na jaře, a vrať POUZE validní JSON:
 ${baseInfo}
 {
   "estimatedMarketValueCzk": number,
+  "winterPriceCzk": number,
+  "springPriceCzk": number,
+  "seasonalNoteCs": "stručně zima vs. jaro max 150 znaků",
   "isGoodDeal": boolean,
   "noteCs": "stručný český komentář max 180 znaků"
 }`;
@@ -269,9 +280,19 @@ export class LlmAnalyzer {
           return part;
         });
 
+        const mergedSeasonal = mergeSeasonalAiEstimate(
+          deterministicEval.seasonalPricing,
+          ai.winterPriceCzk,
+          ai.springPriceCzk,
+          ai.seasonalNoteCs,
+          deterministicEval.buyPriceCzk,
+          provider
+        );
+
         const merged = {
           ...deterministicEval,
           partsBreakdown: enrichedParts,
+          seasonalPricing: mergedSeasonal,
           aiNote: typeof ai.noteCs === 'string' ? ai.noteCs : null,
           aiRecommendation: ai.recommendation || null,
           aiPhotoChecked: Boolean(imagePart),
@@ -316,6 +337,15 @@ export class LlmAnalyzer {
           ? Math.min(deterministicEval.score ?? 50, 38)
           : (deterministicEval.score ?? 50);
 
+        const mergedSeasonal = mergeSeasonalAiEstimate(
+          deterministicEval.seasonalPricing,
+          ai.winterPriceCzk,
+          ai.springPriceCzk,
+          ai.seasonalNoteCs,
+          deterministicEval.buyPriceCzk,
+          provider
+        );
+
         return {
           ...deterministicEval,
           brand: deterministicEval.brand || ai.brand || null,
@@ -328,6 +358,7 @@ export class LlmAnalyzer {
           isNonRunning: deterministicEval.isNonRunning || Boolean(ai.isNonRunning),
           mechanicalCondition: aiNonRunning ? 'AI odhalila nepojízdnost / nutnou opravu' : deterministicEval.mechanicalCondition,
           recommendation: aiNonRunning ? 'Nepojízdná / nutná oprava' : deterministicEval.recommendation,
+          seasonalPricing: mergedSeasonal,
           score: nextScore,
           aiNote: typeof ai.noteCs === 'string' ? ai.noteCs : null,
           aiPhotoChecked: Boolean(imagePart),
@@ -336,8 +367,18 @@ export class LlmAnalyzer {
         };
       }
 
+      const mergedSeasonal = mergeSeasonalAiEstimate(
+        deterministicEval.seasonalPricing,
+        ai.winterPriceCzk,
+        ai.springPriceCzk,
+        ai.seasonalNoteCs,
+        deterministicEval.buyPriceCzk,
+        provider
+      );
+
       return {
         ...deterministicEval,
+        seasonalPricing: mergedSeasonal,
         aiNote: typeof ai.noteCs === 'string' ? ai.noteCs : null,
         aiPhotoChecked: Boolean(imagePart),
         analysisProvider: provider

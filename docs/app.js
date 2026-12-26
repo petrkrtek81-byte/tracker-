@@ -1,5 +1,5 @@
 import { DEFAULT_RATES, formatCzk, parsePriceFromText } from './shared/currency.js';
-import { evaluateListing } from './shared/valuation.js';
+import { evaluateListing, mergeSeasonalAiEstimate } from './shared/valuation.js';
 import { analyzeListingAge, formatAgeText } from './shared/listingAge.js';
 import { extractListingFromHtml, parseListingUrl } from './shared/urlParser.js';
 import { FB_CITIES, generateFacebookSearchLinks } from './shared/fbLinks.js';
@@ -80,6 +80,10 @@ const state = {
   monitorPrefs: loadMonitorPrefs(),
   supabaseLive: null,
   ghLiveRun: null,
+  edgeGeminiAvailable: null,
+  edgeGeminiChecked: false,
+  activeGeminiModel: null,
+  deadGeminiModels: new Set(),
   analyzerPhotos: [],
   analyzerPhotoNote: '',
   analyzerFetchedImageUrl: null,
@@ -206,11 +210,78 @@ async function fetchInitialData() {
   updateNotificationUi();
   checkNewDealsAndNotify(getCombinedDeals({ includeOther: false }).filter((d) => !d.isManual));
 
-  Promise.allSettled([probeSupabaseLiveStatus(), probeGitHubLiveRun()]).then(() => {
+  Promise.allSettled([probeSupabaseLiveStatus(), probeGitHubLiveRun(), probeGeminiEdgeAvailability()]).then(() => {
     renderHeaderMeta();
     renderMonitorControlBar();
     renderStatusTab();
+    updateAnalyzerGeminiStatusUi();
   });
+}
+
+function getLocalGeminiKey() {
+  return (document.getElementById('az-gemini-key')?.value.trim() || localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+}
+
+function updateAnalyzerGeminiStatusUi() {
+  const localKey = getLocalGeminiKey();
+  const hasEdge = state.edgeGeminiAvailable === true;
+  const active = Boolean(localKey || hasEdge);
+  const pill = document.getElementById('az-gemini-pill');
+  const st = document.getElementById('az-gemini-status');
+  if (pill) {
+    pill.textContent = localKey
+      ? 'Aktivní ✓'
+      : hasEdge
+        ? 'Aktivní ✓ (Supabase)'
+        : 'Nepřipojeno';
+    pill.className = `badge ${active ? 'badge-ai' : 'badge-mode'}`;
+  }
+  if (st) {
+    if (localKey) {
+      if (!st.textContent || st.textContent.includes('Supabase') || st.textContent.includes('Edge Function')) {
+        st.textContent = '✓ Gemini AI je připraveno v tomto prohlížeči.';
+      }
+    } else if (hasEdge) {
+      st.textContent = '✓ Napojeno automaticky přes Supabase Edge Function (využívá GEMINI_API_KEY ze Secrets).';
+    } else if (state.edgeGeminiChecked) {
+      st.textContent = 'Pro AI kontrolu z mobilu nasadit Edge Function „gemini-analyze“ (přidej SUPABASE_ACCESS_TOKEN do Secrets), nebo vlož klíč sem.';
+    }
+  }
+}
+
+async function probeGeminiEdgeAvailability() {
+  const settings = state.watchlistsConfig?.settings || {};
+  const url = String(settings.supabaseUrl || '').replace(/\/+$/, '');
+  const pubKey = String(settings.supabasePublishableKey || '').trim();
+  if (!url || !pubKey) {
+    state.edgeGeminiAvailable = false;
+    state.edgeGeminiChecked = true;
+    return false;
+  }
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 3500);
+  try {
+    const res = await fetch(`${url}/functions/v1/gemini-analyze`, {
+      method: 'GET',
+      headers: { apikey: pubKey },
+      signal: ctrl.signal,
+      cache: 'no-store'
+    });
+    state.edgeGeminiChecked = true;
+    if (!res.ok) {
+      state.edgeGeminiAvailable = false;
+      return false;
+    }
+    const data = await res.json().catch(() => ({}));
+    state.edgeGeminiAvailable = Boolean(data?.configured ?? data?.ok);
+    return state.edgeGeminiAvailable;
+  } catch {
+    state.edgeGeminiChecked = true;
+    state.edgeGeminiAvailable = false;
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function probeGitHubLiveRun() {
@@ -794,6 +865,12 @@ function renderDealCard(deal) {
           <strong style="color:var(--highlight)">${formatCzk(e.quickSalePriceCzk)}</strong>
         </div>
       </div>
+      ${e.seasonalPricing?.winterPriceCzk && e.seasonalPricing?.springPriceCzk ? `
+        <div class="seasonal-mini-bar">
+          <span>Zima vs. Jaro:</span>
+          <span>❄️ <strong>~${formatCzk(e.seasonalPricing.winterPriceCzk)}</strong> → 🌱 <strong>~${formatCzk(e.seasonalPricing.springPriceCzk)}</strong> (${e.seasonalPricing.winterVsSpringDiffPct >= 0 ? '+' : ''}${e.seasonalPricing.winterVsSpringDiffPct} %)</span>
+        </div>
+      ` : ''}
     `;
   } else {
     const recClass = score >= 75 ? 'good' : score >= 55 ? 'warn' : 'bad';
@@ -877,6 +954,50 @@ function renderDealCard(deal) {
         ${linkBtn}
       </div>
     </article>
+  `;
+}
+
+function renderSeasonalComparisonBox(e) {
+  const sp = e?.seasonalPricing;
+  if (!sp || !Number.isFinite(sp.winterPriceCzk) || !Number.isFinite(sp.springPriceCzk)) return '';
+  const springIsHigher = sp.springPriceCzk >= sp.winterPriceCzk;
+  const diffAbs = Math.abs(sp.winterVsSpringDiffCzk || (sp.springPriceCzk - sp.winterPriceCzk));
+  const diffPctAbs = Math.abs(sp.winterVsSpringDiffPct || 0);
+  const diffBadge = sp.winterVsSpringDiffCzk >= 0
+    ? `+${formatCzk(diffAbs)} (+${diffPctAbs} % oproti zimě)`
+    : `-${formatCzk(diffAbs)} (-${diffPctAbs} % oproti zimě)`;
+  const providerTag = sp.provider === 'gemini' ? '<span class="badge badge-ai">Gemini AI odhad</span>' : '<span class="badge badge-mode">Sezónní trh ČR</span>';
+
+  const winterProfitLine = Number.isFinite(sp.winterProfitCzk)
+    ? `<div class="seasonal-card-sub">Rozdíl vs. nákup: <strong>${sp.winterProfitCzk >= 0 ? '+' : ''}${formatCzk(sp.winterProfitCzk)}</strong></div>`
+    : '';
+  const springProfitLine = Number.isFinite(sp.springProfitCzk)
+    ? `<div class="seasonal-card-sub">Rozdíl vs. nákup: <strong>${sp.springProfitCzk >= 0 ? '+' : ''}${formatCzk(sp.springProfitCzk)}</strong></div>`
+    : '';
+
+  return `
+    <div class="seasonal-box">
+      <div class="seasonal-box-head">
+        <strong class="small">Sezónní prodej: Zima vs. Jaro</strong>
+        ${providerTag}
+      </div>
+      <div class="seasonal-grid">
+        <div class="seasonal-card ${!springIsHigher ? 'seasonal-card--peak' : ''}">
+          <span class="seasonal-card-label">❄️ V zimě (XI–II)</span>
+          <span class="seasonal-card-price">~${formatCzk(sp.winterPriceCzk)}</span>
+          <div class="seasonal-card-sub">Rychlý prodej (-15 %): ${formatCzk(sp.winterQuickSaleCzk)}</div>
+          ${winterProfitLine}
+        </div>
+        <div class="seasonal-card ${springIsHigher ? 'seasonal-card--peak' : ''}">
+          <span class="seasonal-card-label">🌱 Na jaře (III–VI)</span>
+          <span class="seasonal-card-price">~${formatCzk(sp.springPriceCzk)}</span>
+          <span class="seasonal-diff-pill">${escapeHtml(diffBadge)}</span>
+          <div class="seasonal-card-sub">Rychlý prodej (-15 %): ${formatCzk(sp.springQuickSaleCzk)}</div>
+          ${springProfitLine}
+        </div>
+      </div>
+      ${sp.noteCs ? `<p class="seasonal-note">${escapeHtml(sp.noteCs)}</p>` : ''}
+    </div>
   `;
 }
 
@@ -968,6 +1089,7 @@ function renderPcBreakdownHtml(e) {
         </tfoot>
       </table>
     </div>
+    ${renderSeasonalComparisonBox(e)}
     ${renderMarketCompsBox(e)}
   `;
 }
@@ -1007,6 +1129,7 @@ function openDealModal(dealId) {
           </tbody>
         </table>
       </div>
+      ${renderSeasonalComparisonBox(e)}
       ${renderMarketCompsBox(e)}
     `;
   } else {
@@ -1022,6 +1145,7 @@ function openDealModal(dealId) {
           </tbody>
         </table>
       </div>
+      ${renderSeasonalComparisonBox(e)}
       ${renderMarketCompsBox(e)}
     `;
   }
@@ -1685,53 +1809,114 @@ async function handleAnalyzeUrl({ tryRemoteFetch = true } = {}) {
   }
 }
 
+function parseGeminiCandidateJson(payload) {
+  const respParts = payload?.candidates?.[0]?.content?.parts || [];
+  const rawJson = (
+    respParts.find((p) => !p.thought && typeof p.text === 'string')?.text
+    || respParts.find((p) => typeof p.text === 'string')?.text
+    || ''
+  )
+    .replace(/^```json\s*/i, '')
+    .replace(/^```\s*/i, '')
+    .replace(/```\s*$/i, '')
+    .trim();
+  const parsed = JSON.parse(rawJson);
+  if (!parsed || typeof parsed !== 'object') {
+    throw new Error('Gemini neplatný JSON výstup');
+  }
+  return parsed;
+}
+
 async function postGeminiJson(parts, apiKey) {
-  const models = [
+  const cleanKey = String(apiKey || '').trim();
+  const models = [...new Set([
+    state.activeGeminiModel,
     'gemini-3.5-flash-lite',
     'gemini-3.5-flash',
     'gemini-3.6-flash',
     'gemini-3.7-flash',
     'gemini-3.8-flash',
+    'gemini-2.5-flash-lite',
+    'gemini-2.5-flash',
     'gemini-flash-lite-latest',
     'gemini-flash-latest'
-  ];
+  ])].filter((m) => m && !state.deadGeminiModels.has(m));
+
   let lastErr = null;
-  for (const model of models) {
+  if (cleanKey) {
+    for (const model of models) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 15_000);
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cleanKey)}`, {
+          method: 'POST',
+          signal: ctrl.signal,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
+          })
+        });
+        if (!res.ok) {
+          if (res.status === 404 || res.status === 400) {
+            state.deadGeminiModels.add(model);
+          }
+          lastErr = new Error(`Gemini ${model} HTTP ${res.status}`);
+          continue;
+        }
+        const payload = await res.json();
+        const parsed = parseGeminiCandidateJson(payload);
+        state.activeGeminiModel = model;
+        return parsed;
+      } catch (err) {
+        lastErr = err;
+        continue;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+  }
+
+  const settings = state.watchlistsConfig?.settings || {};
+  const supaUrl = String(settings.supabaseUrl || '').replace(/\/+$/, '');
+  const supaKey = String(settings.supabasePublishableKey || '').trim();
+  if (supaUrl && supaKey && state.edgeGeminiAvailable !== false) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 20_000);
     try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+      const edgeRes = await fetch(`${supaUrl}/functions/v1/gemini-analyze`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        signal: ctrl.signal,
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: supaKey
+        },
         body: JSON.stringify({
           contents: [{ parts }],
           generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
         })
       });
-      if (!res.ok) {
-        lastErr = new Error(`Gemini ${model} HTTP ${res.status}`);
-        continue;
+      if (edgeRes.status === 404) {
+        state.edgeGeminiAvailable = false;
+        state.edgeGeminiChecked = true;
+        updateAnalyzerGeminiStatusUi();
+        throw new Error('Supabase Edge Function gemini-analyze není nasazená');
       }
-      const payload = await res.json();
-      const respParts = payload?.candidates?.[0]?.content?.parts || [];
-      const rawJson = (
-        respParts.find((p) => !p.thought && typeof p.text === 'string')?.text
-        || respParts.find((p) => typeof p.text === 'string')?.text
-        || ''
-      )
-        .replace(/^```json\s*/i, '')
-        .replace(/^```\s*/i, '')
-        .replace(/```\s*$/i, '')
-        .trim();
-      const parsed = JSON.parse(rawJson);
-      if (!parsed || typeof parsed !== 'object') {
-        lastErr = new Error(`Gemini ${model} neplatný JSON`);
-        continue;
+      const payload = await edgeRes.json().catch(() => ({}));
+      if (!edgeRes.ok) {
+        throw new Error(payload?.error || `Supabase Gemini HTTP ${edgeRes.status}`);
       }
-      return parsed;
+      state.edgeGeminiAvailable = true;
+      state.edgeGeminiChecked = true;
+      updateAnalyzerGeminiStatusUi();
+      return parseGeminiCandidateJson(payload);
     } catch (err) {
       lastErr = err;
-      continue;
+    } finally {
+      clearTimeout(timer);
     }
   }
+
   throw lastErr || new Error('Gemini API nedostupné');
 }
 
@@ -1750,6 +1935,9 @@ async function callGeminiVisionForPhotos(photos, apiKey) {
   "price": číslo nebo null,
   "currency": "CZK | EUR | USD",
   "description": "všechny čitelné parametry z obrázku (CPU, GPU, RAM, SSD, zdroj, nebo značka, model, ročník, mth) + popis toho, co je na fotce",
+  "winterPriceCzk": reálná prodejní cena v zimě (XI-II) v Kč nebo null,
+  "springPriceCzk": reálná prodejní cena na jaře (III-VI) v Kč nebo null,
+  "seasonalNoteCs": "stručně zima vs. jaro pro tuto položku (max 140 znaků) nebo null",
   "visualConditionNote": "stručné zhodnocení vzhledu a kompletnosti z fotky česky (např. zda je na fotce opravdu celé PC nebo jen grafika, stav plastů/kol/motoru u motorky, případná opotřebení)"
 }`
   });
@@ -1763,10 +1951,14 @@ async function analyzeAttachedPhotos() {
   const priceEl = document.getElementById('az-price');
   const curEl = document.getElementById('az-currency');
   const modeEl = document.getElementById('az-mode');
-  const geminiKey = (document.getElementById('az-gemini-key')?.value.trim() || localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+  const geminiKey = getLocalGeminiKey();
+  if (!geminiKey && !state.edgeGeminiChecked) {
+    await probeGeminiEdgeAvailability();
+    updateAnalyzerGeminiStatusUi();
+  }
 
-  if (geminiKey) {
-    setAnalyzerPhotoStatus('Gemini AI analyzuje fotku (text + vzhled)…');
+  if (geminiKey || state.edgeGeminiAvailable === true) {
+    setAnalyzerPhotoStatus('Gemini AI analyzuje fotku (text + vzhled + sezóna)…');
     try {
       const vision = await callGeminiVisionForPhotos(state.analyzerPhotos, geminiKey);
       if (vision.mode && ['pc_flip', 'moto_cross', 'general'].includes(vision.mode) && modeEl) {
@@ -1781,13 +1973,16 @@ async function analyzeAttachedPhotos() {
       state.analyzerPhotoNote = vision.visualConditionNote || 'Fotka vyhodnocena přes Gemini Vision.';
       const activeMode = modeEl?.value || 'pc_flip';
       const activePrice = Number.parseFloat(priceEl?.value || '') || null;
-      const sig = `${activeMode}|${activePrice}|${(textEl?.value || '').trim().slice(0, 200)}|${state.analyzerPhotos.length}`;
+      const sig = `${activeMode}|${activePrice}|${document.getElementById('az-age-days')?.value ?? ''}|${(textEl?.value || '').trim().slice(0, 200)}|${state.analyzerPhotos.length}`;
       state.analyzerAiResult = {
         sig,
         data: {
           isRedFlag: false,
           visualAssessment: 'Neuvedeno',
           verdictHint: null,
+          winterPriceCzk: vision.winterPriceCzk ?? null,
+          springPriceCzk: vision.springPriceCzk ?? null,
+          seasonalNoteCs: vision.seasonalNoteCs ?? null,
           noteCs: vision.visualConditionNote || 'Zkontrolováno přes Gemini Vision.'
         }
       };
@@ -1885,7 +2080,7 @@ async function callGeminiAnalyzerCheck(listing, mode, evalRes, apiKey, photos = 
     ? `\nStáří inzerátu: ${ageMeta.ageText}${ageMeta.isStaleMegaRedFlag ? ' — POZOR: vychází extrémně levně, přesto visí dlouho bez kupce!' : ageMeta.isNegotiable ? ' — leží déle, lze smlouvat.' : ''}`
     : '';
   parts.push({
-    text: `Jsi český expert na bazarové PC a cross motorky. Zkontroluj inzerát (text, cenu, stáří i případnou fotku) v režimu "${mode}". Pokud vychází nápadně levně a přitom visí týdny či měsíce (skrytá vada/podvod/záloha), nastav isRedFlag: true.
+    text: `Jsi český expert na bazarové PC a cross/enduro motorky v ČR. Zkontroluj inzerát (text, cenu, stáří i případnou fotku) v režimu "${mode}". Zvlášť uveď reálnou prodejní cenu v zimě (XI–II) oproti jaru/sezóně (III–VI), protože u motorek i sezónního zboží se ceny mezi zimou a jarem výrazně liší. Pokud je inzerát podezřele levný a visí týdny či měsíce (skrytá vada/podvod/záloha), nastav isRedFlag: true.
 Titulek: ${listing.title}
 Cena: ${evalRes.buyPriceCzk ?? 'neuvedena'} Kč${ageLine}
 Popis: ${(listing.description || '').slice(0, 1200)}
@@ -1896,6 +2091,9 @@ Vrať POUZE čistý JSON:
   "isRedFlag": boolean,
   "visualAssessment": "Výborný / zachovalý" | "Běžné opotřebení" | "Horší vzhled / kosmetika" | "Neuvedeno",
   "verdictHint": "stručné doporučení max 40 znaků nebo null",
+  "winterPriceCzk": reálná prodejní cena v zimě (XI-II) v Kč nebo null,
+  "springPriceCzk": reálná prodejní cena na jaře (III-VI) v Kč nebo null,
+  "seasonalNoteCs": "za kolik a proč se liší prodej v zimě vs. na jaře (max 160 znaků)",
   "noteCs": "stručná kontrola rizik, stavu z fotky a reálnosti ceny česky (max 220 znaků)"
 }`
   });
@@ -1984,6 +2182,14 @@ function runQuickAnalyzer({ withAi = false } = {}) {
       ...evalRes,
       analysisProvider: 'gemini',
       aiNote: ai.noteCs || null,
+      seasonalPricing: mergeSeasonalAiEstimate(
+        evalRes.seasonalPricing,
+        ai.winterPriceCzk,
+        ai.springPriceCzk,
+        ai.seasonalNoteCs,
+        evalRes.buyPriceCzk,
+        'gemini'
+      ),
       score: ai.isRedFlag ? Math.min(evalRes.score ?? 50, 35) : evalRes.score,
       recommendation: ai.isRedFlag ? 'Nevýhodné / Riziko' : (ai.verdictHint || evalRes.recommendation),
       visualCondition: (mode === 'moto_cross' && ai.visualAssessment && !/neuvedeno/i.test(ai.visualAssessment))
@@ -1995,7 +2201,9 @@ function runQuickAnalyzer({ withAi = false } = {}) {
   state.lastAnalyzerResult = { listing, evalRes, mode };
   saveBtn.classList.toggle('hidden', Boolean(evalRes.filteredOut));
 
-  const geminiKey = (document.getElementById('az-gemini-key')?.value.trim() || localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+  const geminiKey = getLocalGeminiKey();
+  const canTryAi = Boolean(geminiKey || state.edgeGeminiAvailable !== false);
+  const needsAiRun = withAi && (!state.analyzerAiResult || state.analyzerAiResult.sig !== aiSig);
   const ageMeta = evalRes.listingAge;
   const ageBanner = ageMeta && (ageMeta.note || Number.isFinite(ageMeta.ageDays))
     ? `<div class="deal-age-banner ${escapeHtml(ageMeta.badgeVariant || 'neutral')}" style="margin-top:10px"><strong>${ageMeta.isStaleMegaRedFlag ? 'Pozor na stáří inzerátu:' : ageMeta.isNegotiable ? 'Prostor pro smlouvání:' : `Stáří (${escapeHtml(ageMeta.ageText)}):`}</strong> ${escapeHtml(ageMeta.note || ageMeta.badgeText || ageMeta.ageText)}</div>`
@@ -2005,9 +2213,11 @@ function runQuickAnalyzer({ withAi = false } = {}) {
     : '';
   const aiNoteBanner = evalRes.aiNote
     ? `<div class="deal-ai-note" style="margin-top:10px"><strong>Gemini AI kontrola:</strong> ${escapeHtml(evalRes.aiNote)}</div>`
-    : (withAi && geminiKey && (!state.analyzerAiResult || state.analyzerAiResult.sig !== aiSig)
-      ? `<div class="deal-ai-note" id="az-ai-pending" style="margin-top:10px"><strong>Gemini AI:</strong> Prověřuji text i fotku přes Gemini 3.5 Flash…</div>`
-      : '');
+    : (needsAiRun && canTryAi
+      ? `<div class="deal-ai-note" id="az-ai-pending" style="margin-top:10px"><strong>Gemini AI:</strong> Prověřuji text, fotku i sezónní cenu (zima vs. jaro)…</div>`
+      : (needsAiRun && !canTryAi
+        ? `<div class="deal-ai-note" id="az-ai-pending" style="margin-top:10px"><strong>Gemini AI nepřipojeno v prohlížeči:</strong> Zobrazený zimní/jarní výpočet níže vychází z ČR sezónního modelu. Pro zapnutí živé Gemini kontroly nasadit Supabase Edge Function <code>gemini-analyze</code> (přidej <code>SUPABASE_ACCESS_TOKEN</code> do Secrets) nebo vlož klíč do pole níže.</div>`
+        : ''));
 
   const photoBesideVerdict = previewImg
     ? `<div class="az-verdict-photo"><img src="${escapeHtml(previewImg)}" alt="${escapeHtml(title)}" referrerpolicy="no-referrer"></div>`
@@ -2124,6 +2334,7 @@ function runQuickAnalyzer({ withAi = false } = {}) {
           </tbody>
         </table>
       </div>
+      ${renderSeasonalComparisonBox(evalRes)}
       ${renderMarketCompsBox(evalRes)}
     `;
   } else {
@@ -2154,11 +2365,12 @@ function runQuickAnalyzer({ withAi = false } = {}) {
           </tbody>
         </table>
       </div>
+      ${renderSeasonalComparisonBox(evalRes)}
       ${renderMarketCompsBox(evalRes)}
     `;
   }
 
-  if (withAi && geminiKey && (!state.analyzerAiResult || state.analyzerAiResult.sig !== aiSig)) {
+  if (needsAiRun && canTryAi) {
     callGeminiAnalyzerCheck(listing, mode, evalRes, geminiKey, state.analyzerPhotos)
       .then((aiData) => {
         state.analyzerAiResult = { sig: aiSig, data: aiData };
@@ -2166,7 +2378,9 @@ function runQuickAnalyzer({ withAi = false } = {}) {
       })
       .catch((err) => {
         const pend = document.getElementById('az-ai-pending');
-        if (pend) pend.innerHTML = `<strong>Gemini AI:</strong> Kontrola selhala (${escapeHtml(err.message)}).`;
+        if (pend) {
+          pend.innerHTML = `<strong>Gemini AI:</strong> ${escapeHtml(err.message)}. Sezónní výpočet výše zůstává platný z ČR katalogu.`;
+        }
       });
   }
 }
@@ -2925,17 +3139,8 @@ function setupEventListeners() {
     }
   });
 
-  const updateGeminiUi = (keyVal) => {
-    const hasKey = Boolean(String(keyVal || '').trim());
-    const pill = document.getElementById('az-gemini-pill');
-    const st = document.getElementById('az-gemini-status');
-    if (pill) {
-      pill.textContent = hasKey ? 'Aktivní ✓' : 'Nepřipojeno';
-      pill.className = `badge ${hasKey ? 'badge-ai' : 'badge-mode'}`;
-    }
-    if (st && hasKey && !st.textContent) {
-      st.textContent = '✓ Gemini 3.5 Flash je připravený v tomto prohlížeči.';
-    }
+  const updateGeminiUi = () => {
+    updateAnalyzerGeminiStatusUi();
   };
 
   const azGeminiEl = document.getElementById('az-gemini-key');
@@ -2944,7 +3149,7 @@ function setupEventListeners() {
     try {
       const savedKey = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
       azGeminiEl.value = savedKey;
-      updateGeminiUi(savedKey);
+      updateGeminiUi();
     } catch {
       // ignore
     }
@@ -2954,13 +3159,16 @@ function setupEventListeners() {
     try {
       if (val) localStorage.setItem(GEMINI_KEY_STORAGE, val);
       else localStorage.removeItem(GEMINI_KEY_STORAGE);
-      updateGeminiUi(val);
+      state.analyzerAiResult = null;
+      updateGeminiUi();
       if (azGeminiStatusEl) {
-        azGeminiStatusEl.textContent = val ? '✓ Klíč uložen pouze lokálně — AI kontroluje texty i fotky.' : 'Klíč odstraněn — používá se bezplatné OCR & offline katalog.';
+        azGeminiStatusEl.textContent = val
+          ? '✓ Klíč uložen pouze lokálně — AI kontroluje texty, fotky i sezónní ceny.'
+          : (state.edgeGeminiAvailable ? 'Lokální klíč odstraněn — používá se automatické napojení přes Supabase.' : 'Klíč odstraněn — používá se bezplatné OCR & offline sezónní model.');
       }
       if (state.analyzerPhotos.length) {
         await analyzeAttachedPhotos();
-      } else if (val && document.getElementById('az-text')?.value.trim()) {
+      } else if ((val || state.edgeGeminiAvailable) && document.getElementById('az-text')?.value.trim()) {
         await runQuickAnalyzer({ withAi: true });
       }
     } catch {
