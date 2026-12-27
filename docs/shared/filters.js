@@ -45,9 +45,10 @@ const MOTO_HARD_DISQUALIFIERS = [
   // Skútry a mopedy
   'skutr', 'scooter', 'babetta', 'babeta', 'pionyr', 'simson', 'vespa', 'piaggio',
   'burgman', 'pcx', 'nmax', 'aerox', 'malaguti', 'keeway', 'stadion', 'mustang',
-  // Silniční a cestovní motorky (vč. silničních KTM Duke / RC / Adventure)
+  // Silniční a cestovní motorky (vč. silničních KTM Duke / RC / Adventure / SMC Supermoto)
   'silnicni', 'naked', 'supersport', 'chopper', 'cruiser', 'cafe racer', 'cestovni',
   'duke 125', 'duke 200', 'duke 390', 'duke 690', 'duke 790', 'duke 890', 'super duke', 'superduke',
+  'smc 690', 'smc-r', 'smcr', 'smc r', 'supermoto', 'motard',
   'rc 125', 'rc 390', 'rc8', 'adventure', 'cbr', 'cb500', 'cb650', 'hornet', 'bandit',
   'fazer', 'mt-07', 'mt07', 'mt-09', 'mt09', 'gsx-r', 'gsxr', 'yzf-r1', 'yzf-r6',
   'ninja', 'z750', 'z900', 'sv650', 'panigale', 'harley', 'jawa 350', 'jawa 50'
@@ -57,7 +58,9 @@ const MOTO_TITLE_PART_OR_GEAR_PATTERNS = [
   /\b(?:nahradni\s*dily|dily\s+na|dily\s+z|na\s*dily|rozprodam)\b/,
   /^(?:vyfuk|koncovka|svod|plasty|blatnik|kapotaz|sada\s+plastu|kolo|kola|rafek|rafky|pneu|pneumatika|plast|duse|motor|valec|pist|klikovka|ojnice|prevodovka|spojka|karburator|vidlice|vidlica|tlumic|tlumice|tlmic|tlmice|predne\s+tlmice|zadny\s+tlmic|snezny\s+pas|chladic|sedlo|nadrz|polepy|riditka|stator|rotor|zapalovani|cdi|starter|packa|packy|stupacky|kotouc|brzdic|kryt|stojan|retez|rozeta|helma|prilba|boty|motoboty|kalhoty|dres|kombineza|rukavice|bryle|chranic|chranice|krunyr|obleceni|vozik|nosic)\b/,
   /\b(?:helma|prilba|motoboty|boty\s+na\s+moto|kombineza|dres|chranic\s+patere|krunyr|obleceni\s+na\s+moto|snezny\s+pas|wp\s+xact\s+pro)\b/,
-  /\b(?:vyfuk\s+(?:akrapovic|fmf|hgs|pro\s*circuit)|koncovka\s+vyfuku|sada\s+plastu|predni\s+vidlice|predne\s+tlmice|zadni\s+tlumic|ladeny\s+vyfuk)\b/
+  /\b(?:vyfuk\s+(?:akrapovic|fmf|hgs|pro\s*circuit)|koncovka\s+vyfuku|sada\s+plastu|predni\s+vidlice|predne\s+tlmice|zadni\s+tlumic|ladeny\s+vyfuk)\b/,
+  /\b(?:sada\s+kol|zadni\s+kolo|predni\s+kolo|motokola|supermoto\s+kola)\b/,
+  /\b(?:kola|kolo|rafek|rafky|plasty|vyfuk|tlumice|vidlice|sedlo|nadrz|riditka|chladic|pneu)\s*$/
 ];
 
 const MOTO_DESC_PART_ONLY_PATTERNS = [

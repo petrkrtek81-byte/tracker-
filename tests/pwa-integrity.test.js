@@ -201,6 +201,9 @@ describe('PWA, GitHub Pages & Config Integrity', () => {
       'extractListingFromSbazarApi',
       'fetchListingViaBrowserCors',
       'findLocalCachedListingByUrl',
+      'evaluateSaleDifficulty',
+      'renderLiquidityBox',
+      'normalizeOcrCanvasFromSource',
     ]) {
       assert.ok(app.includes(symbol), `Chybí symbol ${symbol} v docs/app.js`);
     }

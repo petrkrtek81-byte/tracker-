@@ -203,11 +203,13 @@ export async function collectMarketComps({
 export function buildMarketCompIndex(compPool = []) {
   const index = {
     moto: {},
+    motoEntries: [],
     gpu: {},
     monitor: {},
     pcWhole: {},
     generic: []
   };
+  const seenMotoEntryIds = new Set();
 
   const pushBucket = (map, key, val) => {
     if (!key) return;
@@ -228,12 +230,20 @@ export function buildMarketCompIndex(compPool = []) {
           id: item.id,
           title: item.title,
           priceCzk: item.priceCzk,
-          year: specs.year,
-          mth: specs.mth,
+          brand: specs.brand,
+          modelLine: specs.modelLine || null,
+          bikeType: specs.bikeType || 'mx',
+          displacementCc: specs.displacementCc || null,
+          year: specs.year || null,
+          mth: specs.mth || null,
           postedDateText: item.postedDateText || '',
           source: item.source || 'bazos',
           url: item.url || null
         };
+        if (!seenMotoEntryIds.has(entry.id)) {
+          seenMotoEntryIds.add(entry.id);
+          index.motoEntries.push(entry);
+        }
         if (specs.modelLine && specs.displacementCc) {
           pushBucket(index.moto, `${specs.brand}|${specs.modelLine}|${specs.displacementCc}`, entry);
         }
@@ -307,24 +317,41 @@ export function buildMarketCompIndex(compPool = []) {
  * Vytvoří kompaktní JSON souhrn tržních benchmarků pro offline Rychlý analyzátor v PWA.
  */
 export function serializeCompIndexSummary(compIndex, meta = {}) {
-  const summarizeGroup = (group, step = 100) => {
+  const summarizeGroup = (group, step = 100, minCount = 1) => {
     const out = {};
     for (const [k, items] of Object.entries(group || {})) {
-      if (!items || items.length === 0) continue;
+      if (!items || items.length < minCount) continue;
       const stats = computeCompStats(items, { step });
-      if (stats) out[k] = stats;
+      if (stats && stats.compsCount >= minCount) out[k] = stats;
     }
     return out;
   };
+
+  const motoEntries = Array.isArray(compIndex?.motoEntries)
+    ? compIndex.motoEntries.slice(0, 350).map((e) => ({
+        id: e.id,
+        title: String(e.title || '').slice(0, 100),
+        priceCzk: Math.round(e.priceCzk),
+        brand: e.brand,
+        modelLine: e.modelLine || null,
+        bikeType: e.bikeType || 'mx',
+        displacementCc: e.displacementCc || null,
+        year: e.year || null,
+        mth: e.mth || null,
+        source: e.source || 'bazos',
+        url: e.url || null
+      }))
+    : [];
 
   return {
     generatedAt: meta.generatedAt || new Date().toISOString(),
     poolCount: meta.poolCount || 0,
     totalMarketReported: meta.totalMarketReported || 0,
-    moto: summarizeGroup(compIndex.moto, 500),
-    gpu: summarizeGroup(compIndex.gpu, 100),
-    monitor: summarizeGroup(compIndex.monitor, 100),
-    pcWhole: summarizeGroup(compIndex.pcWhole, 100)
+    motoEntries,
+    moto: summarizeGroup(compIndex.moto, 500, 3),
+    gpu: summarizeGroup(compIndex.gpu, 100, 1),
+    monitor: summarizeGroup(compIndex.monitor, 100, 1),
+    pcWhole: summarizeGroup(compIndex.pcWhole, 100, 2)
   };
 }
 

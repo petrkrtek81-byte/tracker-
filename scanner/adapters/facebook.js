@@ -4,10 +4,36 @@ import { isWtbListing, normalizeText } from '../../docs/shared/filters.js';
 
 const DEFAULT_ACTOR_ID = 'apify~facebook-marketplace-scraper';
 
+export function parseApifyTokens(...inputs) {
+  const flat = [];
+  const pushItem = (val) => {
+    if (Array.isArray(val)) {
+      for (const x of val) pushItem(x);
+      return;
+    }
+    if (typeof val !== 'string') return;
+    for (const part of val.split(/[\s,;]+/)) {
+      const clean = part.trim();
+      if (clean && !flat.includes(clean)) flat.push(clean);
+    }
+  };
+  for (const inp of inputs) pushItem(inp);
+  return flat;
+}
+
 export class FacebookMarketplaceAdapter {
   constructor(options = {}) {
     this.fetch = options.fetch || globalThis.fetch;
-    this.token = String(options.token ?? process.env.APIFY_TOKEN ?? '').trim();
+    const hasExplicitTokens = options.token !== undefined || options.tokens !== undefined;
+    this.tokens = hasExplicitTokens
+      ? parseApifyTokens(options.tokens, options.token)
+      : parseApifyTokens(process.env.APIFY_TOKENS, process.env.APIFY_TOKEN);
+    const total = this.tokens.length;
+    const startIdx = Math.max(0, Number.parseInt(options.tokenStartIndex ?? 0, 10) || 0);
+    this.tokenIndex = total > 0 ? (startIdx % total) : 0;
+    this.token = this.tokens[this.tokenIndex] || '';
+    this.nextTokenIndex = total > 0 ? ((this.tokenIndex + 1) % total) : 0;
+    this.exhaustedSlots = new Set();
     this.actorId = String(options.actorId || process.env.APIFY_ACTOR_ID || DEFAULT_ACTOR_ID).trim() || DEFAULT_ACTOR_ID;
     this.city = options.city || 'prague';
     this.timeoutMs = options.timeoutMs ?? 65_000;
@@ -18,7 +44,16 @@ export class FacebookMarketplaceAdapter {
   }
 
   hasCredentials() {
-    return Boolean(this.token);
+    return this.tokens.length > 0;
+  }
+
+  getTokenRotationMeta() {
+    return {
+      totalTokens: this.tokens.length,
+      usedSlot: this.tokens.length > 0 ? (this.tokenIndex + 1) : 0,
+      nextTokenIndex: this.nextTokenIndex,
+      exhaustedSlots: [...this.exhaustedSlots].map((i) => i + 1)
+    };
   }
 
   normalizeApifyItem(raw, rates = DEFAULT_RATES) {
@@ -152,47 +187,72 @@ export class FacebookMarketplaceAdapter {
 
   async runApifyDataset(startUrls, { resultsLimit = 4, includeListingDetails = false, rates = DEFAULT_RATES } = {}) {
     const apifyTimeoutSec = Math.max(25, Math.min(120, Math.floor((this.timeoutMs - 5000) / 1000)));
-    const endpoint = `https://api.apify.com/v2/acts/${encodeURIComponent(this.actorId)}/run-sync-get-dataset-items?token=${encodeURIComponent(this.token)}&timeout=${apifyTimeoutSec}`;
-
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
-    let res;
-    try {
-      res = await this.fetch(endpoint, {
-        method: 'POST',
-        signal: controller.signal,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          startUrls: startUrls.map((url) => ({ url })),
-          resultsLimit,
-          includeListingDetails: Boolean(includeListingDetails)
-        })
-      });
-    } finally {
-      clearTimeout(timer);
+    const totalTokens = this.tokens.length;
+    if (totalTokens === 0) {
+      throw new Error('Chybí APIFY_TOKEN');
     }
 
-    if (!res.ok) {
-      let errDetail = '';
+    let lastError = null;
+    for (let attempt = 0; attempt < totalTokens; attempt++) {
+      const slotIdx = (this.tokenIndex + attempt) % totalTokens;
+      const activeToken = this.tokens[slotIdx];
+      const endpoint = `https://api.apify.com/v2/acts/${encodeURIComponent(this.actorId)}/run-sync-get-dataset-items?token=${encodeURIComponent(activeToken)}&timeout=${apifyTimeoutSec}`;
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+      let res;
       try {
-        const bodyText = typeof res.text === 'function' ? await res.text() : '';
-        errDetail = bodyText ? ` (${bodyText.slice(0, 140).replace(/\s+/g, ' ')})` : '';
-      } catch {
-        // ignore
+        res = await this.fetch(endpoint, {
+          method: 'POST',
+          signal: controller.signal,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            startUrls: startUrls.map((url) => ({ url })),
+            resultsLimit,
+            includeListingDetails: Boolean(includeListingDetails)
+          })
+        });
+      } finally {
+        clearTimeout(timer);
       }
-      throw new Error(`Apify HTTP ${res.status}${errDetail}`);
+
+      if (!res.ok) {
+        let errDetail = '';
+        try {
+          const bodyText = typeof res.text === 'function' ? await res.text() : '';
+          errDetail = bodyText ? ` (${bodyText.slice(0, 140).replace(/\s+/g, ' ')})` : '';
+        } catch {
+          // ignore
+        }
+        const errMsg = `Apify HTTP ${res.status}${errDetail}`;
+        lastError = new Error(errMsg);
+
+        const isTokenOrQuotaError = [401, 402, 403, 429].includes(res.status) ||
+          /(?:credit|limit|exceeded|insufficient|usage|token|quota)/i.test(errDetail);
+        if (isTokenOrQuotaError && attempt + 1 < totalTokens) {
+          this.exhaustedSlots.add(slotIdx);
+          continue;
+        }
+        throw lastError;
+      }
+
+      this.tokenIndex = slotIdx;
+      this.token = activeToken;
+      this.nextTokenIndex = (slotIdx + 1) % totalTokens;
+
+      const dataset = await res.json();
+      const rows = Array.isArray(dataset) ? dataset : [];
+      const collected = new Map();
+      for (const row of rows) {
+        const normalized = this.normalizeApifyItem(row, rates);
+        if (normalized && normalized.title && !collected.has(normalized.id)) {
+          collected.set(normalized.id, normalized);
+        }
+      }
+      return [...collected.values()];
     }
 
-    const dataset = await res.json();
-    const rows = Array.isArray(dataset) ? dataset : [];
-    const collected = new Map();
-    for (const row of rows) {
-      const normalized = this.normalizeApifyItem(row, rates);
-      if (normalized && normalized.title && !collected.has(normalized.id)) {
-        collected.set(normalized.id, normalized);
-      }
-    }
-    return [...collected.values()];
+    throw lastError || new Error('Všechny Apify tokeny selhaly');
   }
 
   async searchWatchlist(watchlist, context = {}) {
@@ -215,6 +275,7 @@ export class FacebookMarketplaceAdapter {
         items: [],
         prefilledUrls,
         checkedIds: [],
+        tokenMeta: this.getTokenRotationMeta(),
         warnings: []
       };
     }
@@ -226,6 +287,7 @@ export class FacebookMarketplaceAdapter {
         items: [],
         prefilledUrls: [],
         checkedIds: [],
+        tokenMeta: this.getTokenRotationMeta(),
         warnings: []
       };
     }
@@ -271,6 +333,7 @@ export class FacebookMarketplaceAdapter {
           checkedIds,
           skippedSeenCount: cards.length - newCards.length,
           prefilledUrls,
+          tokenMeta: this.getTokenRotationMeta(),
           warnings: []
         };
       }
@@ -289,6 +352,7 @@ export class FacebookMarketplaceAdapter {
         checkedIds: items.map((i) => i.id),
         skippedSeenCount: items.length - filteredItems.length,
         prefilledUrls,
+        tokenMeta: this.getTokenRotationMeta(),
         warnings: []
       };
     } catch (err) {
@@ -298,6 +362,7 @@ export class FacebookMarketplaceAdapter {
         items: [],
         checkedIds: [],
         prefilledUrls,
+        tokenMeta: this.getTokenRotationMeta(),
         warnings: [`Facebook/Apify: ${err.message}`]
       };
     }

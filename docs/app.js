@@ -1,5 +1,5 @@
 import { DEFAULT_RATES, formatCzk, parsePriceFromText } from './shared/currency.js';
-import { evaluateListing, mergeSeasonalAiEstimate } from './shared/valuation.js';
+import { evaluateListing, evaluateSaleDifficulty, mergeSeasonalAiEstimate } from './shared/valuation.js';
 import { analyzeListingAge, formatAgeText } from './shared/listingAge.js';
 import {
   cleanOcrListingText,
@@ -787,7 +787,11 @@ function renderDealCard(deal) {
     ? `<span class="price-foreign">${escapeHtml(deal.originalAmount)} ${escapeHtml(deal.currency)}${deal.shippingCzk ? ` (+${formatCzk(deal.shippingCzk)} doprava)` : ''}</span>`
     : '';
   const compsChip = e.marketComps?.compsCount
-    ? `<span class="spec-chip"><strong>Porovnáno:</strong> ${e.marketComps.compsCount} stejných (${formatCzk(e.marketComps.minCzk)}–${formatCzk(e.marketComps.maxCzk)})</span>`
+    ? `<span class="spec-chip"><strong>Porovnáno:</strong> ${e.marketComps.compsCount} ${e.marketComps.matchTier === 'peer_class_year' ? 'podobných r.v.' : 'stejných'} (${formatCzk(e.marketComps.minCzk)}–${formatCzk(e.marketComps.maxCzk)})</span>`
+    : '';
+  const liq = e.resaleLiquidity || (typeof evaluateSaleDifficulty === 'function' ? evaluateSaleDifficulty(e) : null);
+  const liqChip = liq
+    ? `<span class="spec-chip liquidity-chip liquidity-${escapeHtml(liq.level)}" title="${escapeHtml(liq.reasonCs || '')}"><strong>Prodej:</strong> ${escapeHtml(liq.badgeLabel)} (${escapeHtml(liq.estimatedDaysText)})</span>`
     : '';
 
   let verdictHtml = '';
@@ -818,6 +822,7 @@ function renderDealCard(deal) {
         <span class="spec-chip"><strong>GPU:</strong> ${escapeHtml(gpu)}</span>
         <span class="spec-chip"><strong>RAM:</strong> ${escapeHtml(ram)}</span>
         <span class="spec-chip"><strong>Disk:</strong> ${escapeHtml(ssd)}</span>
+        ${liqChip}
         ${compsChip}
       </div>
       <div class="pc-compare-mini">
@@ -863,6 +868,7 @@ function renderDealCard(deal) {
         <span class="spec-chip"><strong>Nájezd:</strong> ${e.mth ? `${e.mth} mth` : 'neuvedeno'}</span>
         <span class="spec-chip ${visualCls}"><strong>Vzhled:</strong> ${escapeHtml(e.visualCondition || 'neuveden')}</span>
         <span class="spec-chip ${mechCls}"><strong>Stav:</strong> ${escapeHtml(e.mechanicalCondition || 'neuveden')}</span>
+        ${liqChip}
         ${compsChip}
       </div>
       <div class="pc-compare-mini">
@@ -902,6 +908,7 @@ function renderDealCard(deal) {
     bodyHtml = `
       <div class="specs-chips">
         ${e.subjectLabel ? `<span class="spec-chip"><strong>Produkt:</strong> ${escapeHtml(e.subjectLabel)}</span>` : ''}
+        ${liqChip}
         ${compsChip}
       </div>
       ${hasBench ? `
@@ -1011,12 +1018,44 @@ function renderSeasonalComparisonBox(e) {
   `;
 }
 
+function getLiquidityMeta(e) {
+  if (!e) return null;
+  return e.resaleLiquidity || (typeof evaluateSaleDifficulty === 'function' ? evaluateSaleDifficulty(e) : null);
+}
+
+function renderLiquidityBox(e) {
+  const liq = getLiquidityMeta(e);
+  if (!liq) return '';
+  return `
+    <div class="liquidity-box liquidity-${escapeHtml(liq.level)}">
+      <div class="liquidity-box-head">
+        <strong class="small">Jak těžké bude prodat</strong>
+        <span class="spec-chip liquidity-chip liquidity-${escapeHtml(liq.level)}">${escapeHtml(liq.badgeLabel)} · ${escapeHtml(liq.estimatedDaysText)}</span>
+      </div>
+      <div class="muted small">${escapeHtml(liq.reasonCs)}</div>
+    </div>
+  `;
+}
+
 function renderMarketCompsBox(e) {
   const mc = e?.marketComps;
-  if (!mc || !mc.compsCount) return '';
+  if (!mc || !mc.compsCount) {
+    if (e?.mode === 'moto_cross') {
+      return `
+        <div class="deal-ai-note" style="margin-top:12px">
+          <strong>Srovnání ostatních cen na trhu:</strong> V podobném ročníku je na trhu málo stejných nebo příbuzných kusů (jediný kus se proti sobě neporovnává). Cena vychází z ČR katalogové křivky pro daný rok výroby.
+        </div>
+      `;
+    }
+    return '';
+  }
+  const countWord = mc.matchTier === 'peer_class_year' ? 'podobných r.v.' : 'stejných';
   const sampleRows = (mc.samples || []).map((s) => `
     <tr>
-      <td>${s.url ? `<a href="${escapeHtml(safeExternalUrl(s.url))}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.title)}</a>` : escapeHtml(s.title)}</td>
+      <td>
+        ${s.url ? `<a href="${escapeHtml(safeExternalUrl(s.url))}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.title)}</a>` : escapeHtml(s.title)}
+        ${s.year ? `<span class="muted small"> (r.v. ${s.year})</span>` : ''}
+      </td>
       <td>${escapeHtml(SOURCE_LABELS[s.source] || s.source || 'trh')}</td>
       <td class="num"><strong>${formatCzk(s.priceCzk)}</strong></td>
     </tr>
@@ -1026,7 +1065,7 @@ function renderMarketCompsBox(e) {
     <div style="margin-top:14px">
       <strong class="small">Srovnání ostatních cen na trhu (${escapeHtml(mc.matchScopeLabel || 'stejné nabídky')}):</strong>
       <div class="specs-chips" style="margin:6px 0 8px">
-        <span class="spec-chip"><strong>Porovnáno:</strong> ${mc.compsCount} stejných</span>
+        <span class="spec-chip"><strong>Porovnáno:</strong> ${mc.compsCount} ${countWord}</span>
         <span class="spec-chip"><strong>Rozpětí:</strong> ${formatCzk(mc.minCzk)} – ${formatCzk(mc.maxCzk)}</span>
         <span class="spec-chip"><strong>Medián trhu:</strong> ${formatCzk(mc.medianCzk)}</span>
         <span class="spec-chip"><strong>100% prodej (-20 %):</strong> ${formatCzk(mc.quickSalePriceCzk)}</span>
@@ -1099,6 +1138,7 @@ function renderPcBreakdownHtml(e) {
         </tfoot>
       </table>
     </div>
+    ${renderLiquidityBox(e)}
     ${renderSeasonalComparisonBox(e)}
     ${renderMarketCompsBox(e)}
   `;
@@ -1118,6 +1158,7 @@ function openDealModal(dealId) {
   `;
   document.getElementById('modal-title').textContent = deal.title;
 
+  const liq = getLiquidityMeta(e);
   let evalBlock = '';
   if (deal.mode === 'pc_flip') {
     evalBlock = renderPcBreakdownHtml(e);
@@ -1135,10 +1176,12 @@ function openDealModal(dealId) {
             <tr><td>Cena v inzerátu</td><td class="num"><strong>${formatCzk(e.buyPriceCzk)}</strong></td></tr>
             <tr><td>Tržní medián ČR</td><td class="num">${formatCzk(e.marketAvgCzk)}</td></tr>
             <tr><td><strong>Prodá se hned (-20 %)</strong></td><td class="num"><strong style="color:var(--highlight)">${formatCzk(e.quickSalePriceCzk)}</strong></td></tr>
+            ${liq ? `<tr><td>Obtížnost prodeje</td><td class="num"><strong>${escapeHtml(liq.badgeLabel)} (${escapeHtml(liq.estimatedDaysText)})</strong></td></tr>` : ''}
             <tr><td>Verdikt</td><td class="num"><strong>${escapeHtml(e.recommendation || '—')}</strong></td></tr>
           </tbody>
         </table>
       </div>
+      ${renderLiquidityBox(e)}
       ${renderSeasonalComparisonBox(e)}
       ${renderMarketCompsBox(e)}
     `;
@@ -1151,10 +1194,12 @@ function openDealModal(dealId) {
             <tr><td>Cena v inzerátu</td><td class="num"><strong>${formatCzk(e.buyPriceCzk)}</strong></td></tr>
             ${e.marketMedianCzk ? `<tr><td>Tržní medián v ČR</td><td class="num">${formatCzk(e.marketMedianCzk)}</td></tr>` : ''}
             ${e.quickSalePriceCzk ? `<tr><td><strong>Prodá se hned (-20 %)</strong></td><td class="num"><strong style="color:var(--highlight)">${formatCzk(e.quickSalePriceCzk)}</strong></td></tr>` : ''}
+            ${liq ? `<tr><td>Obtížnost prodeje</td><td class="num"><strong>${escapeHtml(liq.badgeLabel)} (${escapeHtml(liq.estimatedDaysText)})</strong></td></tr>` : ''}
             <tr><td>Verdikt</td><td class="num"><strong>${escapeHtml(e.recommendation || '—')}</strong></td></tr>
           </tbody>
         </table>
       </div>
+      ${renderLiquidityBox(e)}
       ${renderSeasonalComparisonBox(e)}
       ${renderMarketCompsBox(e)}
     `;
@@ -1600,6 +1645,35 @@ function loadTesseractGlobal() {
   return tesseractLoaderPromise;
 }
 
+function normalizeOcrCanvasFromSource(srcCanvas, sx, sy, sw, sh, dstW, dstH, isDarkMode, txtFloor, bgCeil) {
+  const pad = 24;
+  const out = document.createElement('canvas');
+  out.width = dstW + pad * 2;
+  out.height = dstH + pad * 2;
+  const octx = out.getContext('2d');
+  octx.fillStyle = '#ffffff';
+  octx.fillRect(0, 0, out.width, out.height);
+  octx.imageSmoothingEnabled = true;
+  octx.imageSmoothingQuality = 'high';
+  octx.drawImage(srcCanvas, sx, sy, sw, sh, pad, pad, dstW, dstH);
+
+  const imgData = octx.getImageData(pad, pad, dstW, dstH);
+  const px = imgData.data;
+  const span = Math.max(36, bgCeil - txtFloor);
+  const gamma = isDarkMode ? 1.45 : 1.25;
+  for (let i = 0; i < px.length; i += 4) {
+    let lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+    if (isDarkMode) lum = 255 - lum;
+    const norm = Math.max(0, Math.min(1, (lum - txtFloor) / span));
+    const c = Math.round(Math.pow(norm, gamma) * 255);
+    px[i] = c;
+    px[i + 1] = c;
+    px[i + 2] = c;
+  }
+  octx.putImageData(imgData, pad, pad);
+  return out.toDataURL('image/png');
+}
+
 function fileToResizedPhoto(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -1629,45 +1703,76 @@ function fileToResizedPhoto(file) {
 
         let avgLuma = 128;
         let darkRatio = 0;
+        let p02 = 10;
+        let p35 = 220;
+        let p75 = 60;
+        let p98 = 240;
         try {
-          const sample = thumbCtx.getImageData(0, 0, thumbW, thumbH).data;
+          const yStart = thumbH >= 80 ? Math.floor(thumbH * 0.30) : 0;
+          const sample = thumbCtx.getImageData(0, yStart, thumbW, thumbH - yStart).data;
+          const hist = new Uint32Array(256);
           let sum = 0;
           let darkPixels = 0;
           const totalPixels = Math.max(1, sample.length / 4);
           for (let i = 0; i < sample.length; i += 4) {
-            const lum = 0.299 * sample[i] + 0.587 * sample[i + 1] + 0.114 * sample[i + 2];
+            const lum = Math.max(0, Math.min(255, Math.round(0.299 * sample[i] + 0.587 * sample[i + 1] + 0.114 * sample[i + 2])));
             sum += lum;
-            if (lum < 85) darkPixels++;
+            hist[lum]++;
+            if (lum < 95) darkPixels++;
           }
           avgLuma = Math.round(sum / totalPixels);
           darkRatio = darkPixels / totalPixels;
+
+          let acc = 0;
+          for (let b = 0; b < 256; b++) {
+            acc += hist[b];
+            if (acc <= totalPixels * 0.02) p02 = b;
+            if (acc <= totalPixels * 0.35) p35 = b;
+            if (acc <= totalPixels * 0.75) p75 = b;
+            if (acc <= totalPixels * 0.98) p98 = b;
+          }
         } catch {
           // ignore
         }
 
-        const isDarkMode = avgLuma < 110 || darkRatio > 0.55;
+        const isDarkMode = avgLuma < 108 || darkRatio > 0.54;
+        const darkBgCutoff = Math.min(115, Math.max(58, p75 + 22));
+        const darkTextTop = Math.max(175, p98 - 10);
+        const txtFloor = isDarkMode
+          ? Math.max(0, 255 - darkTextTop)
+          : Math.min(95, Math.max(20, p02 + 25));
+        const bgCeil = isDarkMode
+          ? Math.min(245, 255 - darkBgCutoff)
+          : Math.max(185, Math.min(245, p35 - 15));
+
         let ocrDataUrl = null;
+        let ocrBottomDataUrl = null;
         try {
-          const ocrCanvas = document.createElement('canvas');
-          ocrCanvas.width = width;
-          ocrCanvas.height = height;
-          const ocrCtx = ocrCanvas.getContext('2d');
-          ocrCtx.drawImage(canvas, 0, 0);
-          const imgData = ocrCtx.getImageData(0, 0, width, height);
-          const px = imgData.data;
-          const contrast = isDarkMode ? 1.6 : 1.45;
-          for (let i = 0; i < px.length; i += 4) {
-            let lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
-            if (isDarkMode) lum = 255 - lum;
-            const c = Math.max(0, Math.min(255, Math.round((lum - 128) * contrast + 135)));
-            px[i] = c;
-            px[i + 1] = c;
-            px[i + 2] = c;
+          const ocrUpscale = width < 950 ? Math.min(1.4, 1200 / Math.max(1, width)) : 1;
+          const ocrW = Math.round(width * ocrUpscale);
+          const ocrH = Math.round(height * ocrUpscale);
+          ocrDataUrl = normalizeOcrCanvasFromSource(canvas, 0, 0, width, height, ocrW, ocrH, isDarkMode, txtFloor, bgCeil);
+
+          if (height >= width * 1.28 && height >= 750) {
+            const cropY = Math.floor(height * 0.25);
+            const cropH = height - cropY;
+            const bottomScale = width < 1100 ? Math.min(1.5, 1300 / Math.max(1, width)) : 1;
+            ocrBottomDataUrl = normalizeOcrCanvasFromSource(
+              canvas,
+              0,
+              cropY,
+              width,
+              cropH,
+              Math.round(width * bottomScale),
+              Math.round(cropH * bottomScale),
+              isDarkMode,
+              txtFloor,
+              bgCeil
+            );
           }
-          ocrCtx.putImageData(imgData, 0, 0);
-          ocrDataUrl = ocrCanvas.toDataURL('image/png');
         } catch {
           ocrDataUrl = null;
+          ocrBottomDataUrl = null;
         }
 
         const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
@@ -1680,6 +1785,7 @@ function fileToResizedPhoto(file) {
           mimeType: 'image/jpeg',
           dataUrl,
           ocrDataUrl: ocrDataUrl || dataUrl,
+          ocrBottomDataUrl,
           thumbDataUrl: thumbCanvas.toDataURL('image/jpeg', 0.72)
         });
       };
@@ -2273,27 +2379,40 @@ async function analyzeAttachedPhotos() {
 
     for (let i = 0; i < state.analyzerPhotos.length; i++) {
       const photo = state.analyzerPhotos[i];
-      const primarySrc = photo.ocrDataUrl || photo.dataUrl;
-      const out = await Tesseract.recognize(primarySrc, 'ces+eng', {
-        logger: (m) => {
-          if (m.status === 'recognizing text' && Number.isFinite(m.progress)) {
-            setAnalyzerPhotoStatus(`Čtu text z fotky ${i + 1}/${state.analyzerPhotos.length}… ${Math.round(m.progress * 100)} %`);
-          }
-        }
-      });
-      let bestRaw = String(out?.data?.text || '');
-      let cleanOcr = cleanOcrListingText(bestRaw);
+      const candidates = [
+        photo.ocrDataUrl,
+        photo.ocrBottomDataUrl,
+        photo.dataUrl
+      ].filter((src, idx, arr) => Boolean(src) && arr.indexOf(src) === idx);
 
-      if (alnumLen(cleanOcr) < 25 && photo.dataUrl && primarySrc !== photo.dataUrl) {
-        setAnalyzerPhotoStatus(`Zkouším druhý průchod OCR ${i + 1}/${state.analyzerPhotos.length}…`);
-        const altOut = await Tesseract.recognize(photo.dataUrl, 'ces+eng');
-        const altRaw = String(altOut?.data?.text || '');
-        const altClean = cleanOcrListingText(altRaw);
-        if (alnumLen(altClean) > alnumLen(cleanOcr)) {
-          cleanOcr = altClean;
-          bestRaw = altRaw;
+      let bestRaw = '';
+      let cleanOcr = '';
+      let bestScore = -1;
+
+      for (let cIdx = 0; cIdx < candidates.length; cIdx++) {
+        const src = candidates[cIdx];
+        const passLabel = cIdx === 0 ? `Čtu text z fotky ${i + 1}/${state.analyzerPhotos.length}` : `Zpřesňuji čtení (${cIdx + 1}. průchod) ${i + 1}/${state.analyzerPhotos.length}`;
+        if (cIdx > 0) setAnalyzerPhotoStatus(`${passLabel}…`);
+        const out = await Tesseract.recognize(src, 'ces+eng', {
+          logger: (m) => {
+            if (m.status === 'recognizing text' && Number.isFinite(m.progress)) {
+              setAnalyzerPhotoStatus(`${passLabel}… ${Math.round(m.progress * 100)} %`);
+            }
+          }
+        });
+        const rawCandidate = String(out?.data?.text || '');
+        const cleanCandidate = cleanOcrListingText(rawCandidate);
+        const priceBonus = /\d[\d \t.\u00a0]{0,10}\d[ \t]*(?:Kč|Kc|CZK|€|EUR)/i.test(cleanCandidate) ? 25 : 0;
+        const score = alnumLen(cleanCandidate) + priceBonus;
+        if (score > bestScore) {
+          bestScore = score;
+          bestRaw = rawCandidate;
+          cleanOcr = cleanCandidate;
         }
+        // Pokud celý snímek dal rovnou bohatý text s cenou, další průchody přeskočíme
+        if (cIdx === 0 && alnumLen(cleanOcr) >= 65 && priceBonus > 0) break;
       }
+
       if (bestRaw) rawOcrChunks.push(bestRaw);
       if (cleanOcr) recognizedChunks.push(cleanOcr);
     }
@@ -2302,7 +2421,7 @@ async function analyzeAttachedPhotos() {
     const ocrText = cleanOcrListingText(recognizedChunks.join('\n'));
     const first = state.analyzerPhotos[0];
     const lightHint = first.isDarkMode
-      ? 'tmavý režim (automatická inverze + kontrast)'
+      ? 'tmavý režim (adaptivní inverze + kontrast)'
       : first.avgLuma > 215
         ? 'světlý screenshot (+kontrast)'
         : 'optimalizovaný kontrast';
@@ -2349,11 +2468,11 @@ async function analyzeAttachedPhotos() {
           modeEl.value = 'pc_flip';
         }
       }
-      state.analyzerPhotoNote = `Vyčteno z fotky (${first.width}×${first.height} px · ${lightHint}). Chybějící parametry nebo fotku stavu nejlépe zkontroluje Gemini AI (vlož klíč níže nebo přidej SUPABASE_ACCESS_TOKEN).`;
-      setAnalyzerPhotoStatus(`✓ Přečteno z fotky (${first.width}×${first.height} · ${first.isDarkMode ? 'dark mode opraven' : 'OK'})`);
+      state.analyzerPhotoNote = `Text přečten přes lokální OCR (${first.width}×${first.height} px · ${lightHint}). Pro přesné čtení hůře čitelných fotek a zhodnocení stavu motorky z fotky vlož níže svůj Gemini klíč nebo nasaď Edge Function.`;
+      setAnalyzerPhotoStatus(`✓ Lokální OCR hotové (${first.width}×${first.height} · ${first.isDarkMode ? 'dark mode opraven' : 'OK'})`);
       runQuickAnalyzer({ withAi: true });
     } else {
-      state.analyzerPhotoNote = `Fotka nahrána (${first.width}×${first.height} px · ${lightHint}), ale OCR v ní nenašlo čitelný text — doplň název/cenu ručně nebo zapni Gemini Vision klíč níže.`;
+      state.analyzerPhotoNote = `Fotka nahrána (${first.width}×${first.height} px · ${lightHint}), ale lokální OCR nenašlo čitelný text — pokud jde o samotnou fotku stroje, zapni Gemini AI níže nebo dopiš název a cenu ručně.`;
       setAnalyzerPhotoStatus(`Fotka nahrána (${first.width}×${first.height}) · bez čitelného textu`);
       runQuickAnalyzer();
     }
@@ -2604,6 +2723,7 @@ function runQuickAnalyzer({ withAi = false } = {}) {
       <div style="margin-top:12px">${renderPcBreakdownHtml(evalRes)}</div>
     `;
   } else if (mode === 'moto_cross') {
+    const liq = getLiquidityMeta(evalRes);
     const recCls = evalRes.isNonRunning || evalRes.recommendation === 'Předražené' || evalRes.recommendation === 'Nevýhodné / Riziko'
       ? 'bad'
       : evalRes.recommendation === 'Výhodná koupě' || evalRes.recommendation === 'Dobrá cena'
@@ -2639,13 +2759,16 @@ function runQuickAnalyzer({ withAi = false } = {}) {
             <tr><td>Cena v inzerátu</td><td class="num"><strong>${formatCzk(evalRes.buyPriceCzk)}</strong></td></tr>
             <tr><td>Tržní medián ČR</td><td class="num">${formatCzk(evalRes.marketAvgCzk)}</td></tr>
             <tr><td><strong>Prodá se hned (-20 %)</strong></td><td class="num"><strong style="color:var(--highlight)">${formatCzk(evalRes.quickSalePriceCzk)}</strong></td></tr>
+            ${liq ? `<tr><td>Obtížnost prodeje</td><td class="num"><strong>${escapeHtml(liq.badgeLabel)} (${escapeHtml(liq.estimatedDaysText)})</strong></td></tr>` : ''}
           </tbody>
         </table>
       </div>
+      ${renderLiquidityBox(evalRes)}
       ${renderSeasonalComparisonBox(evalRes)}
       ${renderMarketCompsBox(evalRes)}
     `;
   } else {
+    const liq = getLiquidityMeta(evalRes);
     const recCls = evalRes.score >= 75 ? 'good' : evalRes.score >= 55 ? 'warn' : 'bad';
     const genProfit = Number.isFinite(evalRes.quickSaleSavingsCzk)
       ? (evalRes.quickSaleSavingsCzk >= 0
@@ -2669,10 +2792,12 @@ function runQuickAnalyzer({ withAi = false } = {}) {
             <tr><td>Cena v inzerátu</td><td class="num"><strong>${formatCzk(evalRes.buyPriceCzk)}</strong></td></tr>
             ${evalRes.marketMedianCzk ? `<tr><td>Tržní medián ČR</td><td class="num">${formatCzk(evalRes.marketMedianCzk)}</td></tr>` : ''}
             ${evalRes.quickSalePriceCzk ? `<tr><td><strong>Prodá se hned (-20 %)</strong></td><td class="num"><strong style="color:var(--highlight)">${formatCzk(evalRes.quickSalePriceCzk)}</strong></td></tr>` : ''}
+            ${liq ? `<tr><td>Obtížnost prodeje</td><td class="num"><strong>${escapeHtml(liq.badgeLabel)} (${escapeHtml(liq.estimatedDaysText)})</strong></td></tr>` : ''}
             <tr><td>Verdikt</td><td class="num"><strong>${escapeHtml(evalRes.recommendation)}</strong></td></tr>
           </tbody>
         </table>
       </div>
+      ${renderLiquidityBox(evalRes)}
       ${renderSeasonalComparisonBox(evalRes)}
       ${renderMarketCompsBox(evalRes)}
     `;
@@ -2715,12 +2840,15 @@ function renderStatusTab() {
       error: 'Chyba spojení'
     };
     const extraMeta = src.lastFetchedAt ? ` · FB kontrola: ${formatRelativeTime(src.lastFetchedAt)}` : '';
+    const tokenMeta = key === 'facebook' && src.tokenCount > 1
+      ? ` · Rotace: ${src.tokenCount} tokeny (slot ${src.usedTokenSlot || 1}/${src.tokenCount})`
+      : '';
     const warnLine = src.warnings?.[0] ? ` · ${src.warnings[0].slice(0, 70)}` : '';
     return `
       <div class="surface-card">
         <div class="kpi-label">${escapeHtml(label)}</div>
         <div class="kpi-val" style="font-size:1.05rem">${escapeHtml(statusMap[src.status] || src.status)}</div>
-        <div class="kpi-sub">Staženo v běhu: ${src.fetched ?? 0} inzerátů${escapeHtml(extraMeta)}${escapeHtml(warnLine)}</div>
+        <div class="kpi-sub">Staženo v běhu: ${src.fetched ?? 0} inzerátů${escapeHtml(extraMeta)}${escapeHtml(tokenMeta)}${escapeHtml(warnLine)}</div>
       </div>
     `;
   }).join('');

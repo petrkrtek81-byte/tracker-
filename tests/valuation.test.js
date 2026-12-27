@@ -549,4 +549,96 @@ describe('General mode evaluation', () => {
     assert.equal(aiMerged.winterVsSpringDiffCzk, 23000);
     assert.equal(aiMerged.springProfitCzk, 26000);
   });
+
+  it('vyřadí kola/supermoto díly, vyloučí jedinou motorku proti sobě, rozšíří podobné ročníky a určí obtížnost prodeje', () => {
+    const nowMs = Date.UTC(2026, 11, 27, 12, 0, 0);
+    const springMs = Date.UTC(2026, 3, 15, 12, 0, 0);
+
+    // 1) "Originál KTM SMC R 690 kola" musí být vyřazeno jako díly/supermoto
+    const smcWheels = evaluateListing(
+      {
+        title: 'Originál KTM SMC R 690 kola',
+        description: 'Prodám sadu originálních kol z KTM 690 SMC-R.',
+        priceCzk: 26000,
+        location: 'Praha, 110 00'
+      },
+      { mode: 'moto_cross', countryFilter: 'CZ' },
+      { currentYear: 2026, nowMs }
+    );
+    assert.equal(smcWheels.filteredOut, true);
+
+    // 2) Pokud je na trhu jediná motorka (ona sama v prebuilt indexu), nesmí vrátit medián z 1 stejného
+    const singleMotoIndex = {
+      motoEntries: [
+        {
+          id: 'bazos:999888',
+          title: 'Fantic XEF 125 2020',
+          priceCzk: 52000,
+          brand: 'Fantic',
+          modelLine: 'XEF',
+          bikeType: 'enduro',
+          displacementCc: 125,
+          year: 2020,
+          url: 'https://motorky.bazos.cz/inzerat/999888/fantic.php'
+        }
+      ],
+      moto: {
+        'Fantic|XEF|125': { compsCount: 1, medianCzk: 52000, minCzk: 52000, maxCzk: 52000, samples: [] }
+      }
+    };
+    const lonelyMoto = evaluateListing(
+      {
+        id: 'manual:1',
+        title: 'Fantic XEF 125 2020',
+        description: 'Najeto 80 mth.',
+        priceCzk: 52000,
+        url: 'https://motorky.bazos.cz/inzerat/999888/fantic.php',
+        location: 'Teplice, 415 01'
+      },
+      { mode: 'moto_cross', countryFilter: 'CZ' },
+      { currentYear: 2026, nowMs, compIndex: singleMotoIndex }
+    );
+    assert.equal(lonelyMoto.filteredOut, false);
+    assert.equal(lonelyMoto.marketComps, null);
+
+    // 3) Chybí přesný model v daném ročníku -> rozšíří na podobné modely stejné třídy a ročníku ±2 roky
+    const peerPoolIndex = {
+      motoEntries: [
+        { id: 'c1', title: 'KTM SX-F 250 2021', priceCzk: 105000, brand: 'KTM', modelLine: 'SX-F', bikeType: 'mx', displacementCc: 250, year: 2021, source: 'bazos' },
+        { id: 'c2', title: 'Yamaha YZ 250F 2020', priceCzk: 98000, brand: 'Yamaha', modelLine: 'YZ-F', bikeType: 'mx', displacementCc: 250, year: 2020, source: 'bazos' },
+        { id: 'c3', title: 'Honda CRF 250 2022', priceCzk: 112000, brand: 'Honda', modelLine: 'CRF', bikeType: 'mx', displacementCc: 250, year: 2022, source: 'sbazar' },
+        // Motorka úplně jiného roku (2006) se do 2021 přimíchat nesmí!
+        { id: 'c_old', title: 'Kawasaki KX 250F 2006', priceCzk: 46000, brand: 'Kawasaki', modelLine: 'KX-F', bikeType: 'mx', displacementCc: 250, year: 2006, source: 'bazos' }
+      ]
+    };
+    const peerMatched = evaluateListing(
+      {
+        title: 'Husqvarna FC 250 2021',
+        description: 'Najeto 65 mth, pěkný stav.',
+        priceCzk: 96000,
+        location: 'Teplice, 415 01'
+      },
+      { mode: 'moto_cross', countryFilter: 'CZ' },
+      { currentYear: 2026, nowMs: springMs, compIndex: peerPoolIndex }
+    );
+    assert.equal(peerMatched.marketComps.matchTier, 'peer_class_year');
+    assert.equal(peerMatched.marketComps.compsCount, 3);
+    assert.ok(!peerMatched.marketComps.samples.some((s) => s.year === 2006));
+    assert.ok(peerMatched.resaleLiquidity);
+    assert.equal(peerMatched.resaleLiquidity.level, 'easy');
+
+    // 4) Nepojízdná / starý veterán musí mít Těžký prodej
+    const brokenMoto = evaluateListing(
+      {
+        title: 'Suzuki RM 125 1998 zadřený motor',
+        description: 'Motor ko, nepojízdná, prasklý válec.',
+        priceCzk: 35000,
+        location: 'Praha, 110 00'
+      },
+      { mode: 'moto_cross', countryFilter: 'CZ' },
+      { currentYear: 2026, nowMs }
+    );
+    assert.equal(brokenMoto.resaleLiquidity.level, 'hard');
+    assert.match(brokenMoto.resaleLiquidity.badgeLabel, /Těžký prodej/);
+  });
 });

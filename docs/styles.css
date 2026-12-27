@@ -2364,3 +2364,48 @@ code {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Resale Difficulty / Liquidity ---------- */
+.liquidity-chip.liquidity-easy {
+  border-color: rgba(255, 255, 255, 0.38);
+  background: rgba(255, 255, 255, 0.10);
+  color: var(--highlight);
+}
+
+.liquidity-chip.liquidity-medium {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.liquidity-chip.liquidity-hard {
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
+.liquidity-box {
+  margin-top: 12px;
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.liquidity-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.liquidity-box.liquidity-easy {
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.liquidity-box.liquidity-hard {
+  border-style: dashed;
+}
+

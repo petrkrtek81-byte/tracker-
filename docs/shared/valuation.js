@@ -995,16 +995,27 @@ export function evaluateMotoCross(listing, options = {}) {
   const minFloor = refYear < 2000 ? 22000 : 35000;
   catalogAvgCzk = Math.max(minFloor, Math.round(catalogAvgCzk / 1000) * 1000);
 
-  // Kontrola ostatních stejných motorek na trhu (Bazoš + Sbazar)
+  // Kontrola ostatních stejných nebo příbuzných motorek v podobném ročníku (Bazoš + Sbazar)
   const marketComps = (options.compPool || options.compIndex)
-    ? lookupMarketCompsForMoto(specs, listing.id, options.compPool || [], options.compIndex || null)
+    ? lookupMarketCompsForMoto(
+        specs,
+        listing.id,
+        options.compPool || [],
+        options.compIndex || null,
+        { url: listing.url || null, title: listing.title || '', buyPriceCzk }
+      )
     : null;
 
   let marketAvgCzk = catalogAvgCzk;
   if (marketComps && marketComps.compsCount >= 3) {
-    marketAvgCzk = Math.round(((catalogAvgCzk * 0.25) + (marketComps.medianCzk * 0.75)) / 500) * 500;
-  } else if (marketComps && marketComps.compsCount >= 1) {
-    marketAvgCzk = Math.round(((catalogAvgCzk * 0.65) + (marketComps.medianCzk * 0.35)) / 500) * 500;
+    const tierWeight = marketComps.matchTier === 'peer_class_year'
+      ? 0.50
+      : marketComps.matchTier === 'exact_wide_years'
+        ? 0.65
+        : 0.75;
+    marketAvgCzk = Math.round(((catalogAvgCzk * (1 - tierWeight)) + (marketComps.medianCzk * tierWeight)) / 500) * 500;
+  } else if (marketComps && marketComps.compsCount >= 2) {
+    marketAvgCzk = Math.round(((catalogAvgCzk * 0.70) + (marketComps.medianCzk * 0.30)) / 500) * 500;
   }
 
   if (specs.mth !== null) {
@@ -1068,8 +1079,10 @@ export function evaluateMotoCross(listing, options = {}) {
     : ` Vzhled: ${specs.visualCondition}.`;
 
   const compsNote = marketComps?.compsCount
-    ? ` (z ${marketComps.compsCount} stejných inzerátů)`
-    : '';
+    ? (marketComps.matchTier === 'peer_class_year'
+      ? ` (srovnáno ${marketComps.compsCount} podobných r.v.)`
+      : ` (z ${marketComps.compsCount} stejných inzerátů)`)
+    : ' (málo kusů na trhu – ČR ceník dle r.v.)';
 
   const quickNote = Number.isFinite(quickSaleSavingsCzk)
     ? (quickSaleSavingsCzk >= 0
@@ -1446,6 +1459,8 @@ export function evaluateListing(listing, watchlist = {}, options = {}) {
     score: adjustedScore,
     listingAge
   };
+  const resaleLiquidity = evaluateSaleDifficulty(enriched, listing, { nowMs });
+  enriched.resaleLiquidity = resaleLiquidity;
   const faktCheap = isFaktCheapDeal(enriched, watchlist).accepted;
   const otherCheap = !faktCheap && isOtherCheapDeal(enriched, watchlist).accepted;
 
@@ -1453,5 +1468,159 @@ export function evaluateListing(listing, watchlist = {}, options = {}) {
     ...enriched,
     isFaktCheap: faktCheap,
     isOtherCheap: otherCheap
+  };
+}
+
+/**
+ * Odhadne, jak těžké bude položku dále prodat (likvidita, očekávaná doba prodeje a důvody).
+ */
+export function evaluateSaleDifficulty(evalRes, listing = null, options = {}) {
+  if (!evalRes || evalRes.filteredOut) return null;
+
+  const nowMs = options.nowMs ?? Date.now();
+  const season = getSeasonKeyFromTime(nowMs);
+  const ageDays = evalRes.listingAge?.ageDays ?? null;
+  const reasons = [];
+  let score = 56;
+
+  if (evalRes.mode === 'moto_cross') {
+    score = 60;
+    if (evalRes.isNonRunning) {
+      score = 18;
+      reasons.push('nepojízdnou/zadřenou koupí jen mechanik s velkou slevou');
+    } else {
+      if (evalRes.isPreferredBrand) {
+        score += 8;
+      } else if (evalRes.brand) {
+        score -= 5;
+        reasons.push(`užší okruh kupců pro ${evalRes.brand}`);
+      }
+
+      const cc = evalRes.displacementCc;
+      if (cc && (cc <= 65 || cc >= 500)) {
+        score -= 9;
+        reasons.push(cc <= 65 ? 'dětská kubatura má užší cílovku' : 'velkoobjemové 500+ cc se prodává pomaleji');
+      } else if (cc && cc >= 125 && cc <= 350) {
+        score += 5;
+      }
+
+      if (!evalRes.year) {
+        score -= 10;
+        reasons.push('neuvedený ročník budí nedůvěru');
+      } else if (evalRes.year < 2005) {
+        score -= 22;
+        reasons.push(`starší ročník (${evalRes.year}) se prodává pomaleji`);
+      } else if (evalRes.year >= 2018) {
+        score += 7;
+      }
+
+      if (evalRes.mth >= 170) {
+        score -= 10;
+        reasons.push(`vyšší nájezd (${evalRes.mth} mth)`);
+      } else if (evalRes.mth && evalRes.mth <= 80) {
+        score += 5;
+      }
+
+      if (evalRes.visualTier === 'worn') {
+        score -= 10;
+        reasons.push('horší plasty/kosmetika snižují zájem');
+      }
+
+      if (season === 'spring') {
+        score += 10;
+        reasons.push('jarní špička poptávky');
+      } else if (season === 'winter') {
+        score -= 12;
+        reasons.push('zimní sezóna (méně kupců, leda pod cenou)');
+      }
+
+      if (Number.isFinite(evalRes.quickSaleSavingsCzk) && evalRes.quickSaleSavingsCzk >= 0) {
+        score += 16;
+        reasons.push('cena pod „prodá se hned (-20 %)“ láká ihned');
+      } else if (Number.isFinite(evalRes.savingsCzk) && evalRes.savingsCzk < 0) {
+        score -= 14;
+        reasons.push('cena nad trhem bez slevy brzdí prodej');
+      }
+
+      if ((evalRes.marketComps?.compsCount ?? 0) >= 10) {
+        score -= 6;
+        reasons.push(`větší konkurence (${evalRes.marketComps.compsCount} podobných v inzerci)`);
+      }
+      if (Number.isFinite(ageDays) && ageDays >= 30) {
+        score -= 12;
+        reasons.push(`už visí ${ageDays} dní bez kupce`);
+      }
+    }
+  } else if (evalRes.mode === 'pc_flip') {
+    score = 58;
+    const gpuName = String(evalRes.partsBreakdown?.find((p) => p.key === 'gpu')?.detectedName || '');
+    const isModernGpu = /\b(?:rtx|rx\s*[67]\d{3}|gtx\s*16\d{2})\b/i.test(gpuName);
+    const hasGpu = !/integrovan/i.test(gpuName) && gpuName && gpuName !== '—';
+    const pcAge = evalRes.releaseYear ? (2026 - evalRes.releaseYear) : null;
+
+    if (!hasGpu || (pcAge !== null && pcAge >= 9)) {
+      score -= 20;
+      reasons.push('starší/kancelářská sestava bez silné herní GPU leží déle');
+    } else if (isModernGpu) {
+      score += 12;
+      reasons.push('žádaná herní GPU pro rychlý odprodej');
+    }
+
+    if (Number.isFinite(evalRes.quickSaleProfitCzk) && evalRes.quickSaleProfitCzk >= 500) {
+      score += 15;
+      reasons.push('prostor pro slevu „prodá se hned (-20 %)“');
+    } else if (Number.isFinite(evalRes.netProfitCzk) && evalRes.netProfitCzk < 0) {
+      score -= 15;
+      reasons.push('vysoká nákupní cena bez marže');
+    }
+
+    if (season === 'winter') score += 5;
+    else if (season === 'summer') score -= 6;
+
+    if (Number.isFinite(ageDays) && ageDays >= 30) {
+      score -= 10;
+      reasons.push(`inzerát už visí ${ageDays} dní`);
+    }
+  } else {
+    score = 56;
+    if (Number.isFinite(evalRes.quickSaleSavingsCzk) && evalRes.quickSaleSavingsCzk >= 0) {
+      score += 18;
+      reasons.push('výhodně pod „prodá se hned (-20 %)“');
+    } else if (Number.isFinite(evalRes.discountPct) && evalRes.discountPct < -5) {
+      score -= 14;
+      reasons.push('cena nad tržním průměrem');
+    }
+    if ((evalRes.marketComps?.compsCount ?? 0) >= 8) {
+      score -= 6;
+    }
+    if (Number.isFinite(ageDays) && ageDays >= 30) {
+      score -= 10;
+      reasons.push(`leží na bazaru už ${ageDays} dní`);
+    }
+  }
+
+  score = Math.round(clamp(score, 5, 99));
+  let level = 'medium';
+  let badgeLabel = 'Střední prodej';
+  let estimatedDaysText = 'obvykle 2–5 týdnů';
+  if (score >= 68) {
+    level = 'easy';
+    badgeLabel = 'Snadný prodej';
+    estimatedDaysText = 'obvykle 3–14 dní';
+  } else if (score < 44) {
+    level = 'hard';
+    badgeLabel = 'Těžký prodej';
+    estimatedDaysText = 'obvykle 1–3+ měsíce';
+  }
+
+  const picked = reasons.slice(0, 2);
+  const reasonCs = picked.length ? picked.join('; ') : 'standardní poptávka v této kategorii';
+  return {
+    level,
+    badgeLabel,
+    estimatedDaysText,
+    score,
+    reasonCs,
+    summaryCs: `${badgeLabel} (${estimatedDaysText}) — ${reasonCs}`
   };
 }

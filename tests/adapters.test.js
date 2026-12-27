@@ -344,4 +344,45 @@ describe('FacebookMarketplaceAdapter', () => {
     assert.match(detailed.description, /55 mth/);
     assert.deepEqual(res.checkedIds, ['facebook:111', 'facebook:222', 'facebook:333', 'facebook:444']);
   });
+
+  it('střídá více Apify tokenů a při vyčerpání kreditu (HTTP 402) automaticky přepne na další', async () => {
+    const usedTokens = [];
+    const adapter = new FacebookMarketplaceAdapter({
+      token: 'apify_token_1, apify_token_2\napify_token_3',
+      tokenStartIndex: 1,
+      includeListingDetails: false,
+      fetch: async (url) => {
+        const tok = new URL(url).searchParams.get('token');
+        usedTokens.push(tok);
+        if (tok === 'apify_token_2') {
+          return {
+            ok: false,
+            status: 402,
+            text: async () => '{"error":{"message":"Monthly usage limit exceeded"}}'
+          };
+        }
+        return {
+          ok: true,
+          json: async () => [
+            {
+              id: '555',
+              listingTitle: 'KTM SX-F 250 2022',
+              listingPrice: { amount: '92000', currency: 'CZK' },
+              itemUrl: 'https://www.facebook.com/marketplace/item/555/'
+            }
+          ]
+        };
+      }
+    });
+
+    assert.equal(adapter.tokens.length, 3);
+    const res = await adapter.searchWatchlist({ mode: 'moto_cross', queries: ['ktm sxf'] });
+    assert.equal(res.status, 'ok');
+    assert.deepEqual(usedTokens, ['apify_token_2', 'apify_token_3']);
+    assert.equal(res.tokenMeta.totalTokens, 3);
+    assert.equal(res.tokenMeta.usedSlot, 3);
+    assert.equal(res.tokenMeta.nextTokenIndex, 0);
+    assert.deepEqual(res.tokenMeta.exhaustedSlots, [2]);
+    assert.equal(res.items.length, 1);
+  });
 });

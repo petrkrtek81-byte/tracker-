@@ -135,7 +135,8 @@ export async function runScanner(options = {}) {
   const ebayAdapter = options.ebayAdapter || new EbayAdapter({ fetch: fetchImpl });
   const fbAdapter = options.fbAdapter || new FacebookMarketplaceAdapter({
     fetch: fetchImpl,
-    city: config.settings.defaultCityFb
+    city: config.settings.defaultCityFb,
+    tokenStartIndex: existingStatus?.sources?.facebook?.nextTokenIndex ?? 0
   });
 
   const adaptersBySource = {
@@ -161,6 +162,9 @@ export async function runScanner(options = {}) {
     && (startedAt - prevFbLastFetchedMs) < fbMinIntervalMin * 60_000
   );
 
+  const initialFbMeta = typeof fbAdapter.getTokenRotationMeta === 'function'
+    ? fbAdapter.getTokenRotationMeta()
+    : null;
   const sourceStats = {
     bazos: { status: 'idle', fetched: 0, warnings: [] },
     ebay: { status: ebayAdapter.hasCredentials() ? 'idle' : 'skipped_no_credentials', fetched: 0, warnings: [] },
@@ -168,6 +172,10 @@ export async function runScanner(options = {}) {
       status: fbAdapter.hasCredentials() ? (fbOnCooldown ? 'cached_cooldown' : 'idle') : 'skipped_no_token',
       fetched: 0,
       lastFetchedAt: prevFbLastFetchedAt,
+      tokenCount: initialFbMeta?.totalTokens ?? 0,
+      usedTokenSlot: existingStatus?.sources?.facebook?.usedTokenSlot ?? (initialFbMeta?.totalTokens ? 1 : 0),
+      nextTokenIndex: existingStatus?.sources?.facebook?.nextTokenIndex ?? 0,
+      exhaustedTokenSlots: [],
       warnings: []
     }
   };
@@ -248,6 +256,12 @@ export async function runScanner(options = {}) {
         if (res.status === 'ok') sourceStats.facebook.lastFetchedAt = nowIso;
         if (Number.isFinite(res.skippedSeenCount)) {
           sourceStats.facebook.skippedSeen = (sourceStats.facebook.skippedSeen || 0) + res.skippedSeenCount;
+        }
+        if (res.tokenMeta) {
+          sourceStats.facebook.tokenCount = res.tokenMeta.totalTokens;
+          sourceStats.facebook.usedTokenSlot = res.tokenMeta.usedSlot;
+          sourceStats.facebook.nextTokenIndex = res.tokenMeta.nextTokenIndex;
+          sourceStats.facebook.exhaustedTokenSlots = res.tokenMeta.exhaustedSlots;
         }
         for (const id of res.checkedIds || []) checkedFbIdsThisRun.push(id);
         for (const item of res.items || []) {
