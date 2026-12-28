@@ -1,13 +1,13 @@
 {
   "status": "ok",
   "paused": false,
-  "lastRunAt": "2026-12-28T00:56:24.814Z",
-  "durationMs": 20370,
+  "lastRunAt": "2026-12-28T07:58:17.462Z",
+  "durationMs": 39216,
   "timingsMs": {
-    "fetchSources": 10363,
-    "marketComps": 3807,
-    "ai": 2518,
-    "supabase": 2492
+    "fetchSources": 22981,
+    "marketComps": 4200,
+    "ai": 7814,
+    "supabase": 2712
   },
   "scanIntervalMinutes": 10,
   "homePostalCode": "41712",
@@ -51,27 +51,27 @@
       "TRY": 0.445
     },
     "source": "cnb",
-    "fetchedAt": "2026-12-28T00:56:25.546Z"
+    "fetchedAt": "2026-12-28T07:58:18.450Z"
   },
   "stats": {
     "activeWatchlists": 2,
-    "rawFetched": 217,
-    "filteredOut": 217,
-    "filteredNotCheap": 216,
+    "rawFetched": 221,
+    "filteredOut": 221,
+    "filteredNotCheap": 219,
     "newDeals": 0,
     "totalStored": 0,
-    "otherDealsStored": 50,
-    "seenListingsStored": 769,
+    "otherDealsStored": 51,
+    "seenListingsStored": 780,
     "notified": 0,
-    "aiEvaluationsUsed": 1,
-    "bazosDetailFetches": 3,
-    "marketCompsPoolSize": 769,
-    "marketTotalReported": 6121
+    "aiEvaluationsUsed": 2,
+    "bazosDetailFetches": 0,
+    "marketCompsPoolSize": 780,
+    "marketTotalReported": 6095
   },
   "sources": {
     "bazos": {
       "status": "ok",
-      "fetched": 217,
+      "fetched": 218,
       "warnings": []
     },
     "ebay": {
@@ -80,14 +80,15 @@
       "warnings": []
     },
     "facebook": {
-      "status": "cached_cooldown",
-      "fetched": 0,
-      "lastFetchedAt": "2026-12-27T16:35:00.787Z",
+      "status": "ok",
+      "fetched": 3,
+      "lastFetchedAt": "2026-12-28T07:58:17.462Z",
       "tokenCount": 1,
       "usedTokenSlot": 1,
       "nextTokenIndex": 0,
       "exhaustedTokenSlots": [],
-      "warnings": []
+      "warnings": [],
+      "skippedSeen": 8
     }
   },
   "facebookSearchLinks": [
@@ -161,7 +162,6 @@
     "bazos:228188808",
     "bazos:227946042",
     "bazos:228187293",
-    "bazos:228186605",
     "bazos:228209840",
     "bazos:228205816",
     "bazos:228176534",
@@ -205,6 +205,7 @@
     "bazos:227878909",
     "bazos:227878816",
     "bazos:227878785",
+    "bazos:227855066",
     "bazos:227901574",
     "bazos:226175340",
     "bazos:228220741",
@@ -226,6 +227,7 @@
     "bazos:228067077",
     "bazos:228057904",
     "bazos:228046679",
+    "bazos:228042838",
     "bazos:227666045",
     "bazos:227941598",
     "bazos:228223938",
@@ -334,7 +336,10 @@
     "bazos:225863269",
     "bazos:225861152",
     "bazos:225844781",
-    "bazos:228042838",
+    "facebook:1218544737531489",
+    "facebook:1589294409912070",
+    "facebook:1216185467643348",
+    "bazos:228186605",
     "bazos:228222192",
     "bazos:228148616",
     "bazos:227585183",
@@ -367,7 +372,6 @@
     "bazos:228150211",
     "bazos:228122535",
     "bazos:227910037",
-    "bazos:227855066",
     "bazos:228138362",
     "bazos:228178642",
     "bazos:227887018",
@@ -513,34 +517,34 @@
     "bazos:228137975",
     "bazos:228135234",
     "bazos:228135151",
-    "bazos:228132964",
-    "bazos:228123211",
-    "bazos:228122700",
-    "bazos:228121046"
+    "bazos:228132964"
   ],
   "facebookCheckedIds": [
+    "facebook:1523622217504774",
+    "facebook:1539048211511085",
+    "facebook:2345676406280690",
+    "facebook:1218544737531489",
+    "facebook:1589294409912070",
+    "facebook:4462818277316608",
+    "facebook:1216185467643348",
     "facebook:1550474259938605",
     "facebook:2323417531946159",
     "facebook:1585407026684182",
     "facebook:1158200490519730",
-    "facebook:2345676406280690",
     "facebook:1862336271552496",
     "facebook:1847824563147098",
-    "facebook:4462818277316608",
-    "facebook:1539048211511085",
-    "facebook:1523622217504774",
     "facebook:1045610334552049",
     "facebook:1566352618706746",
     "facebook:5063862670500594",
     "facebook:4656620587939412"
   ],
   "backup": {
-    "githubSyncedAt": "2026-12-28T00:56:24.814Z",
+    "githubSyncedAt": "2026-12-28T07:58:17.462Z",
     "supabase": {
       "enabled": true,
       "ok": true,
       "status": "ok",
-      "backedUpAt": "2026-12-28T00:56:42.693Z",
+      "backedUpAt": "2026-12-28T07:58:53.966Z",
       "dealsUpserted": 0,
       "error": null
     }
