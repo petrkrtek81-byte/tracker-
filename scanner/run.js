@@ -149,10 +149,7 @@ export async function runScanner(options = {}) {
   const prevFbLastFetchedMs = prevFbLastFetchedAt ? new Date(prevFbLastFetchedAt).getTime() : 0;
   const fbMinIntervalMin = Number(config.settings.facebookMinIntervalMinutes ?? 120);
   const fbResultsLimit = Number(config.settings.facebookResultsLimit ?? 8);
-  const forceFacebook = options.forceFacebook ?? (
-    process.env.FORCE_FACEBOOK === '1'
-    || process.env.GITHUB_EVENT_NAME === 'workflow_dispatch'
-  );
+  const forceFacebook = options.forceFacebook ?? (process.env.FORCE_FACEBOOK === '1');
   const fbOnCooldown = Boolean(
     fbAdapter.hasCredentials()
     && !forceFacebook

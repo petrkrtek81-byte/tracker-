@@ -1805,14 +1805,25 @@ function fileToResizedPhoto(file) {
           ocrBottomDataUrl = null;
         }
 
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+        let mimeType = 'image/jpeg';
+        let dataUrl = '';
+        if (/png/i.test(file.type || '')) {
+          const pngUrl = canvas.toDataURL('image/png');
+          if (pngUrl.length <= 2_400_000) {
+            dataUrl = pngUrl;
+            mimeType = 'image/png';
+          }
+        }
+        if (!dataUrl) {
+          dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+        }
         resolve({
           name: file.name || 'screenshot.jpg',
           width: img.width || width,
           height: img.height || height,
           avgLuma,
           isDarkMode,
-          mimeType: 'image/jpeg',
+          mimeType,
           dataUrl,
           ocrDataUrl: ocrDataUrl || dataUrl,
           ocrBottomDataUrl,
@@ -2445,20 +2456,20 @@ async function postGeminiJson(parts, apiKey) {
   const cleanKey = String(apiKey || '').trim();
   const models = [...new Set([
     state.activeGeminiModel,
-    'gemini-3.5-flash-lite',
-    'gemini-3.5-flash',
-    'gemini-2.5-flash-lite',
     'gemini-2.5-flash',
+    'gemini-3.5-flash',
     'gemini-2.0-flash',
-    'gemini-flash-lite-latest',
-    'gemini-flash-latest'
+    'gemini-2.5-flash-lite',
+    'gemini-3.5-flash-lite',
+    'gemini-flash-latest',
+    'gemini-flash-lite-latest'
   ])].filter((m) => m && !state.deadGeminiModels.has(m));
 
   let lastErr = null;
   if (cleanKey) {
     for (const model of models) {
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 15_000);
+      const timer = setTimeout(() => ctrl.abort(), 22_000);
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cleanKey)}`, {
           method: 'POST',
@@ -2505,7 +2516,7 @@ async function postGeminiJson(parts, apiKey) {
   const supaKey = String(settings.supabasePublishableKey || '').trim();
   if (supaUrl && supaKey && state.edgeGeminiAvailable !== false) {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 20_000);
+    const timer = setTimeout(() => ctrl.abort(), 38_000);
     try {
       const edgeRes = await fetch(`${supaUrl}/functions/v1/gemini-analyze`, {
         method: 'POST',
@@ -2551,16 +2562,19 @@ async function callGeminiVisionForPhotos(photos, apiKey) {
     }
   }));
   parts.push({
-    text: `Jsi expert na české bazarové inzeráty PC a cross motorek. Analyzuj přiložené obrázky (fotku motorky/PC nebo mobilní screenshot z Facebook Marketplace, Bazoše či Sbazaru).
-Pokud jde o screenshot telefonu, IGNORUJ stavovou lištu (hodiny, 5G, Wi-Fi, baterii), tlačítka ("Poslat zprávu", "Uložit", "Sdílet") i cizí inzeráty dole pod popisem.
+    text: `Jsi expert na české bazarové inzeráty PC a cross motorek. Pečlivě přečti přiložené obrázky (fotku motorky/PC nebo mobilní screenshot z Facebook Marketplace, Bazoše či Sbazaru).
+DŮLEŽITÁ PRAVIDLA ČTENÍ:
+- Přepisuj PŘESNĚ to, co je na obrázku skutečně napsané (značka, model, ročník, kubatura ccm, mth, cena, lokalita, popis závad/servisu). Nikdy si nevymýšlej ani nedohaduj nečitelná slova či města.
+- Pokud jde o screenshot telefonu (včetně tmavého režimu nebo náhledu), IGNORUJ stavovou lištu (hodiny, 5G, Wi-Fi, baterii), tlačítka ("Poslat zprávu", "Uložit", "Sdílet", "Copy", "Share") a případné pozadí aplikace.
+- IGNORUJ sekce typu "podobné:", "similar:", "další inzeráty" nebo seznam cizích značek/modelů na konci popisu (např. "Yamaha yz 125, yz 250..."), aby nezkreslily skutečný model inzerátu.
 Vrať POUZE čistý JSON:
 {
-  "title": "přesný nadpis inzerátu nebo název produktu",
+  "title": "přesný nadpis inzerátu nebo značka + model + ročník",
   "mode": "pc_flip | moto_cross | general",
   "price": číslo nebo null,
   "currency": "CZK | EUR | USD",
   "listedDaysAgo": číslo (odhad stáří inzerátu ve dnech, pokud je na fotce např. 'před 3 týdny' nebo datum) nebo null,
-  "description": "všechny čitelné parametry z obrázku (CPU, GPU, RAM, SSD, zdroj, nebo značka, model, ročník, ccm, mth) + popis stavu z fotky",
+  "description": "přesně přepsané parametry a popis hlavního inzerátu bez sekce podobné/tagů (CPU, GPU, RAM, SSD, zdroj, nebo značka, model, ročník, ccm, mth, servis) + popis stavu z fotky",
   "winterPriceCzk": reálná prodejní cena v zimě (XI-II) v Kč nebo null,
   "springPriceCzk": reálná prodejní cena na jaře (III-VI) v Kč nebo null,
   "seasonalNoteCs": "stručně zima vs. jaro pro tuto položku (max 140 znaků) nebo null",

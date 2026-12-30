@@ -10,13 +10,13 @@ const corsHeaders = {
 };
 
 const MODELS = [
-  'gemini-3.5-flash-lite',
-  'gemini-3.5-flash',
-  'gemini-2.5-flash-lite',
   'gemini-2.5-flash',
+  'gemini-3.5-flash',
   'gemini-2.0-flash',
-  'gemini-flash-lite-latest',
-  'gemini-flash-latest'
+  'gemini-2.5-flash-lite',
+  'gemini-3.5-flash-lite',
+  'gemini-flash-latest',
+  'gemini-flash-lite-latest'
 ];
 
 Deno.serve(async (req) => {
@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
     let lastErr = 'Gemini API nedostupné';
     for (const model of MODELS) {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 14_000);
+      const timer = setTimeout(() => controller.abort(), 22_000);
       try {
         const res = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
