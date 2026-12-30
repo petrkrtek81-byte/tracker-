@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dealradar-cz-v30';
+const CACHE_NAME = 'dealradar-cz-v31';
 
 const APP_SHELL_ASSETS = [
   './',

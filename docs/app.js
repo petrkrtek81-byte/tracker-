@@ -965,7 +965,10 @@ function renderDealCard(deal) {
     <article class="deal-card" data-deal-id="${escapeHtml(deal.id)}">
       <div class="deal-top">
         <div class="badges-row">${sourceBadge}${modeBadge}${tierBadge}${aiBadge}${manualBadge}</div>
-        <span class="score-pill ${scoreClass}">${score}/100</span>
+        <div class="deal-top-right">
+          <span class="score-pill ${scoreClass}">${score}/100</span>
+          <button type="button" class="deal-dismiss-btn" data-deal-id="${escapeHtml(deal.id)}" title="Smazat / dát pryč" aria-label="Smazat inzerát: ${escapeHtml(deal.title)}">✕</button>
+        </div>
       </div>
       <div class="deal-hero">
         <button type="button" class="deal-photo-wrap open-detail-btn" data-deal-id="${escapeHtml(deal.id)}" aria-label="Zobrazit detail: ${escapeHtml(deal.title)}">
@@ -3795,6 +3798,7 @@ function setupEventListeners() {
 
   dealsGrid.addEventListener('pointerdown', (e) => {
     if (e.button && e.button !== 0) return;
+    if (e.target.closest('.deal-dismiss-btn')) return;
     const card = e.target.closest('.deal-card[data-deal-id]');
     if (!card) return;
     cancelCardHold();
@@ -3835,6 +3839,20 @@ function setupEventListeners() {
   });
 
   dealsGrid.addEventListener('click', (e) => {
+    const dismissBtn = e.target.closest('.deal-dismiss-btn');
+    if (dismissBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      const dealId = dismissBtn.dataset.dealId;
+      const card = dismissBtn.closest('.deal-card');
+      if (card) {
+        card.classList.add('is-removing');
+        setTimeout(() => dismissDealById(dealId), 140);
+      } else {
+        dismissDealById(dealId);
+      }
+      return;
+    }
     if (Date.now() < suppressNextClickUntil) {
       e.preventDefault();
       e.stopPropagation();
