@@ -955,51 +955,74 @@ function renderDealCard(deal) {
   }
 
   const linkBtn = deal.url && deal.url !== '#'
-    ? `<a href="${escapeHtml(safeExternalUrl(deal.url))}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Inzerát ↗</a>`
+    ? `<a href="${escapeHtml(safeExternalUrl(deal.url))}" target="_blank" rel="noopener noreferrer" class="deal-ext-link" title="Otevřít inzerát" aria-label="Otevřít inzerát">↗</a>`
     : '';
   const distKm = deal.distanceKm ?? e.distanceKm;
-  const distanceBadge = Number.isFinite(distKm)
-    ? `<span class="distance-badge">~${Math.round(distKm)} km od 417 12</span>`
-    : '';
-  const aiNoteHtml = e.aiNote
-    ? `<div class="deal-ai-note"><strong>Gemini AI:</strong> ${escapeHtml(e.aiNote)}</div>`
-    : '';
+  const distStr = Number.isFinite(distKm) ? ` (~${Math.round(distKm)} km)` : '';
+  const ageStr = ageMeta?.badgeText
+    ? ageMeta.badgeText.replace(/^⚡\s*/, '')
+    : deal.postedDateText || '';
+  const srcLabel = SOURCE_LABELS[deal.source] || deal.source || '';
+
+  let gainPillText = e.recommendation || 'Detail';
+  let gainPillCls = 'neutral';
+  if (deal.mode === 'pc_flip') {
+    if (e.staleQuickSaleCapped) {
+      gainPillText = `Visí ${e.listingAge?.ageDays || '21+'} d · smlouvat`;
+      gainPillCls = 'warn';
+    } else if (Number.isFinite(e.quickSaleProfitCzk)) {
+      gainPillText = e.quickSaleProfitCzk >= 0
+        ? `+${formatCzk(e.quickSaleProfitCzk)} hned`
+        : `${formatCzk(e.quickSaleProfitCzk)} hned`;
+      gainPillCls = e.quickSaleProfitCzk > 0 ? 'good' : 'bad';
+    }
+  } else if (deal.mode === 'moto_cross') {
+    if (e.isNonRunning) {
+      gainPillText = `Nepojízdná · oprava ~${formatCzk(e.estimatedRepairCostCzk || 25000)}`;
+      gainPillCls = 'bad';
+    } else if (e.staleQuickSaleCapped) {
+      gainPillText = `Visí ${e.listingAge?.ageDays || '21+'} d · smlouvat`;
+      gainPillCls = 'warn';
+    } else if (Number.isFinite(e.quickSaleSavingsCzk)) {
+      gainPillText = e.quickSaleSavingsCzk >= 0
+        ? `+${formatCzk(e.quickSaleSavingsCzk)} hned`
+        : `Trh ~${formatCzk(e.marketAvgCzk)}`;
+      gainPillCls = e.quickSaleSavingsCzk > 0 ? 'good' : 'neutral';
+    }
+  } else if (e.staleQuickSaleCapped) {
+    gainPillText = `Visí ${e.listingAge?.ageDays || '21+'} d · smlouvat`;
+    gainPillCls = 'warn';
+  } else if (Number.isFinite(e.quickSaleSavingsCzk) && e.quickSaleSavingsCzk > 0) {
+    gainPillText = `+${formatCzk(e.quickSaleSavingsCzk)} hned`;
+    gainPillCls = 'good';
+  }
+
+  const metaParts = [ageStr, `${deal.location || 'ČR'}${distStr}`, srcLabel].filter(Boolean);
 
   return `
-    <article class="deal-card" data-deal-id="${escapeHtml(deal.id)}">
-      <div class="deal-top">
-        <div class="badges-row">${sourceBadge}${modeBadge}${tierBadge}${aiBadge}${manualBadge}</div>
-        <div class="deal-top-right">
-          <span class="score-pill ${scoreClass}">${score}/100</span>
-          <button type="button" class="deal-dismiss-btn" data-deal-id="${escapeHtml(deal.id)}" title="Smazat / dát pryč" aria-label="Smazat inzerát: ${escapeHtml(deal.title)}">✕</button>
-        </div>
-      </div>
-      <div class="deal-hero">
-        <button type="button" class="deal-photo-wrap open-detail-btn" data-deal-id="${escapeHtml(deal.id)}" aria-label="Zobrazit detail: ${escapeHtml(deal.title)}">
-          ${renderDealPhotoInner(deal)}
-        </button>
-        <div class="deal-hero-info">
-          <div>
-            <h3 class="deal-title">${escapeHtml(deal.title)}</h3>
-            <div class="price-row" style="margin-bottom:4px">
-              <span class="price-main">${escapeHtml(buyPriceStr)}</span>
-              ${foreignHint}
-            </div>
-            <div class="deal-meta">
-              <span>${escapeHtml(deal.location || 'ČR')}</span>
-              ${distanceBadge}
-              ${agePillHtml || (deal.postedDateText ? `<span>${escapeHtml(deal.postedDateText)}</span>` : '')}
-            </div>
+    <article class="deal-card deal-row-card" data-deal-id="${escapeHtml(deal.id)}">
+      <button type="button" class="deal-photo-wrap open-detail-btn" data-deal-id="${escapeHtml(deal.id)}" aria-label="Zobrazit detail: ${escapeHtml(deal.title)}">
+        ${renderDealPhotoInner(deal)}
+      </button>
+      <div class="deal-row-body">
+        <div class="deal-row-head">
+          <h3 class="deal-title">${escapeHtml(deal.title)}</h3>
+          <div class="deal-top-right">
+            <span class="score-pill ${scoreClass}">${score}</span>
+            <button type="button" class="deal-dismiss-btn" data-deal-id="${escapeHtml(deal.id)}" title="Smazat / dát pryč" aria-label="Smazat inzerát: ${escapeHtml(deal.title)}">✕</button>
           </div>
-          ${verdictHtml}
         </div>
-      </div>
-      ${bodyHtml}
-      ${ageBannerHtml}
-      ${aiNoteHtml}
-      <div class="deal-actions">
-        <button type="button" class="btn btn-primary btn-sm open-detail-btn" data-deal-id="${escapeHtml(deal.id)}">Detail rozpisu</button>
-        ${linkBtn}
+        <div class="deal-row-meta">${escapeHtml(metaParts.join(' · '))}</div>
+        <div class="deal-row-foot">
+          <div class="deal-row-price-wrap">
+            <span class="price-main">${escapeHtml(buyPriceStr)}</span>
+            ${foreignHint}
+          </div>
+          <div class="deal-row-right">
+            <span class="deal-gain-pill ${gainPillCls}">${escapeHtml(gainPillText)}</span>
+            ${linkBtn}
+          </div>
+        </div>
       </div>
     </article>
   `;
@@ -3892,7 +3915,22 @@ function setupEventListeners() {
       return;
     }
     const btn = e.target.closest('.open-detail-btn');
-    if (btn) openDealModal(btn.dataset.dealId);
+    if (btn) {
+      openDealModal(btn.dataset.dealId);
+      return;
+    }
+    if (e.target.closest('a')) return;
+    const card = e.target.closest('.deal-card[data-deal-id]');
+    if (card) openDealModal(card.dataset.dealId);
+  });
+
+  document.getElementById('feed-more-filters-btn')?.addEventListener('click', (e) => {
+    const extra = document.getElementById('feed-extra-filters');
+    if (!extra) return;
+    const willShow = extra.classList.contains('hidden');
+    extra.classList.toggle('hidden', !willShow);
+    e.currentTarget.setAttribute('aria-expanded', String(willShow));
+    e.currentTarget.textContent = willShow ? 'Filtry ▴' : 'Filtry ▾';
   });
 
   // Seen listings modal triggers

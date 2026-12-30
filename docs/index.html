@@ -140,25 +140,30 @@
         </div>
 
         <div class="filter-controls">
-          <input type="search" id="feed-search" class="input" placeholder="Hledat CPU, GPU, KTM, město, název…">
-          <input type="number" id="feed-max-price" class="input" min="0" step="1000" inputmode="numeric" placeholder="Max Kč (např. 100 000)" aria-label="Maximální cena v Kč">
-          <select id="feed-sort" class="select" aria-label="Řazení nabídek">
-            <option value="score">Nejvyšší skóre</option>
-            <option value="profit">Nejvyšší zisk / úspora</option>
-            <option value="price_asc">Nejnižší cena</option>
-            <option value="distance_asc">Nejblíže k PSČ 417 12</option>
-            <option value="newest">Nejnovější</option>
-          </select>
-          <select id="moto-distance-filter" class="select" aria-label="Vzdálenost motorek od PSČ 417 12">
-            <option value="all">Motorky: Celá ČR (od 417 12)</option>
-            <option value="50">Motorky: Do 50 km od 417 12</option>
-            <option value="100">Motorky: Do 100 km od 417 12</option>
-            <option value="150">Motorky: Do 150 km od 417 12</option>
-          </select>
-          <label class="toggle-inline">
-            <input type="checkbox" id="feed-only-good">
-            <span>Jen skóre ≥ 70</span>
-          </label>
+          <div class="filter-search-row">
+            <input type="search" id="feed-search" class="input" placeholder="Hledat CPU, GPU, KTM, město, název…">
+            <button type="button" class="btn btn-secondary btn-sm" id="feed-more-filters-btn" aria-expanded="false">Filtry ▾</button>
+          </div>
+          <div class="filter-controls-extra hidden" id="feed-extra-filters">
+            <input type="number" id="feed-max-price" class="input" min="0" step="1000" inputmode="numeric" placeholder="Max Kč (např. 100 000)" aria-label="Maximální cena v Kč">
+            <select id="feed-sort" class="select" aria-label="Řazení nabídek">
+              <option value="score">Nejvyšší skóre</option>
+              <option value="profit">Nejvyšší zisk / úspora</option>
+              <option value="price_asc">Nejnižší cena</option>
+              <option value="distance_asc">Nejblíže k PSČ 417 12</option>
+              <option value="newest">Nejnovější</option>
+            </select>
+            <select id="moto-distance-filter" class="select" aria-label="Vzdálenost motorek od PSČ 417 12">
+              <option value="all">Motorky: Celá ČR (od 417 12)</option>
+              <option value="50">Motorky: Do 50 km od 417 12</option>
+              <option value="100">Motorky: Do 100 km od 417 12</option>
+              <option value="150">Motorky: Do 150 km od 417 12</option>
+            </select>
+            <label class="toggle-inline">
+              <input type="checkbox" id="feed-only-good">
+              <span>Jen skóre ≥ 70</span>
+            </label>
+          </div>
         </div>
       </div>
 
