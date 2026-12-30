@@ -185,7 +185,9 @@ describe('Moto Cross filter & valuation', () => {
       { title: 'Čínská dětská crosska 49cc', description: 'Minicross pro děti.', priceCzk: 6900 },
       { title: 'Skútr Honda PCX 125', description: 'Skútr do města.', priceCzk: 52000 },
       { title: 'KTM Duke 390 2021', description: 'Silniční naked motorka.', priceCzk: 95000 },
-      { title: 'Koupím KTM EXC 300', description: 'Sháním enduro KTM.', priceCzk: 120000 }
+      { title: 'Koupím KTM EXC 300', description: 'Sháním enduro KTM.', priceCzk: 120000 },
+      { title: 'Enduro kola KTM EXC', description: 'Prodám sadu enduro kol včetně kotoučů.', priceCzk: 25000 },
+      { title: 'Kola na KTM SX-F 250', description: 'Přední a zadní kolo.', priceCzk: 14500 }
     ];
 
     for (const ad of noiseAds) {

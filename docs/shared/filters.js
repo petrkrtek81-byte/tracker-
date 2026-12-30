@@ -59,12 +59,13 @@ const MOTO_TITLE_PART_OR_GEAR_PATTERNS = [
   /^(?:vyfuk|koncovka|svod|plasty|blatnik|kapotaz|sada\s+plastu|kolo|kola|rafek|rafky|pneu|pneumatika|plast|duse|motor|valec|pist|klikovka|ojnice|prevodovka|spojka|karburator|vidlice|vidlica|tlumic|tlumice|tlmic|tlmice|predne\s+tlmice|zadny\s+tlmic|snezny\s+pas|chladic|sedlo|nadrz|polepy|riditka|stator|rotor|zapalovani|cdi|starter|packa|packy|stupacky|kotouc|brzdic|kryt|stojan|retez|rozeta|helma|prilba|boty|motoboty|kalhoty|dres|kombineza|rukavice|bryle|chranic|chranice|krunyr|obleceni|vozik|nosic)\b/,
   /\b(?:helma|prilba|motoboty|boty\s+na\s+moto|kombineza|dres|chranic\s+patere|krunyr|obleceni\s+na\s+moto|snezny\s+pas|wp\s+xact\s+pro)\b/,
   /\b(?:vyfuk\s+(?:akrapovic|fmf|hgs|pro\s*circuit)|koncovka\s+vyfuku|sada\s+plastu|predni\s+vidlice|predne\s+tlmice|zadni\s+tlumic|ladeny\s+vyfuk)\b/,
-  /\b(?:sada\s+kol|zadni\s+kolo|predni\s+kolo|motokola|supermoto\s+kola)\b/,
+  /\b(?:sada\s+kol|zadni\s+kolo|predni\s+kolo|motokola|supermoto\s+kola|enduro\s+kola|cross\s+kola|motokrosov[ae]\s+kola|mx\s+kola|kompletni\s+kola|nahradni\s+kola)\b/,
+  /\bkol[ao]?\s+(?:na|pro|z|do)?\s*(?:ktm|husqvarna|gas\s*gas|yamaha|honda|kawasaki|suzuki|beta|sherco|fantic|exc|sx|sxf|crf|yz|yzf)\b/,
   /\b(?:kola|kolo|rafek|rafky|plasty|vyfuk|tlumice|vidlice|sedlo|nadrz|riditka|chladic|pneu)\s*$/
 ];
 
 const MOTO_DESC_PART_ONLY_PATTERNS = [
-  /\b(?:rozprodam\s+(?:na\s+)?dily|prodam\s+(?:nahradni\s+)?dily|pouze\s+dily|cena\s+za\s+kus|prodam\s+vyfuk|prodam\s+plasty|prodam\s+helmu|prodam\s+boty)\b/
+  /\b(?:rozprodam\s+(?:na\s+)?dily|prodam\s+(?:nahradni\s+)?dily|pouze\s+dily|cena\s+za\s+kus|prodam\s+vyfuk|prodam\s+plasty|prodam\s+helmu|prodam\s+boty|prodam\s+(?:sadu\s+)?kol|prodam\s+enduro\s+kola|sada\s+enduro\s+kol|pouze\s+kola)\b/
 ];
 
 const MOTO_POSITIVE_SIGNAL = /\b(?:ktm\s*(?:sx|sxf|sx-f|exc|excf|exc-f|xc|xc-w|xcw|freeride)|husqvarna\s*(?:tc|fc|te|fe)|gas\s*gas\s*(?:mc|ec)|honda\s*(?:crf|cr\s*\d)|yamaha\s*(?:yz|yzf|wr\s*\d)|kawasaki\s*(?:kx|kxf)|suzuki\s*(?:rm|rmz|rm-z)|beta\s*rr|fantic\s*(?:xef|xe|xx)|sherco\s*se|tm\s*racing|motokros|motocross|enduro)\b/;
