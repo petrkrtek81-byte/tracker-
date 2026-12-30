@@ -143,6 +143,78 @@ function safeExternalUrl(url) {
   }
 }
 
+function openListingInAppOrWeb(rawUrl) {
+  const safe = safeExternalUrl(rawUrl);
+  if (!safe || safe === '#') return false;
+  const ua = navigator.userAgent || '';
+  const isIos = /iPhone|iPad|iPod/i.test(ua);
+  const isAndroid = /Android/i.test(ua);
+  if (!isIos && !isAndroid) return false;
+
+  let u;
+  try {
+    u = new URL(safe);
+  } catch {
+    return false;
+  }
+  const host = u.hostname.toLowerCase();
+
+  const openWithFallback = (appUrl, webFallbackUrl) => {
+    let appOpened = false;
+    const onHide = () => {
+      if (document.hidden) appOpened = true;
+    };
+    document.addEventListener('visibilitychange', onHide, { once: true });
+    window.addEventListener('pagehide', onHide, { once: true });
+    window.location.href = appUrl;
+    setTimeout(() => {
+      document.removeEventListener('visibilitychange', onHide);
+      window.removeEventListener('pagehide', onHide);
+      if (!appOpened && !document.hidden) {
+        window.open(webFallbackUrl, '_blank', 'noopener,noreferrer');
+      }
+    }, 850);
+    return true;
+  };
+
+  if (/(?:^|\.)(?:facebook\.com|fb\.com)$/i.test(host)) {
+    const fbAppUrl = `fb://facewebmodal/f?href=${encodeURIComponent(safe)}`;
+    return openWithFallback(fbAppUrl, safe);
+  }
+
+  if (/(?:^|\.)bazos\.cz$/i.test(host)) {
+    if (isAndroid) {
+      const intentUrl = `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=cz.bazos;S.browser_fallback_url=${encodeURIComponent(safe)};end`;
+      window.location.href = intentUrl;
+      return true;
+    }
+    // Na iOS v PWA target="_blank" otevírá SFSafariViewController místo aplikace Bazoš;
+    // přímá navigace spustí iOS Universal Link do nainstalované aplikace Bazoš.
+    window.location.href = safe;
+    return true;
+  }
+
+  if (/(?:^|\.)ebay\./i.test(host)) {
+    const itm = u.pathname.match(/\/itm\/(?:[^/]+\/)?(\d{8,15})/);
+    if (itm) {
+      return openWithFallback(`ebay://item/view?id=${itm[1]}`, safe);
+    }
+  }
+
+  return false;
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', (e) => {
+    const anchor = e.target?.closest?.('a[href][target="_blank"]');
+    if (!anchor) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (openListingInAppOrWeb(anchor.href)) {
+      e.preventDefault();
+    }
+  });
+}
+
 function safeImageUrl(url) {
   if (!url || typeof url !== 'string') return null;
   const trimmed = url.trim();
