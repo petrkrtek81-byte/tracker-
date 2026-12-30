@@ -35,7 +35,9 @@
   --shadow-lift: 0 24px 52px -18px rgba(0, 0, 0, 0.96), inset 0 1px 0 rgba(255, 255, 255, 0.30), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
   --radius: 20px;
   --radius-sm: 13px;
-  --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-lux: cubic-bezier(0.08, 0.94, 0.18, 1);
+  --ease-apple-brake: cubic-bezier(0.08, 0.94, 0.18, 1);
+  --ease-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
   --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -360,13 +362,55 @@ code {
 }
 
 @keyframes luxCardEnter {
-  from {
+  0% {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(28px) scale(0.96);
   }
-  to {
+  100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tabBrakeEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes modalBrakePop {
+  0% {
+    opacity: 0;
+    transform: translateY(36px) scale(0.93);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes backdropFade {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes toastBrakePop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 24px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
   }
 }
 
@@ -379,7 +423,13 @@ code {
   .intro-center-dot,
   .intro-brand,
   .intro-beam-fill,
-  .deal-card {
+  .deal-card,
+  .tab-panel.active,
+  .modal-dialog,
+  .modal-backdrop,
+  .kpi-card,
+  .monitor-bar,
+  .filter-panel {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
@@ -520,6 +570,7 @@ code {
 
 .tab-panel.active {
   display: block;
+  animation: tabBrakeEnter 0.44s var(--ease-apple-brake) both;
 }
 
 .notice-banner,
@@ -943,10 +994,19 @@ code {
   overflow-wrap: anywhere;
   box-shadow: var(--shadow-card);
   transition: transform 0.22s var(--ease-lux), opacity 0.18s ease, border-color 0.22s var(--ease-lux), box-shadow 0.22s var(--ease-lux);
-  animation: luxCardEnter 0.45s var(--ease-lux) both;
+  animation: luxCardEnter 0.52s var(--ease-apple-brake) both;
   -webkit-touch-callout: none;
   user-select: none;
 }
+
+.deal-card:nth-child(1) { animation-delay: 0ms; }
+.deal-card:nth-child(2) { animation-delay: 35ms; }
+.deal-card:nth-child(3) { animation-delay: 70ms; }
+.deal-card:nth-child(4) { animation-delay: 105ms; }
+.deal-card:nth-child(5) { animation-delay: 140ms; }
+.deal-card:nth-child(6) { animation-delay: 175ms; }
+.deal-card:nth-child(7) { animation-delay: 210ms; }
+.deal-card:nth-child(8) { animation-delay: 245ms; }
 
 .deal-card:hover {
   transform: translateY(-2px);
@@ -981,6 +1041,7 @@ code {
   border: 1px solid var(--border-hover);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
   backdrop-filter: blur(14px);
+  animation: toastBrakePop 0.38s var(--ease-apple-brake) both;
 }
 
 .undo-toast-text {
@@ -1686,8 +1747,10 @@ code {
 .modal-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.78);
-  backdrop-filter: blur(8px);
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  animation: backdropFade 0.28s ease-out both;
 }
 
 .modal-dialog {
@@ -1695,12 +1758,15 @@ code {
   width: min(740px, 100%);
   max-height: 90vh;
   overflow-y: auto;
-  background: linear-gradient(175deg, #151519 0%, #0c0c0f 100%);
+  background: linear-gradient(165deg, rgba(28, 28, 36, 0.86) 0%, rgba(14, 14, 19, 0.94) 100%);
+  backdrop-filter: blur(32px) saturate(190%);
+  -webkit-backdrop-filter: blur(32px) saturate(190%);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.92);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.92), var(--glass-specular);
   display: flex;
   flex-direction: column;
+  animation: modalBrakePop 0.42s var(--ease-apple-brake) both;
 }
 
 .modal-head {
