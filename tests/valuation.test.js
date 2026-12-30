@@ -13,6 +13,7 @@ import {
 } from '../docs/shared/valuation.js';
 import { analyzeListingAge } from '../docs/shared/listingAge.js';
 import { filterMotoCrossListing } from '../docs/shared/filters.js';
+import { buildMarketCompIndex } from '../scanner/marketComps.js';
 import { parsePriceFromText, convertToCzk, DEFAULT_RATES } from '../docs/shared/currency.js';
 
 describe('Currency parsing & CZK conversion', () => {
