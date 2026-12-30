@@ -1,12 +1,27 @@
 import { DEFAULT_RATES, formatCzk, parsePriceFromText } from './shared/currency.js';
-import { evaluateListing, evaluateSaleDifficulty, mergeSeasonalAiEstimate } from './shared/valuation.js';
+import {
+  evaluateListing,
+  evaluateSaleDifficulty,
+  extractMotoSpecs,
+  extractPcComponents,
+  mergeSeasonalAiEstimate
+} from './shared/valuation.js';
+import {
+  filterMotoCrossListing,
+  filterPcFlipListing,
+  isSoldOrUnavailable,
+  isWtbListing
+} from './shared/filters.js';
+import { classifyGeneralSubject } from './shared/marketComps.js';
 import { analyzeListingAge, formatAgeText } from './shared/listingAge.js';
 import {
   cleanOcrListingText,
   extractListingFromHtml,
   extractListingFromJinaText,
   extractListingFromSbazarApi,
-  parseListingUrl
+  parseBazosSearchHtml,
+  parseListingUrl,
+  parseSbazarSearchResponse
 } from './shared/urlParser.js';
 import { FB_CITIES, generateFacebookSearchLinks } from './shared/fbLinks.js';
 
@@ -101,7 +116,11 @@ const state = {
   lastAutoOcrPrice: '',
   analyzerAiResult: null,
   deferredInstallPrompt: null,
-  lastAnalyzerResult: null
+  lastAnalyzerResult: null,
+  liveCompCache: new Map(),
+  liveCompsNote: '',
+  analyzerDirty: false,
+  analyzerRunSeq: 0
 };
 
 function escapeHtml(str) {
@@ -248,13 +267,15 @@ function updateAnalyzerGeminiStatusUi() {
   }
   if (st) {
     if (localKey) {
-      if (!st.textContent || st.textContent.includes('Supabase') || st.textContent.includes('Edge Function')) {
-        st.textContent = '✓ Gemini AI je připraveno v tomto prohlížeči.';
+      if (!st.textContent || st.textContent.includes('Supabase') || st.textContent.includes('Edge Function') || st.textContent.includes('404')) {
+        st.textContent = state.activeGeminiModel
+          ? `✓ Gemini AI aktivní (${state.activeGeminiModel}).`
+          : '✓ Gemini klíč uložen lokálně — aktivuje se při kliknutí na Analyzovat inzerát.';
       }
     } else if (hasEdge) {
       st.textContent = '✓ Napojeno automaticky přes Supabase Edge Function (využívá GEMINI_API_KEY ze Secrets).';
     } else if (state.edgeGeminiChecked) {
-      st.textContent = 'Pro AI kontrolu z mobilu nasadit Edge Function „gemini-analyze“ (přidej SUPABASE_ACCESS_TOKEN do Secrets), nebo vlož klíč sem.';
+      st.textContent = 'Supabase funkce „gemini-analyze“ zatím není nasazená (404 — chybí SUPABASE_ACCESS_TOKEN v GitHub Secrets). Vlož svůj klíč AIza… níže pro okamžitou aktivaci Gemini AI v prohlížeči.';
     }
   }
 }
@@ -1043,23 +1064,32 @@ function renderMarketCompsBox(e) {
     if (e?.mode === 'moto_cross') {
       return `
         <div class="deal-ai-note" style="margin-top:12px">
-          <strong>Srovnání ostatních cen na trhu:</strong> V podobném ročníku je na trhu málo stejných nebo příbuzných kusů (jediný kus se proti sobě neporovnává). Cena vychází z ČR katalogové křivky pro daný rok výroby.
+          <strong>Srovnání ostatních cen na trhu:</strong> V databázi ani online se nenašlo dost podobných kusů stejné třídy (jediný kus se proti sobě neporovnává). Výpočet vychází z ČR katalogové křivky pro daný ročník.
         </div>
       `;
     }
     return '';
   }
-  const countWord = mc.matchTier === 'peer_class_year' ? 'podobných r.v.' : 'stejných';
-  const sampleRows = (mc.samples || []).map((s) => `
-    <tr>
-      <td>
-        ${s.url ? `<a href="${escapeHtml(safeExternalUrl(s.url))}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.title)}</a>` : escapeHtml(s.title)}
-        ${s.year ? `<span class="muted small"> (r.v. ${s.year})</span>` : ''}
-      </td>
-      <td>${escapeHtml(SOURCE_LABELS[s.source] || s.source || 'trh')}</td>
-      <td class="num"><strong>${formatCzk(s.priceCzk)}</strong></td>
-    </tr>
-  `).join('');
+  const countWord = mc.matchTier === 'wide_years_any_age'
+    ? 'z jiných r.v. (přepočet)'
+    : mc.matchTier === 'peer_class_year'
+      ? 'podobných r.v.'
+      : 'stejných';
+  const sampleRows = (mc.samples || []).map((s) => {
+    const rawHint = Number.isFinite(s.rawPriceCzk) && s.rawPriceCzk !== s.priceCzk
+      ? `<span class="comp-raw-price">inzerováno ${formatCzk(s.rawPriceCzk)} → přepočet</span>`
+      : '';
+    return `
+      <tr>
+        <td>
+          ${s.url ? `<a href="${escapeHtml(safeExternalUrl(s.url))}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.title)}</a>` : escapeHtml(s.title)}
+          ${s.year ? `<span class="muted small"> (r.v. ${s.year})</span>` : ''}
+        </td>
+        <td>${escapeHtml(SOURCE_LABELS[s.source] || s.source || 'trh')}</td>
+        <td class="num"><strong>${formatCzk(s.priceCzk)}</strong>${rawHint}</td>
+      </tr>
+    `;
+  }).join('');
 
   return `
     <div style="margin-top:14px">
@@ -1073,7 +1103,7 @@ function renderMarketCompsBox(e) {
       ${sampleRows ? `
         <div class="parts-table-wrap">
           <table class="parts-table">
-            <thead><tr><th>Konkurenční inzerát</th><th>Zdroj</th><th class="num">Cena</th></tr></thead>
+            <thead><tr><th>Konkurenční inzerát</th><th>Zdroj</th><th class="num">Cena (na r.v.)</th></tr></thead>
             <tbody>${sampleRows}</tbody>
           </table>
         </div>
@@ -1272,7 +1302,7 @@ function openDealModal(dealId) {
     document.getElementById('az-currency').value = deal.currency || 'CZK';
     document.getElementById('az-text').value = `${deal.title}\n${deal.description || ''}`.trim();
     switchTab('analyzer');
-    runQuickAnalyzer({ withAi: false });
+    markAnalyzerReady('Inzerát přenesen z přehledu — můžeš upravit údaje a kliknout na „Analyzovat inzerát“.');
   };
 
   const delBtn = document.getElementById('modal-delete-local');
@@ -1983,6 +2013,261 @@ async function fetchListingViaBrowserCors(parsed) {
   return Promise.any(attempts).catch(() => null);
 }
 
+async function fetchRemoteTextViaCors(targetUrl, timeoutMs = 6500) {
+  const attempt = async (fn) => {
+    const out = await fn();
+    if (out && String(out).trim().length > 20) return String(out);
+    throw new Error('empty');
+  };
+
+  const candidates = [
+    attempt(async () => {
+      const raw = await fetchTextWithTimeout(`https://allorigins.hexlet.app/get?url=${encodeURIComponent(targetUrl)}`, timeoutMs);
+      if (!raw) return null;
+      const wrapper = JSON.parse(raw);
+      return wrapper?.contents || null;
+    }),
+    attempt(async () => {
+      const raw = await fetchTextWithTimeout(`https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`, timeoutMs);
+      if (!raw) return null;
+      const wrapper = JSON.parse(raw);
+      return wrapper?.contents || null;
+    }),
+    attempt(async () => fetchTextWithTimeout(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`, timeoutMs))
+  ];
+
+  return Promise.any(candidates).catch(() => null);
+}
+
+async function fetchLiveMarketCompsForAnalyzer(listing, mode) {
+  const fullText = `${listing?.title || ''}\n${listing?.description || ''}`.trim();
+  if (!fullText) return null;
+
+  let queryList = [];
+  let bazosSub = 'www';
+  let minPriceParam = '';
+  let motoSpecs = null;
+  let pcSpecs = null;
+  let generalSubj = null;
+
+  if (mode === 'moto_cross') {
+    bazosSub = 'motorky';
+    minPriceParam = '18000';
+    motoSpecs = extractMotoSpecs(fullText);
+    if (motoSpecs?.brand && motoSpecs?.displacementCc) {
+      queryList.push(`${motoSpecs.brand} ${motoSpecs.displacementCc}`);
+      queryList.push(`${motoSpecs.bikeType === 'enduro' ? 'enduro' : 'cross'} ${motoSpecs.displacementCc}`);
+    } else if (motoSpecs?.brand) {
+      queryList.push(motoSpecs.brand);
+    } else if (motoSpecs?.displacementCc) {
+      queryList.push(`cross ${motoSpecs.displacementCc}`);
+    } else {
+      queryList.push('KTM SX');
+    }
+  } else if (mode === 'pc_flip') {
+    bazosSub = 'pc';
+    minPriceParam = '2500';
+    pcSpecs = extractPcComponents(fullText);
+    if (pcSpecs?.gpu?.detectedName) {
+      queryList.push(`PC ${pcSpecs.gpu.detectedName}`);
+    } else {
+      const cleanTokens = String(listing?.title || '').replace(/[^\p{L}\p{N}\s]+/gu, ' ').trim().split(/\s+/).slice(0, 3).join(' ');
+      queryList.push(cleanTokens || 'herni pc');
+    }
+  } else {
+    bazosSub = 'www';
+    generalSubj = classifyGeneralSubject(listing);
+    if (generalSubj?.modelSku) queryList.push(generalSubj.modelSku);
+    else if (generalSubj?.gpuId) queryList.push(generalSubj.label);
+    else if (generalSubj?.tokens?.length) queryList.push(generalSubj.tokens.slice(0, 3).join(' '));
+    else queryList.push(String(listing?.title || '').trim().slice(0, 40));
+  }
+
+  queryList = [...new Set(queryList.map((q) => q.trim()).filter((q) => q.length >= 2))];
+  if (!queryList.length) return null;
+
+  const primaryQuery = queryList[0];
+  const cacheKey = `${mode}:${primaryQuery.toLowerCase()}`;
+  const cachedBase = state.marketComps || {};
+  if (state.liveCompCache.has(cacheKey)) {
+    return state.liveCompCache.get(cacheKey);
+  }
+
+  const runSearchPair = async (phrase) => {
+    const bazosUrl = bazosSub === 'www'
+      ? `https://www.bazos.cz/search.php?hledat=${encodeURIComponent(phrase)}&rubriky=www&hlokalita=&humkreis=25&cenaod=${minPriceParam}&cenado=&Submit=Hledat&order=`
+      : `https://${bazosSub}.bazos.cz/?hledat=${encodeURIComponent(phrase)}&hlokalita=&humkreis=25&cenaod=${minPriceParam}&cenado=&Submit=Hledat&order=`;
+    const sbazarUrl = `https://www.sbazar.cz/api/v1/items/search?limit=35&phrase=${encodeURIComponent(phrase)}`;
+
+    const [bazosRes, sbazarRes] = await Promise.allSettled([
+      fetchRemoteTextViaCors(bazosUrl, 6800).then((html) => (html ? parseBazosSearchHtml(html, `https://${bazosSub}.bazos.cz`) : [])),
+      fetchRemoteTextViaCors(sbazarUrl, 6800).then((raw) => {
+        if (!raw) return [];
+        try {
+          return parseSbazarSearchResponse(JSON.parse(raw));
+        } catch {
+          return [];
+        }
+      })
+    ]);
+
+    const bazosItems = bazosRes.status === 'fulfilled' && Array.isArray(bazosRes.value) ? bazosRes.value : [];
+    const sbazarItems = sbazarRes.status === 'fulfilled' && Array.isArray(sbazarRes.value) ? sbazarRes.value : [];
+    return [...bazosItems, ...sbazarItems];
+  };
+
+  let rawFetched = await runSearchPair(primaryQuery);
+  if (mode === 'moto_cross' && queryList[1]) {
+    const primaryMatching = rawFetched.filter((it) => filterMotoCrossListing(it, { mode: 'moto_cross', countryFilter: 'CZ' }).accepted);
+    if (primaryMatching.length < 3) {
+      const secondary = await runSearchPair(queryList[1]);
+      rawFetched = [...rawFetched, ...secondary];
+    }
+  }
+
+  const dedupMap = new Map();
+  for (const it of rawFetched) {
+    if (it && it.id && !dedupMap.has(it.id)) dedupMap.set(it.id, it);
+  }
+  const uniqueRaw = [...dedupMap.values()];
+  const sourceSet = new Set();
+
+  if (mode === 'moto_cross') {
+    const liveMotoEntries = [];
+    for (const it of uniqueRaw) {
+      if (!filterMotoCrossListing(it, { mode: 'moto_cross', countryFilter: 'CZ' }).accepted) continue;
+      const s = extractMotoSpecs(`${it.title}\n${it.description || ''}`);
+      if (!s?.brand || !Number.isFinite(it.priceCzk) || it.priceCzk < 18000 || s.isNonRunning) continue;
+      sourceSet.add(it.source);
+      liveMotoEntries.push({
+        id: it.id,
+        title: it.title,
+        priceCzk: Math.round(it.priceCzk),
+        source: it.source,
+        url: it.url || null,
+        mode: 'moto_cross',
+        brand: s.brand,
+        modelLine: s.modelLine,
+        bikeType: s.bikeType,
+        displacementCc: s.displacementCc,
+        year: s.year,
+        mth: s.mth,
+        isNonRunning: s.isNonRunning
+      });
+    }
+
+    const baseEntries = Array.isArray(cachedBase.motoEntries) ? cachedBase.motoEntries : [];
+    const mergedMap = new Map();
+    for (const entry of [...liveMotoEntries, ...baseEntries]) {
+      const k = entry?.url || entry?.id || `${entry?.source}:${entry?.title}:${entry?.priceCzk}`;
+      if (!mergedMap.has(k)) mergedMap.set(k, entry);
+    }
+
+    const result = {
+      compIndex: { ...cachedBase, motoEntries: [...mergedMap.values()] },
+      compPool: liveMotoEntries,
+      onlineCount: liveMotoEntries.length,
+      sources: [...sourceSet],
+      queryLabel: primaryQuery
+    };
+    state.liveCompCache.set(cacheKey, result);
+    return result;
+  }
+
+  if (mode === 'pc_flip') {
+    const livePcEntries = [];
+    for (const it of uniqueRaw) {
+      if (!filterPcFlipListing(it, { mode: 'pc_flip' }).accepted) continue;
+      const p = extractPcComponents(`${it.title}\n${it.description || ''}`);
+      if (!p?.gpu?.id || !Number.isFinite(it.priceCzk) || it.priceCzk < 2500) continue;
+      sourceSet.add(it.source);
+      livePcEntries.push({
+        id: it.id,
+        subjectType: 'pc_whole',
+        gpuId: p.gpu.id,
+        cpuReleaseYear: p.cpuReleaseYear || null,
+        title: it.title,
+        priceCzk: Math.round(it.priceCzk),
+        source: it.source,
+        url: it.url || null
+      });
+    }
+
+    const gpuId = pcSpecs?.gpu?.id;
+    const sameGpu = gpuId ? livePcEntries.filter((x) => x.gpuId === gpuId) : [];
+    const cachedBucket = gpuId ? cachedBase.pcWhole?.[gpuId] : null;
+    let mergedIndex = cachedBase;
+    if (gpuId && sameGpu.length >= 2 && (!cachedBucket || (!Array.isArray(cachedBucket) && (cachedBucket.compsCount || 0) < sameGpu.length))) {
+      mergedIndex = {
+        ...cachedBase,
+        pcWhole: {
+          ...(cachedBase.pcWhole || {}),
+          [gpuId]: sameGpu
+        }
+      };
+    }
+
+    const result = {
+      compIndex: mergedIndex,
+      compPool: livePcEntries,
+      onlineCount: sameGpu.length || livePcEntries.length,
+      sources: [...sourceSet],
+      queryLabel: primaryQuery
+    };
+    state.liveCompCache.set(cacheKey, result);
+    return result;
+  }
+
+  const liveGenEntries = [];
+  for (const it of uniqueRaw) {
+    if (!it.title || !Number.isFinite(it.priceCzk) || it.priceCzk < 300) continue;
+    if (isWtbListing(it.title, it.description) || isSoldOrUnavailable(it.title)) continue;
+    const itemSubj = classifyGeneralSubject(it);
+    if (!itemSubj) continue;
+    sourceSet.add(it.source);
+    liveGenEntries.push({
+      id: it.id,
+      subjectType: itemSubj.type,
+      gpuId: itemSubj.gpuId || null,
+      modelSku: itemSubj.modelSku || null,
+      tierId: itemSubj.tierId || null,
+      title: it.title,
+      priceCzk: Math.round(it.priceCzk),
+      source: it.source,
+      url: it.url || null
+    });
+  }
+
+  const baseGeneric = Array.isArray(cachedBase.generic) ? cachedBase.generic : [];
+  const mergedGenMap = new Map();
+  for (const entry of [...liveGenEntries, ...baseGeneric]) {
+    const k = entry?.url || entry?.id || `${entry?.source}:${entry?.title}:${entry?.priceCzk}`;
+    if (!mergedGenMap.has(k)) mergedGenMap.set(k, entry);
+  }
+  let mergedIndex = { ...cachedBase, generic: [...mergedGenMap.values()] };
+  if (generalSubj?.type === 'gpu') {
+    const liveGpus = liveGenEntries.filter((x) => x.subjectType === 'gpu' && x.gpuId === generalSubj.gpuId);
+    if (liveGpus.length >= 2 && !cachedBase.gpu?.[generalSubj.gpuId]) {
+      mergedIndex = { ...mergedIndex, gpu: { ...(cachedBase.gpu || {}), [generalSubj.gpuId]: liveGpus } };
+    }
+  } else if (generalSubj?.type === 'monitor') {
+    const liveMons = liveGenEntries.filter((x) => x.subjectType === 'monitor' && (x.tierId === generalSubj.tierId || (generalSubj.modelSku && x.modelSku === generalSubj.modelSku)));
+    if (liveMons.length >= 2 && !cachedBase.monitor?.[`tier:${generalSubj.tierId}`]) {
+      mergedIndex = { ...mergedIndex, monitor: { ...(cachedBase.monitor || {}), [`tier:${generalSubj.tierId}`]: liveMons } };
+    }
+  }
+
+  const result = {
+    compIndex: mergedIndex,
+    compPool: liveGenEntries,
+    onlineCount: liveGenEntries.length,
+    sources: [...sourceSet],
+    queryLabel: primaryQuery
+  };
+  state.liveCompCache.set(cacheKey, result);
+  return result;
+}
+
 async function handleAnalyzeUrl({ tryRemoteFetch = true } = {}) {
   const urlInput = document.getElementById('az-url');
   const openBtn = document.getElementById('az-open-url-btn');
@@ -2019,7 +2304,7 @@ async function handleAnalyzeUrl({ tryRemoteFetch = true } = {}) {
 
   if (parsed.slugTitle && textEl && !textEl.value.trim()) {
     textEl.value = parsed.slugTitle;
-    runQuickAnalyzer();
+    markAnalyzerReady('Odkaz rozpoznán — můžeš upravit údaje a kliknout na „Analyzovat inzerát“.');
   }
 
   if (!tryRemoteFetch) {
@@ -2125,14 +2410,16 @@ async function handleAnalyzeUrl({ tryRemoteFetch = true } = {}) {
       ? 'z databáze skeneru'
       : `přímo z ${parsed.sourceLabel}`;
     state.analyzerPhotoNote = `Text, cena i parametry načteny (${viaLabel}).`;
-    setAnalyzerUrlStatus(`✓ Načteno ${viaLabel}.`);
-    runQuickAnalyzer({ withAi: true });
+    setAnalyzerUrlStatus(`✓ Načteno ${viaLabel}. Zkontroluj údaje a klikni na „Analyzovat inzerát“.`);
+    markAnalyzerReady(`✓ Načteno ${viaLabel}. Klikni na „Analyzovat inzerát“ pro spuštění výpočtu, online cen a AI.`);
   } else {
     const fbMsg = parsed.source === 'facebook' || edgeBlockedReason === 'facebook_login_wall'
       ? `Facebook Marketplace blokuje anonymní stažení odkazu (vyžaduje přihlášení). Řešení: udělej screenshot a vlož fotku výše (Ctrl+V / Nahrát fotku) — nebo v GitHub Secrets přidej SUPABASE_ACCESS_TOKEN pro aktivaci serverového fetch-listing.`
       : `Nepodařilo se stáhnout detail z ${parsed.sourceLabel} (smazaný inzerát nebo dočasná blokace). Udělej screenshot a vlož fotku výše, nebo zkopíruj text inzerátu.`;
     setAnalyzerUrlStatus(fbMsg, true);
-    if (textEl?.value.trim()) runQuickAnalyzer();
+    if (textEl?.value.trim()) {
+      markAnalyzerReady('Odkaz načten částečně — doplň text/cenu a klikni na „Analyzovat inzerát“.');
+    }
   }
 }
 
@@ -2160,11 +2447,9 @@ async function postGeminiJson(parts, apiKey) {
     state.activeGeminiModel,
     'gemini-3.5-flash-lite',
     'gemini-3.5-flash',
-    'gemini-3.6-flash',
-    'gemini-3.7-flash',
-    'gemini-3.8-flash',
     'gemini-2.5-flash-lite',
     'gemini-2.5-flash',
+    'gemini-2.0-flash',
     'gemini-flash-lite-latest',
     'gemini-flash-latest'
   ])].filter((m) => m && !state.deadGeminiModels.has(m));
@@ -2185,17 +2470,28 @@ async function postGeminiJson(parts, apiKey) {
           })
         });
         if (!res.ok) {
-          if (res.status === 404 || res.status === 400) {
+          const errPayload = await res.json().catch(() => ({}));
+          const apiMsg = String(errPayload?.error?.message || '').trim();
+          const isKeyError = res.status === 401 || res.status === 403 || (res.status === 400 && /api[\s_-]?key|expired|invalid|permission/i.test(apiMsg));
+          if (isKeyError) {
+            throw Object.assign(
+              new Error(`Neplatný nebo zamítnutý Gemini API klíč (${apiMsg || `HTTP ${res.status}`}). Vlož prosím správný klíč z Google AI Studio.`),
+              { fatalKeyError: true }
+            );
+          }
+          if (res.status === 404) {
             state.deadGeminiModels.add(model);
           }
-          lastErr = new Error(`Gemini ${model} HTTP ${res.status}`);
+          lastErr = new Error(`Gemini ${model} HTTP ${res.status}${apiMsg ? ` (${apiMsg})` : ''}`);
           continue;
         }
         const payload = await res.json();
         const parsed = parseGeminiCandidateJson(payload);
         state.activeGeminiModel = model;
+        updateAnalyzerGeminiStatusUi();
         return parsed;
       } catch (err) {
+        if (err?.fatalKeyError) throw err;
         lastErr = err;
         continue;
       } finally {
@@ -2362,8 +2658,8 @@ async function analyzeAttachedPhotos() {
           noteCs: vision.visualConditionNote || 'Zkontrolováno přes Gemini Vision.'
         }
       };
-      setAnalyzerPhotoStatus(`✓ Gemini AI analýza hotová (${state.analyzerPhotos[0].width}×${state.analyzerPhotos[0].height})`);
-      runQuickAnalyzer({ withAi: false });
+      setAnalyzerPhotoStatus(`✓ Gemini AI přečetlo fotku (${state.analyzerPhotos[0].width}×${state.analyzerPhotos[0].height}) — zkontroluj údaje a klikni na Analyzovat inzerát.`);
+      markAnalyzerReady('✓ Údaje z fotky vyplněny přes Gemini AI — zkontroluj je a klikni na „Analyzovat inzerát“.');
       return;
     } catch (err) {
       setAnalyzerPhotoStatus(`Gemini AI Vision selhalo (${err.message}), zkouším OCR…`);
@@ -2470,11 +2766,11 @@ async function analyzeAttachedPhotos() {
       }
       state.analyzerPhotoNote = `Text přečten přes lokální OCR (${first.width}×${first.height} px · ${lightHint}). Pro přesné čtení hůře čitelných fotek a zhodnocení stavu motorky z fotky vlož níže svůj Gemini klíč nebo nasaď Edge Function.`;
       setAnalyzerPhotoStatus(`✓ Lokální OCR hotové (${first.width}×${first.height} · ${first.isDarkMode ? 'dark mode opraven' : 'OK'})`);
-      runQuickAnalyzer({ withAi: true });
+      markAnalyzerReady('✓ Text z fotky přepsán do formuláře — zkontroluj údaje a klikni na „Analyzovat inzerát“.');
     } else {
       state.analyzerPhotoNote = `Fotka nahrána (${first.width}×${first.height} px · ${lightHint}), ale lokální OCR nenašlo čitelný text — pokud jde o samotnou fotku stroje, zapni Gemini AI níže nebo dopiš název a cenu ručně.`;
       setAnalyzerPhotoStatus(`Fotka nahrána (${first.width}×${first.height}) · bez čitelného textu`);
-      runQuickAnalyzer();
+      markAnalyzerReady('Fotka připravena — dopiš název/cenu vlevo a klikni na „Analyzovat inzerát“.');
     }
   } catch (err) {
     setAnalyzerPhotoStatus(`OCR nedostupné (${err.message}). Doplň popis ručně.`);
@@ -2528,7 +2824,74 @@ Vrať POUZE čistý JSON:
   return postGeminiJson(parts, apiKey);
 }
 
-function runQuickAnalyzer({ withAi = false } = {}) {
+function markAnalyzerReady(statusHint = '') {
+  state.analyzerDirty = true;
+  state.analyzerRunSeq += 1;
+  state.liveCompInFlightSeq = 0;
+  state.aiInFlightSeq = 0;
+  state.liveCompsNote = '';
+
+  const textEl = document.getElementById('az-text');
+  const priceEl = document.getElementById('az-price');
+  const curEl = document.getElementById('az-currency');
+  const modeEl = document.getElementById('az-mode');
+  const resultBox = document.getElementById('az-result-box');
+  const saveBtn = document.getElementById('az-save-local-btn');
+  if (!resultBox) return;
+
+  if (saveBtn) saveBtn.classList.add('hidden');
+  const text = textEl?.value.trim() || '';
+  const rawPrice = priceEl?.value.trim() || '';
+  const currency = curEl?.value || 'CZK';
+  const modeLabel = MODE_LABELS[modeEl?.value] || 'Analýza';
+  const previewImg = state.analyzerPhotos[0]?.dataUrl || safeImageUrl(state.analyzerFetchedImageUrl) || null;
+
+  if (!text && !rawPrice && !state.analyzerPhotoNote && !previewImg) {
+    resultBox.innerHTML = `<div class="empty-state"><h3>Výsledek analýzy</h3><p class="muted">Vlož odkaz, fotku nebo text inzerátu vlevo a klikni na <strong>Analyzovat inzerát</strong> — pak vyhledám online ceny na Bazoši/Sbazaru, zkontroluji Gemini AI a sjedu sem k výsledku.</p></div>`;
+    return;
+  }
+
+  const firstLine = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)[0] || '';
+  const hintMsg = statusHint || state.analyzerPhotoNote || 'Údaje připraveny. Zkontroluj je vlevo a klikni na „Analyzovat inzerát“.';
+  const summaryParts = [
+    modeLabel,
+    rawPrice ? `${rawPrice} ${currency}` : 'cena neuvedena',
+    firstLine ? firstLine.slice(0, 56) : ''
+  ].filter(Boolean);
+
+  resultBox.innerHTML = `
+    <div class="az-ready-state">
+      ${previewImg ? `
+        <div class="az-verdict-hero">
+          <div class="az-verdict-photo"><img src="${escapeHtml(previewImg)}" alt="Náhled inzerátu" referrerpolicy="no-referrer"></div>
+          <div class="az-verdict-side">
+            <h3 style="margin:0">Připraveno ke spuštění analýzy</h3>
+            <p class="muted small" style="margin:4px 0 8px">${escapeHtml(summaryParts.join(' · '))}</p>
+            <p class="muted small" style="margin:0 0 12px">${escapeHtml(hintMsg)}</p>
+            <div><button type="button" class="btn btn-primary btn-sm" id="az-inline-run-btn">Analyzovat inzerát →</button></div>
+          </div>
+        </div>
+      ` : `
+        <div class="empty-state" style="padding:18px 8px">
+          <h3>Připraveno ke spuštění analýzy</h3>
+          <p class="muted small">${escapeHtml(summaryParts.join(' · '))}</p>
+          <p class="muted small">${escapeHtml(hintMsg)}</p>
+          <button type="button" class="btn btn-primary btn-sm" id="az-inline-run-btn" style="margin-top:8px">Analyzovat inzerát →</button>
+        </div>
+      `}
+    </div>
+  `;
+  document.getElementById('az-inline-run-btn')?.addEventListener('click', () => {
+    runQuickAnalyzer({ withAi: true, fetchLiveComps: true, scrollToResult: true });
+  });
+}
+
+function runQuickAnalyzer({
+  withAi = true,
+  fetchLiveComps = true,
+  scrollToResult = true,
+  runSeq = null
+} = {}) {
   const mode = document.getElementById('az-mode').value;
   const rawPrice = document.getElementById('az-price').value.trim();
   const currency = document.getElementById('az-currency').value;
@@ -2546,13 +2909,26 @@ function runQuickAnalyzer({ withAi = false } = {}) {
       resultBox.innerHTML = `
         <div class="empty-state">
           <h3>Fotka připravena</h3>
-          <p class="muted">${escapeHtml(state.analyzerPhotoNote)}</p>
+          <p class="muted">${escapeHtml(state.analyzerPhotoNote)} Doplň prosím název/parametry do pole Text inzerátu vlevo a klikni znovu na <strong>Analyzovat inzerát</strong>.</p>
         </div>
       `;
     } else {
-      resultBox.innerHTML = `<div class="empty-state"><h3>Výsledek analýzy</h3><p class="muted">Vlož odkaz, fotku nebo text inzerátu vlevo pro okamžitý výpočet.</p></div>`;
+      resultBox.innerHTML = `<div class="empty-state"><h3>Výsledek analýzy</h3><p class="muted">Nejprve vlož odkaz, fotku nebo text inzerátu vlevo a pak klikni na <strong>Analyzovat inzerát</strong>.</p></div>`;
+    }
+    if (scrollToResult && resultBox) {
+      requestAnimationFrame(() => resultBox.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     }
     return;
+  }
+
+  const activeSeq = runSeq ?? ++state.analyzerRunSeq;
+  if (runSeq !== null && activeSeq !== state.analyzerRunSeq) {
+    return;
+  }
+  state.analyzerDirty = false;
+
+  if (scrollToResult && resultBox) {
+    requestAnimationFrame(() => resultBox.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }
 
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
@@ -2577,8 +2953,8 @@ function runQuickAnalyzer({ withAi = false } = {}) {
 
   const previewImg = state.analyzerPhotos[0]?.dataUrl || safeImageUrl(state.analyzerFetchedImageUrl) || null;
   const listing = {
-    id: `manual:${Date.now()}`,
-    externalId: parsedUrl?.externalId || String(Date.now()),
+    id: `manual:${activeSeq}`,
+    externalId: parsedUrl?.externalId || String(activeSeq),
     source: parsedUrl?.source || 'manual',
     isManual: true,
     title,
@@ -2596,10 +2972,15 @@ function runQuickAnalyzer({ withAi = false } = {}) {
     url: parsedUrl?.url || '#'
   };
 
+  const liveResult = state.liveCompLastResult?.seq === activeSeq ? state.liveCompLastResult.res : null;
+  const activeCompIndex = liveResult?.compIndex || state.marketComps || null;
+  const activeCompPool = liveResult?.compPool || [];
+
   let evalRes = evaluateListing(listing, { mode, strictQueryMatch: false }, {
     rates,
     pcFlipConfig: state.watchlistsConfig?.settings?.pcFlipConfig,
-    compIndex: state.marketComps || null
+    compPool: activeCompPool,
+    compIndex: activeCompIndex
   });
 
   const aiSig = `${mode}|${priceCzk}|${azAgeDaysRaw}|${text.slice(0, 200)}|${state.analyzerPhotos.length}`;
@@ -2631,6 +3012,10 @@ function runQuickAnalyzer({ withAi = false } = {}) {
   const geminiKey = getLocalGeminiKey();
   const canTryAi = Boolean(geminiKey || state.edgeGeminiAvailable !== false);
   const needsAiRun = withAi && (!state.analyzerAiResult || state.analyzerAiResult.sig !== aiSig);
+  const aiPending = (needsAiRun && canTryAi) || (state.aiInFlightSeq === activeSeq && (!state.analyzerAiResult || state.analyzerAiResult.sig !== aiSig));
+  const needsLiveComps = fetchLiveComps && !evalRes.filteredOut && state.liveCompLastResult?.seq !== activeSeq && state.liveCompInFlightSeq !== activeSeq;
+  const livePending = needsLiveComps || state.liveCompInFlightSeq === activeSeq;
+
   const ageMeta = evalRes.listingAge;
   const ageBanner = ageMeta && (ageMeta.note || Number.isFinite(ageMeta.ageDays))
     ? `<div class="deal-age-banner ${escapeHtml(ageMeta.badgeVariant || 'neutral')}" style="margin-top:10px"><strong>${ageMeta.isStaleMegaRedFlag ? 'Pozor na stáří inzerátu:' : ageMeta.isNegotiable ? 'Prostor pro smlouvání:' : `Stáří (${escapeHtml(ageMeta.ageText)}):`}</strong> ${escapeHtml(ageMeta.note || ageMeta.badgeText || ageMeta.ageText)}</div>`
@@ -2638,12 +3023,25 @@ function runQuickAnalyzer({ withAi = false } = {}) {
   const photoNoteBanner = state.analyzerPhotoNote
     ? `<div class="az-photo-note"><strong>Kontext fotky / odkazu:</strong> ${escapeHtml(state.analyzerPhotoNote)}</div>`
     : '';
+
+  let onlineBanner = '';
+  if (livePending) {
+    onlineBanner = `<div class="deal-ai-note" id="az-online-pending" style="margin-top:10px"><strong>Online vyhledávání trhu:</strong> Hledám srovnatelné inzeráty online na Bazoši &amp; Sbazaru…</div>`;
+  } else if (liveResult) {
+    const srcText = (liveResult.sources || []).map((s) => SOURCE_LABELS[s] || s).join(' + ') || 'Bazoš + Sbazar';
+    onlineBanner = liveResult.onlineCount > 0
+      ? `<div class="deal-ai-note" style="margin-top:10px"><strong>Online srovnání (${escapeHtml(srcText)}):</strong> Staženo <strong>${liveResult.onlineCount}</strong> živých inzerátů pro „${escapeHtml(liveResult.queryLabel)}“ (sloučeno s ČR databází).</div>`
+      : `<div class="deal-ai-note" style="margin-top:10px"><strong>Online kontrola (Bazoš + Sbazar):</strong> Žádné nové kusy navíc se teď online nenašly — porovnávám s uloženou ČR databází (vč. přepočtu starších/novějších ročníků).</div>`;
+  } else if (state.liveCompsNote) {
+    onlineBanner = `<div class="deal-ai-note" style="margin-top:10px"><strong>Online kontrola:</strong> ${escapeHtml(state.liveCompsNote)}</div>`;
+  }
+
   const aiNoteBanner = evalRes.aiNote
     ? `<div class="deal-ai-note" style="margin-top:10px"><strong>Gemini AI kontrola:</strong> ${escapeHtml(evalRes.aiNote)}</div>`
-    : (needsAiRun && canTryAi
+    : (aiPending
       ? `<div class="deal-ai-note" id="az-ai-pending" style="margin-top:10px"><strong>Gemini AI:</strong> Prověřuji text, fotku i sezónní cenu (zima vs. jaro)…</div>`
-      : (needsAiRun && !canTryAi
-        ? `<div class="deal-ai-note" id="az-ai-pending" style="margin-top:10px"><strong>Gemini AI nepřipojeno v prohlížeči:</strong> Zobrazený zimní/jarní výpočet níže vychází z ČR sezónního modelu. Pro zapnutí živé Gemini kontroly nasadit Supabase Edge Function <code>gemini-analyze</code> (přidej <code>SUPABASE_ACCESS_TOKEN</code> do Secrets) nebo vlož klíč do pole níže.</div>`
+      : (withAi && !canTryAi
+        ? `<div class="deal-ai-note" id="az-ai-pending" style="margin-top:10px"><strong>Gemini AI nepřipojeno v prohlížeči:</strong> Zobrazený zimní/jarní výpočet níže vychází z ČR sezónního modelu. Pro živou AI kontrolu vlož bezplatný klíč <code>AIza…</code> vlevo nebo přidej <code>SUPABASE_ACCESS_TOKEN</code> do GitHub Secrets pro nasazení funkce <code>gemini-analyze</code>.</div>`
         : ''));
 
   const photoBesideVerdict = previewImg
@@ -2718,6 +3116,7 @@ function runQuickAnalyzer({ withAi = false } = {}) {
         </div>
       `)}
       ${ageBanner}
+      ${onlineBanner}
       ${aiNoteBanner}
       ${photoNoteBanner}
       <div style="margin-top:12px">${renderPcBreakdownHtml(evalRes)}</div>
@@ -2745,6 +3144,7 @@ function runQuickAnalyzer({ withAi = false } = {}) {
         </div>
       `)}
       ${ageBanner}
+      ${onlineBanner}
       ${aiNoteBanner}
       ${photoNoteBanner}
       <div class="parts-table-wrap">
@@ -2783,6 +3183,7 @@ function runQuickAnalyzer({ withAi = false } = {}) {
         </div>
       `)}
       ${ageBanner}
+      ${onlineBanner}
       ${aiNoteBanner}
       ${photoNoteBanner}
       <div class="parts-table-wrap">
@@ -2803,13 +3204,39 @@ function runQuickAnalyzer({ withAi = false } = {}) {
     `;
   }
 
+  if (needsLiveComps) {
+    state.liveCompInFlightSeq = activeSeq;
+    fetchLiveMarketCompsForAnalyzer(listing, mode)
+      .then((liveRes) => {
+        if (state.analyzerRunSeq !== activeSeq) return;
+        state.liveCompInFlightSeq = 0;
+        if (liveRes) {
+          state.liveCompLastResult = { seq: activeSeq, res: liveRes };
+        } else {
+          state.liveCompsNote = 'Online vyhledání nedalo dost dat — ponecháno srovnání s ČR databází.';
+        }
+        runQuickAnalyzer({ withAi: false, fetchLiveComps: false, scrollToResult: false, runSeq: activeSeq });
+      })
+      .catch(() => {
+        if (state.analyzerRunSeq !== activeSeq) return;
+        state.liveCompInFlightSeq = 0;
+        state.liveCompsNote = 'Online dotaz na Bazoš/Sbazar vypršel — ponecháno srovnání s ČR databází.';
+        runQuickAnalyzer({ withAi: false, fetchLiveComps: false, scrollToResult: false, runSeq: activeSeq });
+      });
+  }
+
   if (needsAiRun && canTryAi) {
+    state.aiInFlightSeq = activeSeq;
     callGeminiAnalyzerCheck(listing, mode, evalRes, geminiKey, state.analyzerPhotos)
       .then((aiData) => {
+        if (state.analyzerRunSeq !== activeSeq) return;
+        state.aiInFlightSeq = 0;
         state.analyzerAiResult = { sig: aiSig, data: aiData };
-        runQuickAnalyzer({ withAi: false });
+        runQuickAnalyzer({ withAi: false, fetchLiveComps: false, scrollToResult: false, runSeq: activeSeq });
       })
       .catch((err) => {
+        if (state.analyzerRunSeq !== activeSeq) return;
+        state.aiInFlightSeq = 0;
         const pend = document.getElementById('az-ai-pending');
         if (pend) {
           pend.innerHTML = `<strong>Gemini AI:</strong> ${escapeHtml(err.message)}. Sezónní výpočet výše zůstává platný z ČR katalogu.`;
@@ -3507,13 +3934,13 @@ function setupEventListeners() {
   document.getElementById('gh-trigger-scan-btn').addEventListener('click', () => triggerGitHubScan({ persistOnSuccess: true }));
 
   // Quick Analyzer (URL + Foto + Text + Gemini)
-  document.getElementById('az-run-btn').addEventListener('click', () => runQuickAnalyzer({ withAi: true }));
-  document.getElementById('az-text').addEventListener('input', () => runQuickAnalyzer());
-  document.getElementById('az-mode').addEventListener('change', () => runQuickAnalyzer());
-  document.getElementById('az-price').addEventListener('input', () => runQuickAnalyzer());
-  document.getElementById('az-currency').addEventListener('change', () => runQuickAnalyzer());
-  document.getElementById('az-shipping').addEventListener('input', () => runQuickAnalyzer());
-  document.getElementById('az-age-days')?.addEventListener('change', () => runQuickAnalyzer());
+  document.getElementById('az-run-btn').addEventListener('click', () => runQuickAnalyzer({ withAi: true, fetchLiveComps: true, scrollToResult: true }));
+  document.getElementById('az-text').addEventListener('input', () => markAnalyzerReady());
+  document.getElementById('az-mode').addEventListener('change', () => markAnalyzerReady());
+  document.getElementById('az-price').addEventListener('input', () => markAnalyzerReady());
+  document.getElementById('az-currency').addEventListener('change', () => markAnalyzerReady());
+  document.getElementById('az-shipping').addEventListener('input', () => markAnalyzerReady());
+  document.getElementById('az-age-days')?.addEventListener('change', () => markAnalyzerReady());
 
   let azUrlDebounce = null;
   let azJustPasted = false;
@@ -3583,7 +4010,7 @@ function setupEventListeners() {
     state.analyzerPhotoNote = '';
     state.analyzerAiResult = null;
     renderAnalyzerPhotoThumbs();
-    runQuickAnalyzer();
+    markAnalyzerReady();
   });
 
   document.addEventListener('paste', (e) => {
@@ -3614,25 +4041,54 @@ function setupEventListeners() {
       // ignore
     }
   }
-  document.getElementById('az-save-gemini-btn')?.addEventListener('click', async () => {
+  const azSaveGeminiBtn = document.getElementById('az-save-gemini-btn');
+  azSaveGeminiBtn?.addEventListener('click', async () => {
     const val = azGeminiEl?.value.trim() || '';
     try {
       if (val) localStorage.setItem(GEMINI_KEY_STORAGE, val);
       else localStorage.removeItem(GEMINI_KEY_STORAGE);
       state.analyzerAiResult = null;
+      state.deadGeminiModels.clear();
+      state.activeGeminiModel = null;
       updateGeminiUi();
-      if (azGeminiStatusEl) {
-        azGeminiStatusEl.textContent = val
-          ? '✓ Klíč uložen pouze lokálně — AI kontroluje texty, fotky i sezónní ceny.'
-          : (state.edgeGeminiAvailable ? 'Lokální klíč odstraněn — používá se automatické napojení přes Supabase.' : 'Klíč odstraněn — používá se bezplatné OCR & offline sezónní model.');
-      }
-      if (state.analyzerPhotos.length) {
-        await analyzeAttachedPhotos();
-      } else if ((val || state.edgeGeminiAvailable) && document.getElementById('az-text')?.value.trim()) {
-        await runQuickAnalyzer({ withAi: true });
+
+      if (val) {
+        azSaveGeminiBtn.disabled = true;
+        azSaveGeminiBtn.textContent = 'Ověřuji…';
+        if (azGeminiStatusEl) azGeminiStatusEl.textContent = 'Ověřuji Gemini API klíč…';
+        try {
+          await postGeminiJson([{ text: 'Vrať pouze čistý JSON {"ok":true}' }], val);
+          updateGeminiUi();
+          if (azGeminiStatusEl) {
+            azGeminiStatusEl.textContent = `✓ Klíč ověřen a aktivní (${state.activeGeminiModel || 'Gemini'}). Nyní klikni na „Analyzovat inzerát“.`;
+          }
+        } catch (err) {
+          if (azGeminiStatusEl) {
+            azGeminiStatusEl.textContent = `✗ Ověření klíče selhalo: ${err.message}`;
+          }
+          const pill = document.getElementById('az-gemini-pill');
+          if (pill) {
+            pill.textContent = 'Chyba klíče';
+            pill.className = 'badge badge-mode';
+          }
+        } finally {
+          azSaveGeminiBtn.disabled = false;
+          azSaveGeminiBtn.textContent = 'Uložit & ověřit';
+        }
+      } else {
+        await probeGeminiEdgeAvailability();
+        updateGeminiUi();
+        if (azGeminiStatusEl) {
+          azGeminiStatusEl.textContent = state.edgeGeminiAvailable
+            ? 'Lokální klíč odstraněn — používá se automatické napojení přes Supabase.'
+            : 'Klíč odstraněn — Supabase funkce „gemini-analyze“ není nasazená (404). Funguje lokální OCR & online srovnání z Bazoše/Sbazaru.';
+        }
       }
     } catch {
-      // ignore
+      if (azSaveGeminiBtn) {
+        azSaveGeminiBtn.disabled = false;
+        azSaveGeminiBtn.textContent = 'Uložit & ověřit';
+      }
     }
   });
 
@@ -3646,13 +4102,14 @@ function setupEventListeners() {
     state.analyzerPostedDateText = '';
     state.analyzerViewsCount = null;
     state.analyzerAiResult = null;
+    state.liveCompLastResult = null;
     renderAnalyzerPhotoThumbs();
     document.getElementById('az-text').value = '';
     document.getElementById('az-price').value = '';
     document.getElementById('az-shipping').value = '';
     const ageSel = document.getElementById('az-age-days');
     if (ageSel) ageSel.value = '';
-    runQuickAnalyzer();
+    markAnalyzerReady();
   });
 
   document.getElementById('az-save-local-btn').addEventListener('click', () => {

@@ -640,5 +640,54 @@ describe('General mode evaluation', () => {
     );
     assert.equal(brokenMoto.resaleLiquidity.level, 'hard');
     assert.match(brokenMoto.resaleLiquidity.badgeLabel, /Těžký prodej/);
+
+    // 5) Starší model (2006) nesmí padat na dno 35 000 Kč a srovná se i s o hodně novějšími/staršími ročníky (wide_years_any_age)
+    const wideYearsIndex = {
+      motoEntries: [
+        { id: 'w1', title: 'KTM SX 125 2021', priceCzk: 102000, brand: 'KTM', modelLine: 'SX', bikeType: 'mx', displacementCc: 125, year: 2021, source: 'bazos' },
+        { id: 'w2', title: 'KTM SX 125 2022', priceCzk: 108000, brand: 'KTM', modelLine: 'SX', bikeType: 'mx', displacementCc: 125, year: 2022, source: 'sbazar' },
+        { id: 'w3', title: 'KTM SX 125 2019', priceCzk: 89000, brand: 'KTM', modelLine: 'SX', bikeType: 'mx', displacementCc: 125, year: 2019, source: 'bazos' }
+      ]
+    };
+    const oldKtm = evaluateListing(
+      {
+        isManual: true,
+        title: 'KTM SX 125 2006',
+        description: 'Pojízdná crosska, dobrý stav.',
+        priceCzk: 46000,
+        location: 'Ruční vstup'
+      },
+      { mode: 'moto_cross', countryFilter: 'CZ' },
+      { currentYear: 2026, nowMs, compIndex: wideYearsIndex }
+    );
+    assert.equal(oldKtm.filteredOut, false);
+    assert.ok(oldKtm.marketAvgCzk >= 45000, `KTM SX 125 2006 nesmí padat na 35 000 Kč (bylo ${oldKtm.marketAvgCzk})`);
+    assert.equal(oldKtm.marketComps.matchTier, 'wide_years_any_age');
+    assert.equal(oldKtm.marketComps.compsCount, 3);
+    assert.ok(oldKtm.marketComps.samples.some((s) => Number.isFinite(s.rawPriceCzk) && s.rawPriceCzk > s.priceCzk));
+
+    // 6) Ruční zadání pouze značky + kubatury ("KTM 250 2012") a oprava pomlčkových modelů ("Suzuki RM-Z 250 2009")
+    const brandCcOnly = evaluateListing(
+      {
+        isManual: true,
+        title: 'KTM 250 2012',
+        description: 'Dobře jede, po výměně oleje.',
+        priceCzk: 68000,
+        location: 'Ruční vstup'
+      },
+      { mode: 'moto_cross', countryFilter: 'CZ' },
+      { currentYear: 2026, nowMs }
+    );
+    assert.equal(brandCcOnly.filteredOut, false);
+    assert.equal(brandCcOnly.brand, 'KTM');
+    assert.equal(brandCcOnly.displacementCc, 250);
+    assert.equal(brandCcOnly.year, 2012);
+    assert.ok(brandCcOnly.marketAvgCzk >= 55000);
+
+    const rmzSpecs = extractMotoSpecs('Suzuki RM-Z 250 2009');
+    assert.equal(rmzSpecs.brand, 'Suzuki');
+    assert.equal(rmzSpecs.modelLine, 'RM-Z');
+    assert.equal(rmzSpecs.displacementCc, 250);
+    assert.equal(rmzSpecs.year, 2009);
   });
 });

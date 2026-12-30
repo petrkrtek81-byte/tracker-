@@ -4,6 +4,8 @@
  * JSON API nebo Markdown výstupu a čistí šum ze screenshot OCR.
  */
 
+import { parsePriceFromText } from './currency.js';
+
 export function parseListingUrl(rawUrl) {
   let input = String(rawUrl || '').trim();
   if (!input) return null;
@@ -377,4 +379,112 @@ export function cleanOcrListingText(rawText = '') {
     }
   }
   return deduped.join('\n').trim();
+}
+
+/**
+ * Vyparsuje karty inzerátů ze stránky výsledků vyhledávání Bazoš.cz (čistý ESM pro prohlížeč i testy).
+ */
+export function parseBazosSearchHtml(html = '', baseUrl = 'https://motorky.bazos.cz') {
+  const raw = String(html || '');
+  if (!raw.trim() || isBlockedOrLoginWall(raw)) return [];
+  let origin = 'https://motorky.bazos.cz';
+  try {
+    origin = new URL(baseUrl).origin;
+  } catch {
+    // fallback default
+  }
+
+  const blocks = raw.split(/<div\s+class=(?:"|')?inzeraty\b[^"'>]*(?:"|')?[^>]*>/i).slice(1);
+  const results = [];
+  const seen = new Set();
+
+  for (const rawBlock of blocks) {
+    const block = rawBlock.split(/<div\s+class=(?:"|')?(?:strankovani|paticka)\b/i)[0];
+    const nadpisMatch = block.match(/<h2\s+class=(?:"|')?nadpis(?:"|')?[^>]*>([\s\S]*?)<\/h2>/i);
+    if (!nadpisMatch) continue;
+    const linkMatch = nadpisMatch[1].match(/<a[^>]+href=["']?([^"'\s>]+)["']?[^>]*>([\s\S]*?)<\/a>/i);
+    if (!linkMatch) continue;
+
+    const href = decodeHtmlEntities(linkMatch[1]);
+    const idMatch = href.match(/\/inzerat\/(\d+)/i);
+    if (!idMatch) continue;
+
+    const externalId = idMatch[1];
+    if (seen.has(externalId)) continue;
+    seen.add(externalId);
+
+    const url = href.startsWith('http') ? href : `${origin}${href.startsWith('/') ? '' : '/'}${href}`;
+    const title = stripTags(linkMatch[2]);
+    if (!title) continue;
+
+    const popisMatch = block.match(/<div\s+class=(?:"|')?popis(?:"|')?[^>]*>([\s\S]*?)<\/div>/i);
+    const description = popisMatch ? stripTags(popisMatch[1]) : '';
+
+    const cenaMatch = block.match(/<div\s+class=(?:"|')?inzeratycena(?:"|')?[^>]*>([\s\S]*?)<\/div>/i);
+    const priceText = cenaMatch ? stripTags(cenaMatch[1]) : '';
+    const parsedPrice = parsePriceFromText(priceText, 'CZK');
+    if (!Number.isFinite(parsedPrice?.amountCzk) || parsedPrice.amountCzk <= 0) continue;
+
+    const lokMatch = block.match(/<div\s+class=(?:"|')?inzeratylok(?:"|')?[^>]*>([\s\S]*?)<\/div>/i);
+    const location = lokMatch ? stripTags(lokMatch[1]) : '';
+
+    const dateMatch = block.match(/\[(\d{1,2}\.\d{1,2}\.\s*\d{4})\]/);
+    const postedDateText = dateMatch ? dateMatch[1].replace(/\s+/g, '') : '';
+
+    results.push({
+      id: `bazos:${externalId}`,
+      externalId,
+      source: 'bazos',
+      title,
+      description,
+      priceText,
+      priceCzk: Math.round(parsedPrice.amountCzk),
+      location,
+      postedDateText,
+      url
+    });
+  }
+
+  return results;
+}
+
+const SBAZAR_EXCLUDED_CATEGORIES = [
+  'náhradní díly na motorky',
+  'moto příslušenství',
+  'moto oblečení',
+  'auto-moto díly'
+];
+
+/**
+ * Vyparsuje položky ze Sbazar vyhledávacího JSON API (/api/v1/items/search).
+ */
+export function parseSbazarSearchResponse(data = null) {
+  if (!data || !Array.isArray(data.results)) return [];
+  const items = [];
+  for (const r of data.results) {
+    if (!r || !r.name || r.price_by_agreement || r.is_reserved) continue;
+    const priceCzk = Number(r.price);
+    if (!Number.isFinite(priceCzk) || priceCzk <= 0) continue;
+    const catName = String(r.category?.name || '').toLowerCase();
+    if (SBAZAR_EXCLUDED_CATEGORIES.some((ex) => catName.includes(ex))) continue;
+
+    const seo = r.category?.seo_name || 'ostatni';
+    const rawDate = r.create_date || r.edit_date || '';
+    const dMatch = String(rawDate).match(/(\d{4})-(\d{2})-(\d{2})/);
+    const postedDateText = dMatch ? `${Number(dMatch[3])}.${Number(dMatch[2])}.${dMatch[1]}` : '';
+    const location = [r.locality?.municipality, r.locality?.district].filter(Boolean)[0] || '';
+
+    items.push({
+      id: `sbazar:${r.id}`,
+      externalId: String(r.id),
+      source: 'sbazar',
+      title: String(r.name).trim(),
+      description: '',
+      priceCzk: Math.round(priceCzk),
+      location,
+      postedDateText,
+      url: `https://www.sbazar.cz/${seo}/detail/${r.id}`
+    });
+  }
+  return items;
 }

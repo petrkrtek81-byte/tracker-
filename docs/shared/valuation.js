@@ -21,6 +21,7 @@ import {
 import {
   classifyGeneralSubject,
   computeQuickSalePrice,
+  getMotoYearValueFactor,
   lookupMarketCompsForGeneral,
   lookupMarketCompsForMoto,
   lookupMarketCompsForPc,
@@ -839,13 +840,30 @@ export function extractMotoSpecs(text) {
     bikeType = hit.model.type;
     baseTable = hit.model.base2024;
     isPreferredBrand = hit.brandEntry.priority;
+  } else {
+    for (const brandEntry of MOTO_CATALOG) {
+      const bName = brandEntry.brand.toLowerCase();
+      const bPattern = bName === 'gasgas' ? '\\bgas\\s*gas\\b|\\bgasgas\\b' : `\\b${bName}\\b`;
+      const brandRx = new RegExp(bPattern, 'i');
+      if (brandRx.test(titleNorm) || brandRx.test(fullNorm)) {
+        detectedBrand = brandEntry.brand;
+        isPreferredBrand = brandEntry.priority;
+        const prefersEnduro = /\b(?:enduro|spz|tp|tp\s*a\s*spz|homologac|svetlo)\b/i.test(fullNorm);
+        const preferredModel = brandEntry.models.find((m) => m.type === (prefersEnduro ? 'enduro' : 'mx')) || brandEntry.models[0];
+        if (preferredModel) {
+          bikeType = preferredModel.type;
+          baseTable = preferredModel.base2024;
+        }
+        break;
+      }
+    }
   }
 
-  // Kubatura (ccm) – rozpozná "SXF 250", "KTM 150 EXC", "KTM 525", "Fantic XX 125" i "300 ccm"
+  // Kubatura (ccm) – rozpozná "SXF 250", "RM-Z 250", "KTM 150 EXC", "KTM 250", "Fantic XX 125" i "300 ccm"
   let displacementCc = null;
   const ccPatterns = [
-    /\b(?:sx|sx-f|sxf|exc|exc-f|excf|xc-w|tc|fc|te|fe|ec|mc|crf|cr|yz|yzf|wr|kx|kxf|rm|rmz|rr|xef|xe|xx)\s*[\-]?\s*(50|65|85|125|150|200|250|300|350|390|400|430|450|480|500|501|520|525|530)\s*[frx]?\b/i,
-    /\b(?:ktm|husqvarna|gas\s*gas|fantic|beta|yamaha|honda|kawasaki|suzuki)\s+(50|65|85|125|150|200|250|300|350|390|400|430|450|480|500|501|520|525|530)\b/i,
+    /\b(?:sx[\s\-]?f|sxf|exc[\s\-]?f|excf|xc[\s\-]?f[\s\-]?w|xcf[\s\-]?w|xc[\s\-]?w|xcw|xc[\s\-]?f|xcf|yz[\s\-]?f|yzf|kx[\s\-]?f|kxf|rm[\s\-]?z|rmz|sx|exc|tc|fc|te|fe|ec|mc|crf|cr|yz|wr|kx|rm|rr|xef|xe|xx)\s*[\-]?\s*(50|65|85|125|150|200|250|300|350|390|400|430|450|480|500|501|520|525|530)\s*[frx]?\b/i,
+    /\b(?:ktm|husqvarna|gas\s*gas|gasgas|fantic|beta|yamaha|honda|kawasaki|suzuki)\s+(?:[a-z\-]{1,7}\s+)?(50|65|85|125|150|200|250|300|350|390|400|430|450|480|500|501|520|525|530)\b/i,
     /\b(50|65|85|125|150|200|250|300|350|390|400|430|450|480|500|501|520|525|530)\s*(?:ccm|cc|cm3|kubik)/i
   ];
   for (const src of [titleClean, rawClean]) {
@@ -985,17 +1003,11 @@ export function evaluateMotoCross(listing, options = {}) {
   // Staré karburátorové generace (520/525/530) nebo inzerát bez roku výroby oceňuj konzervativněji
   const inferredLegacyYear = (specs.displacementCc === 520 || specs.displacementCc === 525) ? 2006 : specs.displacementCc === 530 ? 2009 : 2015;
   const refYear = specs.year || inferredLegacyYear;
-  const yearDiff = 2024 - refYear;
-  let catalogAvgCzk;
-  if (yearDiff <= 0) {
-    catalogAvgCzk = Math.round(base2024 * Math.pow(1.045, Math.abs(yearDiff)));
-  } else {
-    catalogAvgCzk = Math.round(base2024 * Math.pow(0.918, Math.min(yearDiff, 20)));
-  }
+  let catalogAvgCzk = Math.round(base2024 * getMotoYearValueFactor(refYear));
   const minFloor = refYear < 2000 ? 22000 : 35000;
   catalogAvgCzk = Math.max(minFloor, Math.round(catalogAvgCzk / 1000) * 1000);
 
-  // Kontrola ostatních stejných nebo příbuzných motorek v podobném ročníku (Bazoš + Sbazar)
+  // Kontrola ostatních stejných nebo příbuzných motorek v podobném či vzdálenějším ročníku (Bazoš + Sbazar)
   const marketComps = (options.compPool || options.compIndex)
     ? lookupMarketCompsForMoto(
         specs,
@@ -1008,14 +1020,17 @@ export function evaluateMotoCross(listing, options = {}) {
 
   let marketAvgCzk = catalogAvgCzk;
   if (marketComps && marketComps.compsCount >= 3) {
-    const tierWeight = marketComps.matchTier === 'peer_class_year'
-      ? 0.50
-      : marketComps.matchTier === 'exact_wide_years'
-        ? 0.65
-        : 0.75;
+    const tierWeight = marketComps.matchTier === 'wide_years_any_age'
+      ? 0.35
+      : marketComps.matchTier === 'peer_class_year'
+        ? 0.50
+        : marketComps.matchTier === 'exact_wide_years'
+          ? 0.65
+          : 0.75;
     marketAvgCzk = Math.round(((catalogAvgCzk * (1 - tierWeight)) + (marketComps.medianCzk * tierWeight)) / 500) * 500;
   } else if (marketComps && marketComps.compsCount >= 2) {
-    marketAvgCzk = Math.round(((catalogAvgCzk * 0.70) + (marketComps.medianCzk * 0.30)) / 500) * 500;
+    const weight2 = marketComps.matchTier === 'wide_years_any_age' ? 0.28 : 0.30;
+    marketAvgCzk = Math.round(((catalogAvgCzk * (1 - weight2)) + (marketComps.medianCzk * weight2)) / 500) * 500;
   }
 
   if (specs.mth !== null) {
@@ -1079,9 +1094,11 @@ export function evaluateMotoCross(listing, options = {}) {
     : ` Vzhled: ${specs.visualCondition}.`;
 
   const compsNote = marketComps?.compsCount
-    ? (marketComps.matchTier === 'peer_class_year'
-      ? ` (srovnáno ${marketComps.compsCount} podobných r.v.)`
-      : ` (z ${marketComps.compsCount} stejných inzerátů)`)
+    ? (marketComps.matchTier === 'wide_years_any_age'
+      ? ` (přepočteno z ${marketComps.compsCount} inzerátů jiných r.v.)`
+      : marketComps.matchTier === 'peer_class_year'
+        ? ` (srovnáno ${marketComps.compsCount} podobných r.v.)`
+        : ` (z ${marketComps.compsCount} stejných inzerátů)`)
     : ' (málo kusů na trhu – ČR ceník dle r.v.)';
 
   const quickNote = Number.isFinite(quickSaleSavingsCzk)

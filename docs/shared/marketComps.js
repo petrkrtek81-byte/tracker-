@@ -9,6 +9,23 @@ import { isSoldOrUnavailable, isWtbListing, normalizeText, stripTagSpam } from '
 
 export const QUICK_SALE_DISCOUNT_RATIO = 0.80; // -20 % oproti běžnému mediánu trhu
 
+/**
+ * Realistický koeficient hodnoty cross/enduro motorky podle roku výroby (kotva 2024 = 1.0).
+ * Křivka má 2 fáze: novější stroje ztrácejí rychleji (~6,5 %/rok), starší ročníky (>8 let) pozvolněji (~2,8 %/rok),
+ * aby starší 2T/4T stroje (např. 2005–2012) nepadaly nereálně na spodní hranici 35 000 Kč.
+ */
+export function getMotoYearValueFactor(year, anchorYear = 2024) {
+  const y = Number(year);
+  if (!Number.isFinite(y) || y < 1970 || y > 2030) return 1;
+  const yearsOld = anchorYear - y;
+  if (yearsOld <= 0) {
+    return Math.pow(1.045, Math.min(4, Math.abs(yearsOld)));
+  }
+  const recentYears = Math.min(yearsOld, 8);
+  const olderYears = Math.min(Math.max(0, yearsOld - 8), 20);
+  return Math.pow(0.935, recentYears) * Math.pow(0.972, olderYears);
+}
+
 export function roundToStep(value, step = 100) {
   if (!Number.isFinite(value)) return null;
   return Math.max(step, Math.round(value / step) * step);
@@ -80,6 +97,9 @@ export function computeCompStats(items = [], options = {}) {
     .map((x) => ({
       title: x.title,
       priceCzk: Math.round(x.priceCzk),
+      ...(Number.isFinite(x.rawPriceCzk) && Math.round(x.rawPriceCzk) !== Math.round(x.priceCzk)
+        ? { rawPriceCzk: Math.round(x.rawPriceCzk) }
+        : {}),
       source: x.source || 'bazos',
       url: x.url || null,
       year: x.year || null,
@@ -279,21 +299,25 @@ export function lookupMarketCompsForMoto(specs, listingId, compPool = [], prebui
   const targetYear = specs.year;
   const isAustrianTop = (b) => b === 'KTM' || b === 'Husqvarna';
 
-  const adjustYearAndBrand = (list, { includeBrandScale = false } = {}) => {
-    const maxYearDiff = 4;
+  const adjustYearAndBrand = (list, { includeBrandScale = false, allowWideScaling = false } = {}) => {
+    const targetFactor = targetYear ? getMotoYearValueFactor(targetYear) : 1;
     return list.map((c) => {
       let mult = 1;
       if (targetYear && Number.isFinite(c.year) && c.year !== targetYear) {
-        const diff = Math.max(-maxYearDiff, Math.min(maxYearDiff, targetYear - c.year));
-        mult *= Math.pow(1.075, diff);
+        const compFactor = getMotoYearValueFactor(c.year);
+        const rawRatio = targetFactor / Math.max(0.15, compFactor);
+        const minRatio = allowWideScaling ? 0.38 : 0.72;
+        const maxRatio = allowWideScaling ? 2.35 : 1.38;
+        mult *= Math.max(minRatio, Math.min(maxRatio, rawRatio));
       }
       if (includeBrandScale && c.brand) {
         if (isAustrianTop(specs.brand) && !isAustrianTop(c.brand)) mult *= 1.05;
         else if (!isAustrianTop(specs.brand) && isAustrianTop(c.brand)) mult *= 0.95;
       }
-      if (mult === 1) return c;
+      if (Math.abs(mult - 1) < 0.005) return c;
       return {
         ...c,
+        rawPriceCzk: c.rawPriceCzk ?? c.priceCzk,
         priceCzk: Math.round((c.priceCzk * mult) / 500) * 500
       };
     });
@@ -318,9 +342,12 @@ export function lookupMarketCompsForMoto(specs, listingId, compPool = [], prebui
     const exactModelPool = pool.filter((c) => {
       if (c.brand !== specs.brand) return false;
       if (specs.modelLine && c.modelLine && c.modelLine !== specs.modelLine) return false;
-      if (specs.displacementCc && c.displacementCc && c.displacementCc !== specs.displacementCc) return false;
+      if (specs.displacementCc && c.displacementCc !== specs.displacementCc) return false;
       return true;
     });
+
+    const targetClass = getMotoDisplacementClass(specs.displacementCc);
+    const typeLabel = specs.bikeType === 'enduro' ? 'enduro' : 'cross';
 
     if (targetYear) {
       // Krok 1: Stejný model + kubatura v rozpětí ±2 roky
@@ -350,7 +377,6 @@ export function lookupMarketCompsForMoto(specs, listingId, compPool = [], prebui
       }
 
       // Krok 3: Příbuzné stroje stejné třídy objemu & typu (cross vs enduro) v podobném ročníku (±2 až ±3 roky)
-      const targetClass = getMotoDisplacementClass(specs.displacementCc);
       const makePeerFilter = (yrTol) => pool.filter((c) => {
         if (!Number.isFinite(c.year) || Math.abs(c.year - targetYear) > yrTol) return false;
         if (specs.bikeType && c.bikeType && c.bikeType !== specs.bikeType) return false;
@@ -364,7 +390,6 @@ export function lookupMarketCompsForMoto(specs, listingId, compPool = [], prebui
         const yrSpan = peerSet.length >= 3 && peerTight.length >= 3 ? 2 : 3;
         const stats = computeCompStats(adjustYearAndBrand(peerSet, { includeBrandScale: true }), { excludeId: listingId, step: 500 });
         if (stats && stats.compsCount >= 2) {
-          const typeLabel = specs.bikeType === 'enduro' ? 'enduro' : 'cross';
           return {
             ...stats,
             matchTier: 'peer_class_year',
@@ -372,10 +397,53 @@ export function lookupMarketCompsForMoto(specs, listingId, compPool = [], prebui
           };
         }
       }
+
+      // Krok 4: Širší srovnání napříč výrazně staršími či novějšími ročníky (s přepočtem dle věku)
+      const exactAnyAge = exactModelPool
+        .filter((c) => Number.isFinite(c.year))
+        .sort((a, b) => Math.abs(a.year - targetYear) - Math.abs(b.year - targetYear))
+        .slice(0, 12);
+      if (exactAnyAge.length >= 2) {
+        const stats = computeCompStats(adjustYearAndBrand(exactAnyAge, { allowWideScaling: true }), { excludeId: listingId, step: 500 });
+        if (stats && stats.compsCount >= 2) {
+          const years = exactAnyAge.map((c) => c.year);
+          const minYr = Math.min(...years);
+          const maxYr = Math.max(...years);
+          return {
+            ...stats,
+            matchTier: 'wide_years_any_age',
+            matchScopeLabel: `${specs.model || specs.brand} (přepočteno z jiných r.v. ${minYr === maxYr ? minYr : `${minYr}–${maxYr}`})`
+          };
+        }
+      }
+
+      const peerAnyAge = pool
+        .filter((c) => {
+          if (!Number.isFinite(c.year)) return false;
+          if (specs.bikeType && c.bikeType && c.bikeType !== specs.bikeType) return false;
+          if (targetClass && c.displacementCc && getMotoDisplacementClass(c.displacementCc) !== targetClass) return false;
+          return true;
+        })
+        .sort((a, b) => Math.abs(a.year - targetYear) - Math.abs(b.year - targetYear))
+        .slice(0, 12);
+      if (peerAnyAge.length >= 2) {
+        const stats = computeCompStats(adjustYearAndBrand(peerAnyAge, { includeBrandScale: true, allowWideScaling: true }), { excludeId: listingId, step: 500 });
+        if (stats && stats.compsCount >= 2) {
+          const years = peerAnyAge.map((c) => c.year);
+          const minYr = Math.min(...years);
+          const maxYr = Math.max(...years);
+          return {
+            ...stats,
+            matchTier: 'wide_years_any_age',
+            matchScopeLabel: `Podobné ${specs.displacementCc ? `${specs.displacementCc}cc ` : ''}${typeLabel} (přepočteno z jiných r.v. ${minYr === maxYr ? minYr : `${minYr}–${maxYr}`})`
+          };
+        }
+      }
+
       return null;
     }
 
-    // Bez zadaného ročníku v inzerátu dovol srovnání pouze při >= 3 různých strojích stejného modelu+objemu
+    // Bez zadaného ročníku v inzerátu dovol srovnání při >= 3 stejných strojích nebo >= 3 příbuzných strojích stejné kubatury
     if (exactModelPool.length >= 3) {
       const stats = computeCompStats(exactModelPool, { excludeId: listingId, step: 500 });
       if (stats && stats.compsCount >= 3) {
@@ -383,6 +451,22 @@ export function lookupMarketCompsForMoto(specs, listingId, compPool = [], prebui
           ...stats,
           matchTier: 'model_no_year',
           matchScopeLabel: `${specs.model || specs.brand} (všechny ročníky)`
+        };
+      }
+    }
+
+    const peerNoYear = pool.filter((c) => {
+      if (specs.bikeType && c.bikeType && c.bikeType !== specs.bikeType) return false;
+      if (targetClass && c.displacementCc && getMotoDisplacementClass(c.displacementCc) !== targetClass) return false;
+      return true;
+    });
+    if (peerNoYear.length >= 3) {
+      const stats = computeCompStats(adjustYearAndBrand(peerNoYear.slice(0, 12), { includeBrandScale: true }), { excludeId: listingId, step: 500 });
+      if (stats && stats.compsCount >= 3) {
+        return {
+          ...stats,
+          matchTier: 'peer_class_year',
+          matchScopeLabel: `Podobné ${specs.displacementCc ? `${specs.displacementCc}cc ` : ''}${typeLabel} (všechny ročníky)`
         };
       }
     }

@@ -5,7 +5,9 @@ import {
   extractListingFromHtml,
   extractListingFromJinaText,
   extractListingFromSbazarApi,
-  parseListingUrl
+  parseBazosSearchHtml,
+  parseListingUrl,
+  parseSbazarSearchResponse
 } from '../docs/shared/urlParser.js';
 
 describe('URL Parser & HTML Metadata Extractor', () => {
@@ -114,6 +116,58 @@ Prodám kompletní herní PC Ryzen 5 5600, RTX 3070 8GB, 32GB DDR4, NVMe 1TB.
     assert.match(cleaned, /98 000 Kč/);
     assert.match(cleaned, /Najeto 68 mth/);
     assert.doesNotMatch(cleaned, /Poslat zprávu|Uložit|Sdílet|Podro\s*nosti|14:32|84%/);
+  });
+
+  it('vyparsuje seznam výsledků vyhledávání z Bazoš HTML a Sbazar JSON API', () => {
+    const bazosSearchHtml = `
+      <div class="inzeraty inzeratyflex">
+        <div class="inzeratynadpis">
+          <h2 class="nadpis"><a href="/inzerat/226275847/ktm-sx-125-2021.php">KTM SX 125 2021</a></h2>
+          <span class="velikost10">[22.12.2026]</span>
+        </div>
+        <div class="popis">Najeto 75 mth, pěkný stav.</div>
+        <div class="inzeratycena"><b>105 000 Kč</b></div>
+        <div class="inzeratylok">Plzeň<br>301 00</div>
+      </div>
+      <div class="inzeraty inzeratyflex">
+        <div class="inzeratynadpis">
+          <h2 class="nadpis"><a href="/inzerat/226275999/dohodou.php">Honda CRF 250</a></h2>
+        </div>
+        <div class="inzeratycena"><b>Dohodou</b></div>
+      </div>
+    `;
+    const bazosItems = parseBazosSearchHtml(bazosSearchHtml, 'https://motorky.bazos.cz');
+    assert.equal(bazosItems.length, 1);
+    assert.equal(bazosItems[0].externalId, '226275847');
+    assert.equal(bazosItems[0].priceCzk, 105000);
+    assert.equal(bazosItems[0].source, 'bazos');
+    assert.equal(bazosItems[0].postedDateText, '22.12.2026');
+
+    const sbazarItems = parseSbazarSearchResponse({
+      results: [
+        {
+          id: 98765,
+          name: 'KTM SX 125 2019',
+          price: 92000,
+          price_by_agreement: false,
+          is_reserved: false,
+          category: { name: 'Motocykly', seo_name: 'motocykly' },
+          locality: { municipality: 'Brno' },
+          create_date: '2026-12-20T09:00:00'
+        },
+        {
+          id: 98766,
+          name: 'Plasty KTM SX 125',
+          price: 2500,
+          category: { name: 'Náhradní díly na motorky', seo_name: 'dily' }
+        }
+      ]
+    });
+    assert.equal(sbazarItems.length, 1);
+    assert.equal(sbazarItems[0].id, 'sbazar:98765');
+    assert.equal(sbazarItems[0].priceCzk, 92000);
+    assert.equal(sbazarItems[0].source, 'sbazar');
+    assert.equal(sbazarItems[0].location, 'Brno');
   });
 });
 

@@ -1876,6 +1876,17 @@ code {
   border-color: rgba(255, 255, 255, 0.28);
 }
 
+#az-result-box {
+  scroll-margin-top: 76px;
+}
+
+.comp-raw-price {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
 .modal-hero,
 .az-verdict-hero {
   display: grid;

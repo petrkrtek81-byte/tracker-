@@ -392,10 +392,10 @@
                 <span>Gemini AI kontrola (text, fotky, zima vs. jaro)</span>
                 <span class="badge badge-mode" id="az-gemini-pill">Nepřipojeno</span>
               </summary>
-              <p class="muted small">Pokud je nasazená Supabase Edge Function <code>gemini-analyze</code> (využívá <code>GEMINI_API_KEY</code> ze Secrets), AI se připojí automaticky na každém zařízení bez zadávání klíče. Případně si klíč vlož jednou sem (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio ↗</a>, uloží se jen v prohlížeči).</p>
+              <p class="muted small">Pokud je nasazená Supabase Edge Function <code>gemini-analyze</code> (využívá <code>GEMINI_API_KEY</code> ze Secrets), AI se připojí automaticky. Případně vlož svůj vlastní bezplatný klíč sem (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio ↗</a> — uloží se jen u tebe v prohlížeči).</p>
               <div class="inline-add-row">
                 <input type="password" id="az-gemini-key" class="input" placeholder="Klíč Gemini (AIza...)" autocomplete="off">
-                <button type="button" class="btn btn-secondary btn-sm" id="az-save-gemini-btn">Uložit</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="az-save-gemini-btn">Uložit &amp; ověřit</button>
               </div>
               <small class="hint" id="az-gemini-status"></small>
             </details>
@@ -405,7 +405,7 @@
         <div class="surface-card" id="az-result-box">
           <div class="empty-state">
             <h3>Výsledek analýzy</h3>
-            <p class="muted">Vlož odkaz, fotku nebo text inzerátu vlevo pro okamžitý výpočet.</p>
+            <p class="muted">Vlož odkaz, fotku nebo text inzerátu vlevo a klikni na <strong>Analyzovat inzerát</strong> — pak vyhledám online ceny na Bazoši/Sbazaru, zkontroluji Gemini AI a sjedu sem k výsledku.</p>
           </div>
         </div>
       </div>

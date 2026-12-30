@@ -126,7 +126,8 @@ export function filterMotoCrossListing(listing, watchlist = {}) {
     return { accepted: false, reason: `Podezřele nízká cena (${listing.priceCzk} Kč – pravděpodobně díl nebo výbava)` };
   }
 
-  if (!MOTO_POSITIVE_SIGNAL.test(fullNorm)) {
+  const hasManualMotoBrand = Boolean(listing.isManual) && /\b(?:ktm|husqvarna|gas\s*gas|gasgas|honda|yamaha|kawasaki|suzuki|beta|fantic|sherco|tm)\b/.test(fullNorm);
+  if (!MOTO_POSITIVE_SIGNAL.test(fullNorm) && !hasManualMotoBrand) {
     return { accepted: false, reason: 'Chybí potvrzený cross/enduro model (KTM, Husqvarna, GasGas, CRF, YZ, apod.)' };
   }
 
