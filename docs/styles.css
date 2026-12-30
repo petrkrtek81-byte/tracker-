@@ -915,14 +915,53 @@ code {
   min-width: 0;
   overflow-wrap: anywhere;
   box-shadow: var(--shadow-card);
-  transition: transform 0.25s var(--ease-lux), border-color 0.25s var(--ease-lux), box-shadow 0.25s var(--ease-lux);
+  transition: transform 0.2s var(--ease-lux), opacity 0.18s ease, border-color 0.2s var(--ease-lux), box-shadow 0.2s var(--ease-lux);
   animation: luxCardEnter 0.45s var(--ease-lux) both;
+  -webkit-touch-callout: none;
+  user-select: none;
 }
 
 .deal-card:hover {
   transform: translateY(-2px);
   border-color: var(--border-hover);
   box-shadow: var(--shadow-lift);
+}
+
+.deal-card.is-holding {
+  transform: scale(0.975);
+  border-color: rgba(255, 255, 255, 0.42);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.12);
+}
+
+.deal-card.is-removing {
+  transform: scale(0.94);
+  opacity: 0;
+}
+
+.undo-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 28px);
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: rgba(19, 19, 24, 0.96);
+  border: 1px solid var(--border-hover);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(14px);
+}
+
+.undo-toast-text {
+  font-size: 0.84rem;
+  color: var(--text-sec);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .deal-top {

@@ -31,6 +31,7 @@ const GH_SETTINGS_KEY = 'dealradar_gh_settings_v1';
 const NOTIFY_PREFS_KEY = 'dealradar_notify_prefs_v1';
 const MONITOR_PREFS_KEY = 'dealradar_monitor_prefs_v1';
 const GEMINI_KEY_STORAGE = 'dealradar_az_gemini_v1';
+const DISMISSED_DEALS_KEY = 'dealradar_dismissed_deals_v1';
 
 const MODE_LABELS = {
   pc_flip: 'Levné PC',
@@ -81,6 +82,7 @@ const state = {
   deals: [],
   otherDeals: [],
   localDeals: loadJsonStorage(LOCAL_DEALS_KEY, []),
+  dismissedIds: new Set(loadJsonStorage(DISMISSED_DEALS_KEY, [])),
   status: null,
   marketComps: null,
   seenListingsData: null,
@@ -447,6 +449,7 @@ function getCombinedDeals({ includeOther = state.showOtherCheap } = {}) {
   return merged.filter((d) => {
     if (!d || seen.has(d.id)) return false;
     seen.add(d.id);
+    if (!d.isManual && state.dismissedIds?.has(d.id)) return false;
     if (clearedAfterTs > 0 && !d.isManual) {
       const ts = new Date(d.lastSeenAt || d.firstSeenAt || state.status?.lastRunAt || 0).getTime();
       if (Number.isFinite(ts) && ts > 0 && ts <= clearedAfterTs) return false;
@@ -1282,7 +1285,7 @@ function openDealModal(dealId) {
 
   const foot = document.getElementById('modal-foot');
   foot.innerHTML = `
-    ${deal.isManual ? `<button type="button" class="btn btn-danger btn-sm" id="modal-delete-local">Smazat z mých nálezů</button>` : ''}
+    <button type="button" class="btn btn-danger btn-sm" id="modal-dismiss-deal">${deal.isManual ? 'Smazat nález' : 'Dát pryč'}</button>
     <button type="button" class="btn btn-secondary btn-sm" id="modal-to-analyzer">Upravit v analyzátoru</button>
     ${deal.url && deal.url !== '#' ? `<a href="${escapeHtml(safeExternalUrl(deal.url))}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Otevřít inzerát ↗</a>` : ''}
   `;
@@ -1305,17 +1308,70 @@ function openDealModal(dealId) {
     markAnalyzerReady('Inzerát přenesen z přehledu — můžeš upravit údaje a kliknout na „Analyzovat inzerát“.');
   };
 
-  const delBtn = document.getElementById('modal-delete-local');
+  const delBtn = document.getElementById('modal-dismiss-deal');
   if (delBtn) {
     delBtn.onclick = () => {
-      state.localDeals = state.localDeals.filter((d) => d.id !== deal.id);
-      saveJsonStorage(LOCAL_DEALS_KEY, state.localDeals);
       closeModal();
-      renderFeed();
+      dismissDealById(deal.id, deal);
     };
   }
 
   document.getElementById('deal-modal').classList.remove('hidden');
+}
+
+let undoToastTimer = null;
+function showUndoDismissToast(dealId, dealObj) {
+  let toast = document.getElementById('deal-undo-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'deal-undo-toast';
+    toast.className = 'undo-toast';
+    document.body.appendChild(toast);
+  }
+  const shortTitle = String(dealObj?.title || 'Inzerát').slice(0, 38);
+  toast.innerHTML = `
+    <span class="undo-toast-text">Dáno pryč: <strong>${escapeHtml(shortTitle)}</strong></span>
+    <button type="button" class="btn btn-secondary btn-xs" id="undo-dismiss-btn">Vrátit</button>
+  `;
+  toast.classList.remove('hidden');
+  clearTimeout(undoToastTimer);
+  const undoBtn = document.getElementById('undo-dismiss-btn');
+  if (undoBtn) {
+    undoBtn.onclick = () => {
+      clearTimeout(undoToastTimer);
+      toast.classList.add('hidden');
+      if (dealObj?.isManual) {
+        if (!state.localDeals.some((d) => d.id === dealId)) {
+          state.localDeals.unshift(dealObj);
+          saveJsonStorage(LOCAL_DEALS_KEY, state.localDeals);
+        }
+      } else {
+        state.dismissedIds.delete(dealId);
+        saveJsonStorage(DISMISSED_DEALS_KEY, Array.from(state.dismissedIds).slice(-500));
+      }
+      renderFeed();
+      renderHeaderMeta();
+    };
+  }
+  undoToastTimer = setTimeout(() => {
+    toast.classList.add('hidden');
+  }, 6000);
+}
+
+function dismissDealById(dealId, dealSnapshot = null) {
+  if (!dealId) return;
+  const localItem = state.localDeals.find((d) => d.id === dealId);
+  const snapshot = dealSnapshot || localItem || getCombinedDeals({ includeOther: true }).find((d) => d.id === dealId) || null;
+  if (localItem) {
+    state.localDeals = state.localDeals.filter((d) => d.id !== dealId);
+    saveJsonStorage(LOCAL_DEALS_KEY, state.localDeals);
+  } else {
+    state.dismissedIds.add(dealId);
+    saveJsonStorage(DISMISSED_DEALS_KEY, Array.from(state.dismissedIds).slice(-500));
+  }
+  renderFeed();
+  renderHeaderMeta();
+  showUndoDismissToast(dealId, snapshot);
 }
 
 function closeModal() {
@@ -3720,7 +3776,70 @@ function setupEventListeners() {
     renderFeed();
   });
 
-  document.getElementById('deals-grid').addEventListener('click', (e) => {
+  const dealsGrid = document.getElementById('deals-grid');
+  let holdTimer = null;
+  let holdVisualTimer = null;
+  let holdCard = null;
+  let holdStartX = 0;
+  let holdStartY = 0;
+  let suppressNextClickUntil = 0;
+
+  const cancelCardHold = () => {
+    clearTimeout(holdTimer);
+    clearTimeout(holdVisualTimer);
+    if (holdCard) holdCard.classList.remove('is-holding');
+    holdTimer = null;
+    holdVisualTimer = null;
+    holdCard = null;
+  };
+
+  dealsGrid.addEventListener('pointerdown', (e) => {
+    if (e.button && e.button !== 0) return;
+    const card = e.target.closest('.deal-card[data-deal-id]');
+    if (!card) return;
+    cancelCardHold();
+    holdCard = card;
+    holdStartX = e.clientX;
+    holdStartY = e.clientY;
+    holdVisualTimer = setTimeout(() => {
+      if (holdCard) holdCard.classList.add('is-holding');
+    }, 140);
+    holdTimer = setTimeout(() => {
+      const targetCard = holdCard;
+      const dealId = targetCard?.dataset?.dealId;
+      cancelCardHold();
+      if (!dealId) return;
+      suppressNextClickUntil = Date.now() + 700;
+      try {
+        navigator.vibrate?.(20);
+      } catch {
+        // ignore
+      }
+      targetCard.classList.add('is-removing');
+      setTimeout(() => dismissDealById(dealId), 150);
+    }, 550);
+  });
+
+  dealsGrid.addEventListener('pointermove', (e) => {
+    if (!holdTimer) return;
+    if (Math.hypot(e.clientX - holdStartX, e.clientY - holdStartY) > 10) {
+      cancelCardHold();
+    }
+  });
+  dealsGrid.addEventListener('pointerup', cancelCardHold);
+  dealsGrid.addEventListener('pointercancel', cancelCardHold);
+  dealsGrid.addEventListener('contextmenu', (e) => {
+    if (Date.now() < suppressNextClickUntil || holdCard) {
+      e.preventDefault();
+    }
+  });
+
+  dealsGrid.addEventListener('click', (e) => {
+    if (Date.now() < suppressNextClickUntil) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
     if (e.target.closest('#empty-open-analyzer-btn')) {
       switchTab('analyzer');
       return;
