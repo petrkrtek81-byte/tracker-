@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-30T19:00:48.890Z",
-  "poolCount": 770,
-  "totalMarketReported": 5939,
+  "generatedAt": "2026-12-30T20:15:53.566Z",
+  "poolCount": 773,
+  "totalMarketReported": 5952,
   "motoEntries": [
     {
       "id": "bazos:227799433",
@@ -41,6 +41,32 @@
       "mth": 185,
       "source": "bazos",
       "url": "https://motorky.bazos.cz/inzerat/227941598/prodam-motorku-ktm-sxf-450-2018-rv.php"
+    },
+    {
+      "id": "bazos:228336920",
+      "title": "Husqvarna fc 250",
+      "priceCzk": 77000,
+      "brand": "Husqvarna",
+      "modelLine": "FC",
+      "bikeType": "mx",
+      "displacementCc": 250,
+      "year": 2015,
+      "mth": 53,
+      "source": "bazos",
+      "url": "https://motorky.bazos.cz/inzerat/228336920/husqvarna-fc-250.php"
+    },
+    {
+      "id": "bazos:228335685",
+      "title": "KTM sxf 250 2023 rv.",
+      "priceCzk": 100000,
+      "brand": "KTM",
+      "modelLine": "SX-F",
+      "bikeType": "mx",
+      "displacementCc": 250,
+      "year": 2023,
+      "mth": 143,
+      "source": "bazos",
+      "url": "https://motorky.bazos.cz/inzerat/228335685/ktm-sxf-250-2023-rv.php"
     },
     {
       "id": "bazos:228296311",
@@ -1057,19 +1083,6 @@
       "url": "https://motorky.bazos.cz/inzerat/226571645/ktm-exc-450-2006-s-tp.php"
     },
     {
-      "id": "bazos:226503079",
-      "title": "Enduro kola KTM EXC",
-      "priceCzk": 25000,
-      "brand": "KTM",
-      "modelLine": "EXC",
-      "bikeType": "enduro",
-      "displacementCc": 300,
-      "year": 2022,
-      "mth": 10,
-      "source": "bazos",
-      "url": "https://motorky.bazos.cz/inzerat/226503079/enduro-kola-ktm-exc.php"
-    },
-    {
       "id": "bazos:226455355",
       "title": "Suzuki rm 125",
       "priceCzk": 78000,
@@ -1120,19 +1133,6 @@
       "mth": null,
       "source": "bazos",
       "url": "https://motorky.bazos.cz/inzerat/226162467/ktm-sx-125-2015.php"
-    },
-    {
-      "id": "bazos:226125108",
-      "title": "Factory KTM SXF-450",
-      "priceCzk": 84999,
-      "brand": "KTM",
-      "modelLine": "SX-F",
-      "bikeType": "mx",
-      "displacementCc": 450,
-      "year": null,
-      "mth": 10,
-      "source": "bazos",
-      "url": "https://motorky.bazos.cz/inzerat/226125108/factory-ktm-sxf-450.php"
     },
     {
       "id": "bazos:226616044",
@@ -1447,6 +1447,19 @@
       "url": "https://motorky.bazos.cz/inzerat/226162680/prodam-husqvarnu-tc-85-rok-vyroby-2020.php"
     },
     {
+      "id": "bazos:226125108",
+      "title": "Factory KTM SXF-450",
+      "priceCzk": 84999,
+      "brand": "KTM",
+      "modelLine": "SX-F",
+      "bikeType": "mx",
+      "displacementCc": 450,
+      "year": null,
+      "mth": 10,
+      "source": "bazos",
+      "url": "https://motorky.bazos.cz/inzerat/226125108/factory-ktm-sxf-450.php"
+    },
+    {
       "id": "bazos:225863269",
       "title": "Husqvarna cr 125 2t",
       "priceCzk": 50000,
@@ -1484,6 +1497,97 @@
       "mth": null,
       "source": "bazos",
       "url": "https://motorky.bazos.cz/inzerat/225844781/husqvarna-te-350-4t.php"
+    },
+    {
+      "id": "facebook:4656620587939412",
+      "title": "Husqvarna TC 85 2024",
+      "priceCzk": 92000,
+      "brand": "Husqvarna",
+      "modelLine": "TC",
+      "bikeType": "mx",
+      "displacementCc": 85,
+      "year": 2024,
+      "mth": null,
+      "source": "facebook",
+      "url": "https://www.facebook.com/marketplace/item/4656620587939412"
+    },
+    {
+      "id": "facebook:1208424601875605",
+      "title": "Ktm exc 300",
+      "priceCzk": 99000,
+      "brand": "KTM",
+      "modelLine": "EXC",
+      "bikeType": "enduro",
+      "displacementCc": 300,
+      "year": null,
+      "mth": null,
+      "source": "facebook",
+      "url": "https://www.facebook.com/marketplace/item/1208424601875605"
+    },
+    {
+      "id": "facebook:1031050913412686",
+      "title": "Ktm sxf 450",
+      "priceCzk": 60000,
+      "brand": "KTM",
+      "modelLine": "SX-F",
+      "bikeType": "mx",
+      "displacementCc": 450,
+      "year": null,
+      "mth": null,
+      "source": "facebook",
+      "url": "https://www.facebook.com/marketplace/item/1031050913412686"
+    },
+    {
+      "id": "facebook:1216185467643348",
+      "title": "Ktm sxf 250",
+      "priceCzk": 54000,
+      "brand": "KTM",
+      "modelLine": "SX-F",
+      "bikeType": "mx",
+      "displacementCc": 250,
+      "year": null,
+      "mth": null,
+      "source": "facebook",
+      "url": "https://www.facebook.com/marketplace/item/1216185467643348"
+    },
+    {
+      "id": "facebook:1847824563147098",
+      "title": "KTM exc 250",
+      "priceCzk": 75000,
+      "brand": "KTM",
+      "modelLine": "EXC",
+      "bikeType": "enduro",
+      "displacementCc": 250,
+      "year": null,
+      "mth": null,
+      "source": "facebook",
+      "url": "https://www.facebook.com/marketplace/item/1847824563147098"
+    },
+    {
+      "id": "facebook:2323417531946159",
+      "title": "KTM sx 150",
+      "priceCzk": 85000,
+      "brand": "KTM",
+      "modelLine": "SX",
+      "bikeType": "mx",
+      "displacementCc": 150,
+      "year": null,
+      "mth": null,
+      "source": "facebook",
+      "url": "https://www.facebook.com/marketplace/item/2323417531946159"
+    },
+    {
+      "id": "facebook:1550474259938605",
+      "title": "KTM SX 250",
+      "priceCzk": 58000,
+      "brand": "KTM",
+      "modelLine": "SX",
+      "bikeType": "mx",
+      "displacementCc": 250,
+      "year": null,
+      "mth": null,
+      "source": "facebook",
+      "url": "https://www.facebook.com/marketplace/item/1550474259938605"
     },
     {
       "id": "sbazar:236977960",
@@ -1562,19 +1666,6 @@
       "mth": null,
       "source": "sbazar",
       "url": "https://www.sbazar.cz/81-ostatni-motocykly/detail/231593724"
-    },
-    {
-      "id": "sbazar:236371978",
-      "title": "Celoodpružené enduro/trail kolo KTM Prowler 29\"",
-      "priceCzk": 31000,
-      "brand": "KTM",
-      "modelLine": null,
-      "bikeType": "enduro",
-      "displacementCc": null,
-      "year": null,
-      "mth": null,
-      "source": "sbazar",
-      "url": "https://www.sbazar.cz/628-kola/detail/236371978"
     },
     {
       "id": "sbazar:237145090",
@@ -1798,6 +1889,45 @@
       "url": "https://motorky.bazos.cz/inzerat/226460240/honda-crf450r.php"
     },
     {
+      "id": "bazos:228336783",
+      "title": "KTM EXC 300",
+      "priceCzk": 135000,
+      "brand": "KTM",
+      "modelLine": "EXC",
+      "bikeType": "enduro",
+      "displacementCc": 300,
+      "year": null,
+      "mth": 20,
+      "source": "bazos",
+      "url": "https://motorky.bazos.cz/inzerat/228336783/ktm-exc-300.php"
+    },
+    {
+      "id": "bazos:228336412",
+      "title": "KTM exc 300",
+      "priceCzk": 119000,
+      "brand": "KTM",
+      "modelLine": "EXC",
+      "bikeType": "enduro",
+      "displacementCc": 300,
+      "year": null,
+      "mth": 310,
+      "source": "bazos",
+      "url": "https://motorky.bazos.cz/inzerat/228336412/ktm-exc-300.php"
+    },
+    {
+      "id": "bazos:228336310",
+      "title": "KTM sxf 250",
+      "priceCzk": 129000,
+      "brand": "KTM",
+      "modelLine": "SX-F",
+      "bikeType": "mx",
+      "displacementCc": 250,
+      "year": 2024,
+      "mth": 54,
+      "source": "bazos",
+      "url": "https://motorky.bazos.cz/inzerat/228336310/ktm-sxf-250.php"
+    },
+    {
       "id": "bazos:228334729",
       "title": "KTM EXC-F 350 2022",
       "priceCzk": 175000,
@@ -1809,45 +1939,6 @@
       "mth": 70,
       "source": "bazos",
       "url": "https://motorky.bazos.cz/inzerat/228334729/ktm-exc-f-350-2022.php"
-    },
-    {
-      "id": "bazos:228329028",
-      "title": "KTM LC4 620 SC",
-      "priceCzk": 49000,
-      "brand": "KTM",
-      "modelLine": null,
-      "bikeType": "enduro",
-      "displacementCc": null,
-      "year": 1997,
-      "mth": null,
-      "source": "bazos",
-      "url": "https://motorky.bazos.cz/inzerat/228329028/ktm-lc4-620-sc.php"
-    },
-    {
-      "id": "bazos:228328721",
-      "title": "Ktm exc 300 tpi 2019",
-      "priceCzk": 140000,
-      "brand": "KTM",
-      "modelLine": "EXC",
-      "bikeType": "enduro",
-      "displacementCc": 300,
-      "year": 2019,
-      "mth": 48,
-      "source": "bazos",
-      "url": "https://motorky.bazos.cz/inzerat/228328721/ktm-exc-300-tpi-2019.php"
-    },
-    {
-      "id": "bazos:228325920",
-      "title": "KTM EXC 250 TPI",
-      "priceCzk": 135000,
-      "brand": "KTM",
-      "modelLine": "EXC",
-      "bikeType": "enduro",
-      "displacementCc": 250,
-      "year": 2019,
-      "mth": 140,
-      "source": "bazos",
-      "url": "https://motorky.bazos.cz/inzerat/228325920/ktm-exc-250-tpi.php"
     },
     {
       "id": "bazos:227902506",
@@ -2055,17 +2146,18 @@
       ]
     },
     "KTM|SX": {
-      "compsCount": 43,
-      "rawCount": 43,
+      "compsCount": 45,
+      "rawCount": 45,
       "medianCzk": 73000,
-      "p25Czk": 51000,
+      "p25Czk": 54000,
       "minCzk": 32000,
       "maxCzk": 125000,
       "quickSalePriceCzk": 58500,
       "discountPolicyPct": 20,
       "sourceCounts": {
         "bazos": 39,
-        "sbazar": 4
+        "sbazar": 4,
+        "facebook": 2
       },
       "samples": [
         {
@@ -2116,45 +2208,37 @@
       ]
     },
     "KTM": {
-      "compsCount": 92,
-      "rawCount": 107,
-      "medianCzk": 75500,
-      "p25Czk": 55000,
-      "minCzk": 25000,
-      "maxCzk": 150000,
-      "quickSalePriceCzk": 60500,
+      "compsCount": 96,
+      "rawCount": 112,
+      "medianCzk": 77000,
+      "p25Czk": 58000,
+      "minCzk": 25800,
+      "maxCzk": 135000,
+      "quickSalePriceCzk": 61500,
       "discountPolicyPct": 20,
       "sourceCounts": {
         "bazos": 84,
-        "sbazar": 8
+        "facebook": 6,
+        "sbazar": 6
       },
       "samples": [
         {
-          "title": "Enduro kola KTM EXC",
-          "priceCzk": 25000,
+          "title": "Ktm exc R/G carbon rally veža, led svetlá",
+          "priceCzk": 25800,
           "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/226503079/enduro-kola-ktm-exc.php",
-          "imageUrl": "https://www.bazos.cz/img/1t/079/226503079.jpg",
-          "year": 2022,
-          "mth": 10
+          "url": "https://motorky.bazos.cz/inzerat/228244833/ktm-exc-rg-carbon-rally-veza-led-svetla.php",
+          "imageUrl": "https://www.bazos.cz/img/1t/833/228244833.jpg?t=1798581651",
+          "year": 2017,
+          "mth": 6
         },
         {
-          "title": "Ktm sx 50 r.v. 2024",
+          "title": "KTM exc 250",
           "priceCzk": 75000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/227967315/ktm-sx-50-rv-2024.php",
-          "imageUrl": "https://www.bazos.cz/img/1t/315/227967315.jpg",
-          "year": 2024,
-          "mth": 76
-        },
-        {
-          "title": "KTM SX 65 MINI",
-          "priceCzk": 75000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/227803654/ktm-sx-65-mini.php",
-          "imageUrl": "https://www.bazos.cz/img/1t/654/227803654.jpg",
-          "year": 2024,
-          "mth": 42
+          "source": "facebook",
+          "url": "https://www.facebook.com/marketplace/item/1847824563147098",
+          "imageUrl": "https://scontent-iad6-1.xx.fbcdn.net/v/t39.84726-6/936579635_1541906814511595_7055927464441889486_n.jpg?stp=c43.0.260.260a_dst-jpg_p261x260_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=92e707&_nc_ohc=h9r11kSVM88Q7kNvwGTP0-Q&_nc_oc=AdpJsvCZfjtW1jzp50AXHX2an0rZfvoEmk4JmrF-jei0OWQjAKmST37s0oqIdbjXaaLRoEFnNZYuVQDKRGOxnPy7&_nc_zt=14&_nc_ht=scontent-iad6-1.xx&_nc_gid=OFnvHS4-kNaCG1n2zt4H_Q&_nc_ss=70389&oh=00_AQbEnfuy4lpeblVvAmCrjeIDOIm3mGgg_W0JnzZzv0eRGA&oe=6B3B2BDD",
+          "year": null,
+          "mth": null
         },
         {
           "title": "Prodám KTM SX-F 350, rok výroby 2012",
@@ -2166,13 +2250,22 @@
           "mth": 30
         },
         {
-          "title": "KTM EXC 450  2016",
-          "priceCzk": 150000,
-          "source": "sbazar",
-          "url": "https://www.sbazar.cz/139-moto-ostatni/detail/235552038",
-          "imageUrl": "https://d46-a.sdn.cz/d_46/c_img_qH_A/nQO0xPd86TnJSEDVw5IRSPxP/f6fa.jpeg",
-          "year": 2016,
-          "mth": null
+          "title": "KTM SX 50 2022",
+          "priceCzk": 79000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/228223938/ktm-sx-50-2022.php",
+          "imageUrl": "https://www.bazos.cz/img/1t/938/228223938.jpg",
+          "year": 2022,
+          "mth": 15
+        },
+        {
+          "title": "KTM EXC 300",
+          "priceCzk": 135000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/228336783/ktm-exc-300.php",
+          "imageUrl": "https://www.bazos.cz/img/1t/783/228336783.jpg?t=1798661326",
+          "year": null,
+          "mth": 20
         }
       ]
     },
@@ -2228,16 +2321,17 @@
       ]
     },
     "KTM|SX-F": {
-      "compsCount": 15,
-      "rawCount": 19,
+      "compsCount": 19,
+      "rawCount": 23,
       "medianCzk": 82000,
-      "p25Czk": 69000,
+      "p25Czk": 60000,
       "minCzk": 50000,
-      "maxCzk": 120000,
+      "maxCzk": 129000,
       "quickSalePriceCzk": 65500,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 15
+        "bazos": 17,
+        "facebook": 2
       },
       "samples": [
         {
@@ -2277,27 +2371,28 @@
           "mth": 230
         },
         {
-          "title": "KTM SXF 450 rv. 2023",
-          "priceCzk": 120000,
+          "title": "KTM sxf 250",
+          "priceCzk": 129000,
           "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/227509198/ktm-sx-f-450-rv-2023.php",
-          "imageUrl": "https://www.bazos.cz/img/1t/198/227509198.jpg?t=1797519882",
-          "year": 2023,
-          "mth": 5
+          "url": "https://motorky.bazos.cz/inzerat/228336310/ktm-sxf-250.php",
+          "imageUrl": "https://www.bazos.cz/img/1t/310/228336310.jpg?t=1798659753",
+          "year": 2024,
+          "mth": 54
         }
       ]
     },
     "KTM|SX-F|450": {
-      "compsCount": 4,
-      "rawCount": 6,
+      "compsCount": 6,
+      "rawCount": 7,
       "medianCzk": 77000,
       "p25Czk": 60000,
       "minCzk": 60000,
-      "maxCzk": 90000,
+      "maxCzk": 120000,
       "quickSalePriceCzk": 61500,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 4
+        "bazos": 5,
+        "facebook": 1
       },
       "samples": [
         {
@@ -2308,6 +2403,15 @@
           "imageUrl": "https://www.bazos.cz/img/1t/311/228296311.jpg?t=1798566518",
           "year": 2010,
           "mth": 10
+        },
+        {
+          "title": "Ktm sxf 450",
+          "priceCzk": 60000,
+          "source": "facebook",
+          "url": "https://www.facebook.com/marketplace/item/1031050913412686",
+          "imageUrl": "https://scontent-iad3-2.xx.fbcdn.net/v/t39.84726-6/982541359_1493058792977786_6392952747623704623_n.jpg?stp=c43.0.260.260a_dst-jpg_p261x260_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=92e707&_nc_ohc=q97ZFpztt_0Q7kNvwGxemuW&_nc_oc=AdqeRm_Fdf912BkTZVnFF627rqEA-GVOAMwjlWGIWE8NWVWD51LzO6Wv6EC6TA0yflrYxRThH41toMNNIM8TZeXo&_nc_zt=14&_nc_ht=scontent-iad3-2.xx&_nc_gid=OFnvHS4-kNaCG1n2zt4H_Q&_nc_ss=70389&oh=00_AQZCCMuL_RY_3aPUP1gU27B-5fT8zsf5fF3wKq0U2FJs5w&oe=6B3B1EB5",
+          "year": null,
+          "mth": null
         },
         {
           "title": "Prodám motorku KTM sxf 450 2018 rv.",
@@ -2328,28 +2432,131 @@
           "mth": 10
         },
         {
-          "title": "🏁 Prodám KTM SX-F 450, rok 2017 Factory Edition",
-          "priceCzk": 90000,
+          "title": "KTM SXF 450 rv. 2023",
+          "priceCzk": 120000,
           "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/227987665/prodam-ktm-sx-f-450-rok-2017-factory-edition.php",
-          "imageUrl": "https://www.bazos.cz/img/1t/665/227987665.jpg?t=1798475731",
-          "year": 2017,
+          "url": "https://motorky.bazos.cz/inzerat/227509198/ktm-sx-f-450-rv-2023.php",
+          "imageUrl": "https://www.bazos.cz/img/1t/198/227509198.jpg?t=1797519882",
+          "year": 2023,
+          "mth": 5
+        }
+      ]
+    },
+    "Husqvarna|FC": {
+      "compsCount": 3,
+      "rawCount": 3,
+      "medianCzk": 79000,
+      "p25Czk": 77000,
+      "minCzk": 77000,
+      "maxCzk": 95000,
+      "quickSalePriceCzk": 63000,
+      "discountPolicyPct": 20,
+      "sourceCounts": {
+        "bazos": 3
+      },
+      "samples": [
+        {
+          "title": "Husqvarna fc 250",
+          "priceCzk": 77000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/228336920/husqvarna-fc-250.php",
+          "imageUrl": "https://www.bazos.cz/img/1/920/228336920.jpg?t=1798661444",
+          "year": 2015,
+          "mth": 53
+        },
+        {
+          "title": "Husqvarna fc 450",
+          "priceCzk": 80000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/228004620/husqarna-fc-450.php",
+          "imageUrl": "https://www.bazos.cz/img/1t/620/228004620.jpg",
+          "year": 2015,
+          "mth": null
+        },
+        {
+          "title": "Husqvarna Fc 450 2022",
+          "priceCzk": 95000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/226912398/husqvarna-fc-450-2022.php",
+          "imageUrl": "https://www.bazos.cz/img/1t/398/226912398.jpg",
+          "year": 2022,
+          "mth": 180
+        }
+      ]
+    },
+    "Husqvarna": {
+      "compsCount": 21,
+      "rawCount": 25,
+      "medianCzk": 80000,
+      "p25Czk": 77000,
+      "minCzk": 54900,
+      "maxCzk": 100000,
+      "quickSalePriceCzk": 64000,
+      "discountPolicyPct": 20,
+      "sourceCounts": {
+        "bazos": 20,
+        "facebook": 1
+      },
+      "samples": [
+        {
+          "title": "Husqvarna TE 250 2008",
+          "priceCzk": 54900,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/227145505/husqvarna-te-250-2008.php",
+          "imageUrl": "https://www.bazos.cz/img/1t/505/227145505.jpg",
+          "year": 2008,
+          "mth": 195
+        },
+        {
+          "title": "Husqvarna fc 450",
+          "priceCzk": 80000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/228004620/husqarna-fc-450.php",
+          "imageUrl": "https://www.bazos.cz/img/1t/620/228004620.jpg",
+          "year": 2015,
+          "mth": null
+        },
+        {
+          "title": "Husqvarna tc 125",
+          "priceCzk": 80000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/227894891/husqvarna-tc-125.php",
+          "imageUrl": "https://www.bazos.cz/img/1t/891/227894891.jpg?t=1798397494",
+          "year": 2018,
+          "mth": 261
+        },
+        {
+          "title": "husqvarna te 511",
+          "priceCzk": 80000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/226881311/husqvarna-te-511.php",
+          "imageUrl": "https://www.bazos.cz/img/1t/311/226881311.jpg?t=1797893689",
+          "year": null,
+          "mth": null
+        },
+        {
+          "title": "Husqvarna TE 510 4T",
+          "priceCzk": 100000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/228156560/husqvarna-wr-510-4t.php",
+          "imageUrl": "https://www.bazos.cz/img/1t/560/228156560.jpg",
+          "year": 1986,
           "mth": null
         }
       ]
     },
     "KTM|SX-F|250": {
-      "compsCount": 8,
-      "rawCount": 8,
+      "compsCount": 10,
+      "rawCount": 11,
       "medianCzk": 98500,
       "p25Czk": 69000,
       "minCzk": 53000,
-      "maxCzk": 209999,
+      "maxCzk": 155000,
       "quickSalePriceCzk": 79000,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 7,
-        "sbazar": 1
+        "bazos": 9,
+        "facebook": 1
       },
       "samples": [
         {
@@ -2380,22 +2587,22 @@
           "mth": null
         },
         {
-          "title": "Ktm sxf 250 2020",
+          "title": "KTM sxf 250 2023 rv.",
           "priceCzk": 100000,
           "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/227295083/ktm-sxf-250-2020.php",
-          "imageUrl": "https://www.bazos.cz/img/1t/083/227295083.jpg?t=1797361991",
-          "year": 2020,
-          "mth": 195
+          "url": "https://motorky.bazos.cz/inzerat/228335685/ktm-sxf-250-2023-rv.php",
+          "imageUrl": "https://www.bazos.cz/img/1/685/228335685.jpg",
+          "year": 2023,
+          "mth": 143
         },
         {
-          "title": "KTM SX-F 250 2026 nový stroj výměna splátky",
-          "priceCzk": 209999,
-          "source": "sbazar",
-          "url": "https://www.sbazar.cz/81-ostatni-motocykly/detail/231593724",
-          "imageUrl": "https://d46-a.sdn.cz/d_46/c_img_qC_B/nO2CysqjGrC2szhTDIG7t78e/b0b8.jpeg",
+          "title": "KTM SX-F 250 2026",
+          "priceCzk": 155000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/228149646/ktm-sx-f-250-2026.php",
+          "imageUrl": "https://www.bazos.cz/img/1t/646/228149646.jpg",
           "year": 2026,
-          "mth": null
+          "mth": 73
         }
       ]
     },
@@ -2941,18 +3148,28 @@
       ]
     },
     "KTM|SX|250": {
-      "compsCount": 4,
-      "rawCount": 4,
-      "medianCzk": 83500,
+      "compsCount": 5,
+      "rawCount": 5,
+      "medianCzk": 78500,
       "p25Czk": 75000,
-      "minCzk": 75000,
+      "minCzk": 58000,
       "maxCzk": 90000,
-      "quickSalePriceCzk": 67000,
+      "quickSalePriceCzk": 63000,
       "discountPolicyPct": 20,
       "sourceCounts": {
+        "facebook": 1,
         "bazos": 4
       },
       "samples": [
+        {
+          "title": "KTM SX 250",
+          "priceCzk": 58000,
+          "source": "facebook",
+          "url": "https://www.facebook.com/marketplace/item/1550474259938605",
+          "imageUrl": "https://scontent.xx.fbcdn.net/v/t39.30808-6/961468430_30978036888462993_1478198901773625923_n.jpg?stp=c0.83.750.750a_dst-jpg_tt6&cstp=mx750x750&ctp=s261x260&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=454cf4&_nc_ohc=bACST15LAoYQ7kNvwH-VU4d&_nc_oc=AdrmseYaZ23Mxp4gCrH7qZ7w1KHtAp_YnhCglz_nWM4O3EZDjgciJKdMbBpXrd19DBE&_nc_zt=23&_nc_ht=scontent.fsac1-1.fna&_nc_gid=-QHkKC_wjfWuqjnLo6ICXw&_nc_ss=70389&oh=00_AQbA_sdJw1JTtEJTHTyqOrpp3832qjAF2BxDu6UkCnK4mw&oe=6B3B1E59",
+          "year": null,
+          "mth": null
+        },
         {
           "title": "KTM SX 250",
           "priceCzk": 75000,
@@ -2970,15 +3187,6 @@
           "imageUrl": "https://www.bazos.cz/img/1t/784/228124784.jpg?t=1798158721",
           "year": 2012,
           "mth": null
-        },
-        {
-          "title": "Ktm sx 250",
-          "priceCzk": 90000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/227943158/ktm-sx-250.php",
-          "imageUrl": "https://www.bazos.cz/img/1t/158/227943158.jpg?t=1798553931",
-          "year": 2020,
-          "mth": 100
         },
         {
           "title": "Ktm sx 250",
@@ -3119,34 +3327,35 @@
     },
     "KTM|EXC": {
       "compsCount": 23,
-      "rawCount": 26,
+      "rawCount": 27,
       "medianCzk": 78500,
-      "p25Czk": 52000,
-      "minCzk": 25000,
-      "maxCzk": 150000,
+      "p25Czk": 55000,
+      "minCzk": 25800,
+      "maxCzk": 135000,
       "quickSalePriceCzk": 63000,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 21,
-        "sbazar": 2
+        "bazos": 20,
+        "facebook": 2,
+        "sbazar": 1
       },
       "samples": [
         {
-          "title": "Enduro kola KTM EXC",
-          "priceCzk": 25000,
+          "title": "Ktm exc R/G carbon rally veža, led svetlá",
+          "priceCzk": 25800,
           "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/226503079/enduro-kola-ktm-exc.php",
-          "imageUrl": "https://www.bazos.cz/img/1t/079/226503079.jpg",
-          "year": 2022,
-          "mth": 10
+          "url": "https://motorky.bazos.cz/inzerat/228244833/ktm-exc-rg-carbon-rally-veza-led-svetla.php",
+          "imageUrl": "https://www.bazos.cz/img/1t/833/228244833.jpg?t=1798581651",
+          "year": 2017,
+          "mth": 6
         },
         {
-          "title": "KTM 125 LC",
+          "title": "KTM exc 250",
           "priceCzk": 75000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/228069754/ktm-125-lc.php",
-          "imageUrl": "https://www.bazos.cz/img/1t/754/228069754.jpg",
-          "year": 1981,
+          "source": "facebook",
+          "url": "https://www.facebook.com/marketplace/item/1847824563147098",
+          "imageUrl": "https://scontent-iad6-1.xx.fbcdn.net/v/t39.84726-6/936579635_1541906814511595_7055927464441889486_n.jpg?stp=c43.0.260.260a_dst-jpg_p261x260_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=92e707&_nc_ohc=h9r11kSVM88Q7kNvwGTP0-Q&_nc_oc=AdpJsvCZfjtW1jzp50AXHX2an0rZfvoEmk4JmrF-jei0OWQjAKmST37s0oqIdbjXaaLRoEFnNZYuVQDKRGOxnPy7&_nc_zt=14&_nc_ht=scontent-iad6-1.xx&_nc_gid=OFnvHS4-kNaCG1n2zt4H_Q&_nc_ss=70389&oh=00_AQbEnfuy4lpeblVvAmCrjeIDOIm3mGgg_W0JnzZzv0eRGA&oe=6B3B2BDD",
+          "year": null,
           "mth": null
         },
         {
@@ -3168,13 +3377,13 @@
           "mth": null
         },
         {
-          "title": "KTM EXC 450  2016",
-          "priceCzk": 150000,
-          "source": "sbazar",
-          "url": "https://www.sbazar.cz/139-moto-ostatni/detail/235552038",
-          "imageUrl": "https://d46-a.sdn.cz/d_46/c_img_qH_A/nQO0xPd86TnJSEDVw5IRSPxP/f6fa.jpeg",
-          "year": 2016,
-          "mth": null
+          "title": "KTM EXC 300",
+          "priceCzk": 135000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/228336783/ktm-exc-300.php",
+          "imageUrl": "https://www.bazos.cz/img/1t/783/228336783.jpg?t=1798661326",
+          "year": null,
+          "mth": 20
         }
       ]
     },
@@ -3264,35 +3473,27 @@
     },
     "KTM|EXC|300": {
       "compsCount": 8,
-      "rawCount": 8,
-      "medianCzk": 112500,
-      "p25Czk": 50000,
-      "minCzk": 25000,
-      "maxCzk": 308550,
-      "quickSalePriceCzk": 90000,
+      "rawCount": 9,
+      "medianCzk": 105500,
+      "p25Czk": 65000,
+      "minCzk": 50000,
+      "maxCzk": 269999,
+      "quickSalePriceCzk": 84500,
       "discountPolicyPct": 20,
       "sourceCounts": {
         "bazos": 6,
-        "sbazar": 2
+        "facebook": 1,
+        "sbazar": 1
       },
       "samples": [
         {
-          "title": "Enduro kola KTM EXC",
-          "priceCzk": 25000,
+          "title": "KTM EXC 300",
+          "priceCzk": 50000,
           "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/226503079/enduro-kola-ktm-exc.php",
-          "imageUrl": "https://www.bazos.cz/img/1t/079/226503079.jpg",
-          "year": 2022,
-          "mth": 10
-        },
-        {
-          "title": "KTM EXC 300 2006",
-          "priceCzk": 65000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/227743175/ktm-exc-300-2006.php",
-          "imageUrl": "https://www.bazos.cz/img/1t/175/227743175.jpg",
-          "year": 2006,
-          "mth": 208
+          "url": "https://motorky.bazos.cz/inzerat/227947874/ktm-exc-300.php",
+          "imageUrl": "https://www.bazos.cz/img/1t/874/227947874.jpg?t=1798472958",
+          "year": 2002,
+          "mth": null
         },
         {
           "title": "Ktm exc 300 2013",
@@ -3304,21 +3505,30 @@
           "mth": 20
         },
         {
-          "title": "Ktm exc 300 tpi 2019",
-          "priceCzk": 140000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/228328721/ktm-exc-300-tpi-2019.php",
-          "imageUrl": "https://www.bazos.cz/img/1t/721/228328721.jpg?t=1798643289",
-          "year": 2019,
-          "mth": 48
+          "title": "Ktm exc 300",
+          "priceCzk": 99000,
+          "source": "facebook",
+          "url": "https://www.facebook.com/marketplace/item/1208424601875605",
+          "imageUrl": "https://scontent-iad3-1.xx.fbcdn.net/v/t39.84726-6/982298487_2117063695514904_2247260302863574969_n.jpg?stp=c0.43.261.261a_dst-jpg_p261x260_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=92e707&_nc_ohc=DJmfnDU8ES8Q7kNvwFtZY4L&_nc_oc=Adq0BHHTqwTlO7vitRlMHTN0qWINkno8ctHoZGYXbgYM39JdsbubcAe5cP2Wx-TGyoctY4gDIENIo_AUaFT2y_1e&_nc_zt=14&_nc_ht=scontent-iad3-1.xx&_nc_gid=OFnvHS4-kNaCG1n2zt4H_Q&_nc_ss=70389&oh=00_AQaqa9Pd_Qr9Xz9ZC48m8nq6pg3VgHYBhKC10uWW68rcJw&oe=6B3B4256",
+          "year": null,
+          "mth": null
         },
         {
-          "title": "KTM EXC 300 TPI Akrapovič NOVÁ",
-          "priceCzk": 308550,
-          "source": "sbazar",
-          "url": "https://www.sbazar.cz/139-moto-ostatni/detail/183914480",
-          "imageUrl": "https://d46-a.sdn.cz/d_46/c_img_QO_7/OqHHzA.jpeg",
+          "title": "KTM exc 300",
+          "priceCzk": 119000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/228336412/ktm-exc-300.php",
+          "imageUrl": "https://www.bazos.cz/img/1t/412/228336412.jpg",
           "year": null,
+          "mth": 310
+        },
+        {
+          "title": "KTM EXC 300 2026 nový stroj výměna splátky",
+          "priceCzk": 269999,
+          "source": "sbazar",
+          "url": "https://www.sbazar.cz/81-ostatni-motocykly/detail/231593804",
+          "imageUrl": "https://d46-a.sdn.cz/d_46/c_img_qC_B/nO2CysqjGrC2szhTC9G7uEIl/49b0.jpeg",
+          "year": 2026,
           "mth": null
         }
       ]
@@ -3438,14 +3648,15 @@
     "KTM|EXC|250": {
       "compsCount": 4,
       "rawCount": 4,
-      "medianCzk": 80000,
+      "medianCzk": 76500,
       "p25Czk": 55000,
       "minCzk": 55000,
-      "maxCzk": 135000,
-      "quickSalePriceCzk": 64000,
+      "maxCzk": 80000,
+      "quickSalePriceCzk": 61000,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 4
+        "bazos": 3,
+        "facebook": 1
       },
       "samples": [
         {
@@ -3455,6 +3666,15 @@
           "url": "https://motorky.bazos.cz/inzerat/227998379/ktm-exc-250.php",
           "imageUrl": "https://www.bazos.cz/img/1t/379/227998379.jpg",
           "year": 1998,
+          "mth": null
+        },
+        {
+          "title": "KTM exc 250",
+          "priceCzk": 75000,
+          "source": "facebook",
+          "url": "https://www.facebook.com/marketplace/item/1847824563147098",
+          "imageUrl": "https://scontent-iad6-1.xx.fbcdn.net/v/t39.84726-6/936579635_1541906814511595_7055927464441889486_n.jpg?stp=c43.0.260.260a_dst-jpg_p261x260_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=92e707&_nc_ohc=h9r11kSVM88Q7kNvwGTP0-Q&_nc_oc=AdpJsvCZfjtW1jzp50AXHX2an0rZfvoEmk4JmrF-jei0OWQjAKmST37s0oqIdbjXaaLRoEFnNZYuVQDKRGOxnPy7&_nc_zt=14&_nc_ht=scontent-iad6-1.xx&_nc_gid=OFnvHS4-kNaCG1n2zt4H_Q&_nc_ss=70389&oh=00_AQbEnfuy4lpeblVvAmCrjeIDOIm3mGgg_W0JnzZzv0eRGA&oe=6B3B2BDD",
+          "year": null,
           "mth": null
         },
         {
@@ -3474,15 +3694,6 @@
           "imageUrl": "https://www.bazos.cz/img/1t/999/226753999.jpg?t=1795950460",
           "year": 2006,
           "mth": null
-        },
-        {
-          "title": "KTM EXC 250 TPI",
-          "priceCzk": 135000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/228325920/ktm-exc-250-tpi.php",
-          "imageUrl": "https://www.bazos.cz/img/1t/920/228325920.jpg",
-          "year": 2019,
-          "mth": 140
         }
       ]
     },
@@ -3590,66 +3801,6 @@
         }
       ]
     },
-    "Husqvarna": {
-      "compsCount": 19,
-      "rawCount": 23,
-      "medianCzk": 80000,
-      "p25Czk": 75000,
-      "minCzk": 54900,
-      "maxCzk": 100000,
-      "quickSalePriceCzk": 64000,
-      "discountPolicyPct": 20,
-      "sourceCounts": {
-        "bazos": 19
-      },
-      "samples": [
-        {
-          "title": "Husqvarna TE 250 2008",
-          "priceCzk": 54900,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/227145505/husqvarna-te-250-2008.php",
-          "imageUrl": "https://www.bazos.cz/img/1t/505/227145505.jpg",
-          "year": 2008,
-          "mth": 195
-        },
-        {
-          "title": "Husqvarna fc 450",
-          "priceCzk": 80000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/228004620/husqarna-fc-450.php",
-          "imageUrl": "https://www.bazos.cz/img/1t/620/228004620.jpg",
-          "year": 2015,
-          "mth": null
-        },
-        {
-          "title": "Husqvarna tc 125",
-          "priceCzk": 80000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/227894891/husqvarna-tc-125.php",
-          "imageUrl": "https://www.bazos.cz/img/1t/891/227894891.jpg?t=1798397494",
-          "year": 2018,
-          "mth": 261
-        },
-        {
-          "title": "husqvarna te 511",
-          "priceCzk": 80000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/226881311/husqvarna-te-511.php",
-          "imageUrl": "https://www.bazos.cz/img/1t/311/226881311.jpg?t=1797893689",
-          "year": null,
-          "mth": null
-        },
-        {
-          "title": "Husqvarna TE 510 4T",
-          "priceCzk": 100000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/228156560/husqvarna-wr-510-4t.php",
-          "imageUrl": "https://www.bazos.cz/img/1t/560/228156560.jpg",
-          "year": 1986,
-          "mth": null
-        }
-      ]
-    },
     "Husqvarna|TE": {
       "compsCount": 14,
       "rawCount": 14,
@@ -3710,17 +3861,61 @@
         }
       ]
     },
-    "Husqvarna|TC": {
-      "compsCount": 4,
-      "rawCount": 4,
-      "medianCzk": 80500,
+    "Husqvarna|TC|85": {
+      "compsCount": 3,
+      "rawCount": 3,
+      "medianCzk": 78500,
       "p25Czk": 72000,
       "minCzk": 72000,
-      "maxCzk": 82000,
-      "quickSalePriceCzk": 64500,
+      "maxCzk": 92000,
+      "quickSalePriceCzk": 63000,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 4
+        "bazos": 2,
+        "facebook": 1
+      },
+      "samples": [
+        {
+          "title": "Prodám Husqvarnu TC 85 – rok výroby 2020",
+          "priceCzk": 72000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/226162680/prodam-husqvarnu-tc-85-rok-vyroby-2020.php",
+          "imageUrl": "https://www.bazos.cz/img/1t/680/226162680.jpg?t=1794390072",
+          "year": 2020,
+          "mth": 152
+        },
+        {
+          "title": "Husqvarna tc 85 2022",
+          "priceCzk": 82000,
+          "source": "bazos",
+          "url": "https://motorky.bazos.cz/inzerat/228055789/husqvarna-tc-85-2022.php",
+          "imageUrl": "https://www.bazos.cz/img/1t/789/228055789.jpg",
+          "year": 2022,
+          "mth": 140
+        },
+        {
+          "title": "Husqvarna TC 85 2024",
+          "priceCzk": 92000,
+          "source": "facebook",
+          "url": "https://www.facebook.com/marketplace/item/4656620587939412",
+          "imageUrl": "https://scontent.xx.fbcdn.net/v/t39.30808-6/981726135_1857666832148657_6108662190874846480_n.jpg?stp=c0.84.768.768a_dst-jpg_tt6&cstp=mx768x768&ctp=s261x260&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=454cf4&_nc_ohc=7yvh9vSY19YQ7kNvwF2R2vO&_nc_oc=AdqdmzO0hU0ZQtJwUEkNkFTP613v4UUw-E62RvPzO9UvAn8_27ToJOP1Ve0Bm8Z5P4Zlj0NxVxo0d_qYi5KHtylp&_nc_zt=23&_nc_ht=scontent.fagc1-2.fna&_nc_gid=6fTDFCbYvHX5L7QxmkRIrg&_nc_ss=70389&oh=00_AQZiSSiOrW3QJ5uVbdjeZjD73hCiaG23-nzRGWAExHMmzA&oe=6B3B43E4",
+          "year": 2024,
+          "mth": null
+        }
+      ]
+    },
+    "Husqvarna|TC": {
+      "compsCount": 5,
+      "rawCount": 5,
+      "medianCzk": 81500,
+      "p25Czk": 80000,
+      "minCzk": 72000,
+      "maxCzk": 92000,
+      "quickSalePriceCzk": 65000,
+      "discountPolicyPct": 20,
+      "sourceCounts": {
+        "bazos": 4,
+        "facebook": 1
       },
       "samples": [
         {
@@ -3751,13 +3946,13 @@
           "mth": 140
         },
         {
-          "title": "Husqvarna tc 65",
-          "priceCzk": 82000,
-          "source": "bazos",
-          "url": "https://motorky.bazos.cz/inzerat/227775925/husqarna-tc-65.php",
-          "imageUrl": "https://www.bazos.cz/img/1t/925/227775925.jpg",
+          "title": "Husqvarna TC 85 2024",
+          "priceCzk": 92000,
+          "source": "facebook",
+          "url": "https://www.facebook.com/marketplace/item/4656620587939412",
+          "imageUrl": "https://scontent.xx.fbcdn.net/v/t39.30808-6/981726135_1857666832148657_6108662190874846480_n.jpg?stp=c0.84.768.768a_dst-jpg_tt6&cstp=mx768x768&ctp=s261x260&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=454cf4&_nc_ohc=7yvh9vSY19YQ7kNvwF2R2vO&_nc_oc=AdqdmzO0hU0ZQtJwUEkNkFTP613v4UUw-E62RvPzO9UvAn8_27ToJOP1Ve0Bm8Z5P4Zlj0NxVxo0d_qYi5KHtylp&_nc_zt=23&_nc_ht=scontent.fagc1-2.fna&_nc_gid=6fTDFCbYvHX5L7QxmkRIrg&_nc_ss=70389&oh=00_AQZiSSiOrW3QJ5uVbdjeZjD73hCiaG23-nzRGWAExHMmzA&oe=6B3B43E4",
           "year": 2024,
-          "mth": 122
+          "mth": null
         }
       ]
     },
@@ -4038,7 +4233,7 @@
           "priceCzk": 16000,
           "source": "bazos",
           "url": "https://pc.bazos.cz/inzerat/228152541/herni-pocitac.php",
-          "imageUrl": "https://www.bazos.cz/img/1t/541/228152541.jpg?t=1798548377",
+          "imageUrl": "https://www.bazos.cz/img/1t/541/228152541.jpg?t=1798659670",
           "year": null,
           "mth": null
         }
@@ -4425,27 +4620,18 @@
   },
   "monitor": {
     "tier:lcd-fhd-office": {
-      "compsCount": 3,
-      "rawCount": 3,
-      "medianCzk": 1400,
-      "p25Czk": 1200,
-      "minCzk": 1200,
+      "compsCount": 2,
+      "rawCount": 2,
+      "medianCzk": 2100,
+      "p25Czk": 1500,
+      "minCzk": 1500,
       "maxCzk": 3300,
-      "quickSalePriceCzk": 1100,
+      "quickSalePriceCzk": 1700,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "sbazar": 3
+        "sbazar": 2
       },
       "samples": [
-        {
-          "title": "Prodám PC sestavu Dell 3020 SFF, LCD Monitor 23\"",
-          "priceCzk": 1200,
-          "source": "sbazar",
-          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/236882530",
-          "imageUrl": "https://d46-a.sdn.cz/d_46/c_img_qI_B/oO2AMzH38tDoAVbGwsIqM4lk/eeec.jpeg",
-          "year": null,
-          "mth": null
-        },
         {
           "title": "Aoc herní monitor",
           "priceCzk": 1500,
@@ -4581,16 +4767,16 @@
       ]
     },
     "gtx-1060-6": {
-      "compsCount": 6,
-      "rawCount": 7,
-      "medianCzk": 9000,
+      "compsCount": 7,
+      "rawCount": 8,
+      "medianCzk": 8800,
       "p25Czk": 8500,
       "minCzk": 7300,
       "maxCzk": 10500,
-      "quickSalePriceCzk": 7200,
+      "quickSalePriceCzk": 7000,
       "discountPolicyPct": 20,
       "sourceCounts": {
-        "bazos": 5,
+        "bazos": 6,
         "sbazar": 1
       },
       "samples": [
@@ -4622,11 +4808,11 @@
           "mth": null
         },
         {
-          "title": "MSI Nightblade 3 VR7RC – herní PC | i7-7700 | GTX 1060 6GB |",
-          "priceCzk": 9999,
+          "title": "PC sestava",
+          "priceCzk": 9000,
           "source": "bazos",
-          "url": "https://pc.bazos.cz/inzerat/228252520/msi-nightblade-3-vr7rc-herni-pc-i7-7700-gtx-1060-6gb.php",
-          "imageUrl": "https://www.bazos.cz/img/1t/520/228252520.jpg",
+          "url": "https://pc.bazos.cz/inzerat/228336545/pc-sestava.php",
+          "imageUrl": "https://www.bazos.cz/img/1/545/228336545.jpg",
           "year": null,
           "mth": null
         },
@@ -4770,7 +4956,7 @@
           "priceCzk": 16000,
           "source": "bazos",
           "url": "https://pc.bazos.cz/inzerat/228152541/herni-pocitac.php",
-          "imageUrl": "https://www.bazos.cz/img/1t/541/228152541.jpg?t=1798548377",
+          "imageUrl": "https://www.bazos.cz/img/1t/541/228152541.jpg?t=1798659670",
           "year": null,
           "mth": null
         },
@@ -4780,58 +4966,6 @@
           "source": "bazos",
           "url": "https://pc.bazos.cz/inzerat/228254139/vykonne-male-pc-i7-107001080ti-11g3060ti32-gb-ram1tb-ssd.php",
           "imageUrl": "https://www.bazos.cz/img/1t/139/228254139.jpg",
-          "year": null,
-          "mth": null
-        }
-      ]
-    },
-    "rx-580": {
-      "compsCount": 4,
-      "rawCount": 4,
-      "medianCzk": 8100,
-      "p25Czk": 6000,
-      "minCzk": 5990,
-      "maxCzk": 14490,
-      "quickSalePriceCzk": 6500,
-      "discountPolicyPct": 20,
-      "sourceCounts": {
-        "bazos": 3,
-        "sbazar": 1
-      },
-      "samples": [
-        {
-          "title": "HerníPC ODBĚR až do 23.12. i5 16GBDDR3 SSD256GB RX580 4GB",
-          "priceCzk": 5990,
-          "source": "bazos",
-          "url": "https://pc.bazos.cz/inzerat/228003806/hernipc-odber-az-do-2312-i5-16gbddr3-ssd256gb-rx580-4gb.php",
-          "imageUrl": "https://www.bazos.cz/img/1t/806/228003806.jpg",
-          "year": null,
-          "mth": null
-        },
-        {
-          "title": "Herní PC 26. i5-4570 16GBDDR3 SSD256GB+500GB RX580 4GB",
-          "priceCzk": 6666,
-          "source": "bazos",
-          "url": "https://pc.bazos.cz/inzerat/227959570/herni-pc-26-i5-4570-16gbddr3-ssd256gb500gb-rx580-4gb.php",
-          "imageUrl": "https://www.bazos.cz/img/1t/570/227959570.jpg",
-          "year": null,
-          "mth": null
-        },
-        {
-          "title": "Herní PC Ryzen 5 5600",
-          "priceCzk": 11000,
-          "source": "bazos",
-          "url": "https://pc.bazos.cz/inzerat/228259575/herni-pc-ryzen-5-5600.php",
-          "imageUrl": "https://www.bazos.cz/img/1t/575/228259575.jpg?t=1798481612",
-          "year": null,
-          "mth": null
-        },
-        {
-          "title": "Herní PC Ryzen 5|RX580 8GB|16GB|1TB NVME|ARGB|WiFi",
-          "priceCzk": 14490,
-          "source": "sbazar",
-          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/236653066",
-          "imageUrl": "https://d46-a.sdn.cz/d_46/c_img_qI_A/kPWfy1wi0LC4qDmCIBIlJ6mq/dc23.jpeg",
           "year": null,
           "mth": null
         }
@@ -4888,39 +5022,6 @@
         }
       ]
     },
-    "rtx-2080": {
-      "compsCount": 2,
-      "rawCount": 2,
-      "medianCzk": 22300,
-      "p25Czk": 22000,
-      "minCzk": 21990,
-      "maxCzk": 22990,
-      "quickSalePriceCzk": 17800,
-      "discountPolicyPct": 20,
-      "sourceCounts": {
-        "bazos": 2
-      },
-      "samples": [
-        {
-          "title": "Herni PC 5. r7 2700X 16GB DDR4 NVMe512GB RTX2080 8GB",
-          "priceCzk": 21990,
-          "source": "bazos",
-          "url": "https://pc.bazos.cz/inzerat/227879217/herni-pc-5-r7-2700x-16gb-ddr4-nvme512gb-rtx2080-8gb.php",
-          "imageUrl": "https://www.bazos.cz/img/1t/217/227879217.jpg",
-          "year": null,
-          "mth": null
-        },
-        {
-          "title": "MINI HERNÍ PC - Core i7-10700F / 16GB / 1TB SSD / RTX 2080",
-          "priceCzk": 22990,
-          "source": "bazos",
-          "url": "https://pc.bazos.cz/inzerat/228028790/mini-herni-pc-core-i7-10700f-16gb-1tb-ssd-rtx-2080.php",
-          "imageUrl": "https://www.bazos.cz/img/1t/790/228028790.jpg?t=1797861609",
-          "year": null,
-          "mth": null
-        }
-      ]
-    },
     "rtx-2060-super": {
       "compsCount": 3,
       "rawCount": 3,
@@ -4940,7 +5041,7 @@
           "priceCzk": 17500,
           "source": "bazos",
           "url": "https://pc.bazos.cz/inzerat/228334876/herni-pc-rtx-2060-super-i5-32-gb-ram.php",
-          "imageUrl": "https://www.bazos.cz/img/1/876/228334876.jpg",
+          "imageUrl": "https://www.bazos.cz/img/1t/876/228334876.jpg",
           "year": null,
           "mth": null
         },
@@ -5162,6 +5263,58 @@
         }
       ]
     },
+    "rx-580": {
+      "compsCount": 4,
+      "rawCount": 4,
+      "medianCzk": 7100,
+      "p25Czk": 6000,
+      "minCzk": 5990,
+      "maxCzk": 14490,
+      "quickSalePriceCzk": 5700,
+      "discountPolicyPct": 20,
+      "sourceCounts": {
+        "bazos": 3,
+        "sbazar": 1
+      },
+      "samples": [
+        {
+          "title": "HerníPC ODBĚR až do 23.12. i5 16GBDDR3 SSD256GB RX580 4GB",
+          "priceCzk": 5990,
+          "source": "bazos",
+          "url": "https://pc.bazos.cz/inzerat/228003806/hernipc-odber-az-do-2312-i5-16gbddr3-ssd256gb-rx580-4gb.php",
+          "imageUrl": "https://www.bazos.cz/img/1t/806/228003806.jpg",
+          "year": null,
+          "mth": null
+        },
+        {
+          "title": "Herní PC 26. i5-4570 16GBDDR3 SSD256GB+500GB RX580 4GB",
+          "priceCzk": 6666,
+          "source": "bazos",
+          "url": "https://pc.bazos.cz/inzerat/227959570/herni-pc-26-i5-4570-16gbddr3-ssd256gb500gb-rx580-4gb.php",
+          "imageUrl": "https://www.bazos.cz/img/1t/570/227959570.jpg",
+          "year": null,
+          "mth": null
+        },
+        {
+          "title": "Prodám vyměním herní PC",
+          "priceCzk": 8000,
+          "source": "bazos",
+          "url": "https://pc.bazos.cz/inzerat/228336806/prodam-vymenim-herni-pc.php",
+          "imageUrl": "https://www.bazos.cz/img/1/806/228336806.jpg",
+          "year": null,
+          "mth": null
+        },
+        {
+          "title": "Herní PC Ryzen 5|RX580 8GB|16GB|1TB NVME|ARGB|WiFi",
+          "priceCzk": 14490,
+          "source": "sbazar",
+          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/236653066",
+          "imageUrl": "https://d46-a.sdn.cz/d_46/c_img_qI_A/kPWfy1wi0LC4qDmCIBIlJ6mq/dc23.jpeg",
+          "year": null,
+          "mth": null
+        }
+      ]
+    },
     "gtx-1060-3": {
       "compsCount": 2,
       "rawCount": 2,
@@ -5180,7 +5333,7 @@
           "priceCzk": 3000,
           "source": "bazos",
           "url": "https://pc.bazos.cz/inzerat/228334958/dell-optiplex-7010-i5-3470-16gb-ram-gtx-1060-3gb.php",
-          "imageUrl": "https://www.bazos.cz/img/1/958/228334958.jpg",
+          "imageUrl": "https://www.bazos.cz/img/1t/958/228334958.jpg",
           "year": null,
           "mth": null
         },
@@ -5213,7 +5366,7 @@
           "priceCzk": 15999,
           "source": "bazos",
           "url": "https://pc.bazos.cz/inzerat/228334726/kompaktni-herni-pc-rtx-2080-super-ryzen-5-5500f-16gb-r.php",
-          "imageUrl": "https://www.bazos.cz/img/1/726/228334726.jpg",
+          "imageUrl": "https://www.bazos.cz/img/1t/726/228334726.jpg",
           "year": null,
           "mth": null
         },
@@ -5231,11 +5384,11 @@
     "rx-vega-64": {
       "compsCount": 2,
       "rawCount": 2,
-      "medianCzk": 8600,
+      "medianCzk": 8300,
       "p25Czk": 8000,
       "minCzk": 8000,
-      "maxCzk": 9990,
-      "quickSalePriceCzk": 6900,
+      "maxCzk": 8999,
+      "quickSalePriceCzk": 6600,
       "discountPolicyPct": 20,
       "sourceCounts": {
         "bazos": 2
@@ -5252,10 +5405,10 @@
         },
         {
           "title": "Herní PC Ryzen 5 2600X / RX Vega 64 / 16 GB RAM / Samsung",
-          "priceCzk": 9990,
+          "priceCzk": 8999,
           "source": "bazos",
           "url": "https://pc.bazos.cz/inzerat/228091138/herni-pc-ryzen-5-2600x-rx-vega-64-16-gb-ram-samsung.php",
-          "imageUrl": "https://www.bazos.cz/img/1t/138/228091138.jpg?t=1798644364",
+          "imageUrl": "https://www.bazos.cz/img/1t/138/228091138.jpg?t=1798661442",
           "year": null,
           "mth": null
         }
@@ -5290,6 +5443,40 @@
           "source": "sbazar",
           "url": "https://www.sbazar.cz/68-pc-sestavy/detail/235990119",
           "imageUrl": "https://d46-a.sdn.cz/d_46/c_img_qH_B/kb4JgeTdkC4TclIBUIIZZMTq/8c3a.jpeg",
+          "year": null,
+          "mth": null
+        }
+      ]
+    },
+    "rx-6650-xt": {
+      "compsCount": 2,
+      "rawCount": 2,
+      "medianCzk": 16200,
+      "p25Czk": 13900,
+      "minCzk": 13900,
+      "maxCzk": 20990,
+      "quickSalePriceCzk": 13000,
+      "discountPolicyPct": 20,
+      "sourceCounts": {
+        "sbazar": 1,
+        "bazos": 1
+      },
+      "samples": [
+        {
+          "title": "Herní PC Ryzen 5 5600, RX 6650 XT, 16 GB, Alza",
+          "priceCzk": 13900,
+          "source": "sbazar",
+          "url": "https://www.sbazar.cz/68-pc-sestavy/detail/237175573",
+          "imageUrl": "https://d46-a.sdn.cz/d_46/c_img_qI_C/oO2AMzH38tBa84xoXLIx82ot/7c8c.jpeg",
+          "year": null,
+          "mth": null
+        },
+        {
+          "title": "Stylové mini herní PC RX 6650 XT, Ryzen 5 5500, 1TB NVMe",
+          "priceCzk": 20990,
+          "source": "bazos",
+          "url": "https://pc.bazos.cz/inzerat/228321764/stylove-mini-herni-pc-rx-6650-xt-ryzen-5-5500-1tb-nvme.php",
+          "imageUrl": "https://www.bazos.cz/img/1t/764/228321764.jpg",
           "year": null,
           "mth": null
         }
@@ -5390,17 +5577,17 @@
       ]
     },
     "rtx-3080": {
-      "compsCount": 4,
-      "rawCount": 4,
-      "medianCzk": 24200,
-      "p25Czk": 23000,
+      "compsCount": 5,
+      "rawCount": 5,
+      "medianCzk": 24300,
+      "p25Czk": 24000,
       "minCzk": 23000,
-      "maxCzk": 25000,
+      "maxCzk": 29500,
       "quickSalePriceCzk": 19400,
       "discountPolicyPct": 20,
       "sourceCounts": {
         "sbazar": 1,
-        "bazos": 3
+        "bazos": 4
       },
       "samples": [
         {
@@ -5431,11 +5618,11 @@
           "mth": null
         },
         {
-          "title": "Herní PC – RTX 3080 10GB, Ryzen 7 3700X, 16GB RAM, 2TB",
-          "priceCzk": 25000,
+          "title": "Herní pc ryzen 9, 16gb ram, rtx 3080",
+          "priceCzk": 29500,
           "source": "bazos",
-          "url": "https://pc.bazos.cz/inzerat/227882795/herni-pc-rtx-3080-10gb-ryzen-7-3700x-16gb-ram-2tb.php",
-          "imageUrl": "https://www.bazos.cz/img/1t/795/227882795.jpg?t=1797527897",
+          "url": "https://pc.bazos.cz/inzerat/228335414/herni-pc-ryzen-9-16gb-ram-rtx-3080.php",
+          "imageUrl": "https://www.bazos.cz/img/1t/414/228335414.jpg",
           "year": null,
           "mth": null
         }
@@ -5446,7 +5633,7 @@
       "rawCount": 5,
       "medianCzk": 23000,
       "p25Czk": 23000,
-      "minCzk": 22990,
+      "minCzk": 22499,
       "maxCzk": 27990,
       "quickSalePriceCzk": 18400,
       "discountPolicyPct": 20,
@@ -5456,20 +5643,20 @@
       },
       "samples": [
         {
+          "title": "Herní PC AM5 – Ryzen 5 7600X, RTX 4060 8GB, DDR5",
+          "priceCzk": 22499,
+          "source": "bazos",
+          "url": "https://pc.bazos.cz/inzerat/227852689/herni-pc-am5-ryzen-5-7600x-rtx-4060-8gb-ddr5.php",
+          "imageUrl": "https://www.bazos.cz/img/1t/689/227852689.jpg?t=1798658296",
+          "year": null,
+          "mth": null
+        },
+        {
           "title": "[nové] Herní PC: Core i5/ 16GB/ Nvidia RTX 4060/ SSD 1T/ W11",
           "priceCzk": 22990,
           "source": "bazos",
           "url": "https://pc.bazos.cz/inzerat/226762556/nove-herni-pc-core-i5-16gb-nvidia-rtx-4060-ssd-1t-w11.php",
           "imageUrl": "https://www.bazos.cz/img/1t/556/226762556.jpg?t=1797686500",
-          "year": null,
-          "mth": null
-        },
-        {
-          "title": "Herní PC AM5 – Ryzen 5 7600X, RTX 4060 8GB, DDR5",
-          "priceCzk": 22999,
-          "source": "bazos",
-          "url": "https://pc.bazos.cz/inzerat/227852689/herni-pc-am5-ryzen-5-7600x-rtx-4060-8gb-ddr5.php",
-          "imageUrl": "https://www.bazos.cz/img/1t/689/227852689.jpg?t=1798061685",
           "year": null,
           "mth": null
         },
