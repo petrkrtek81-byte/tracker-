@@ -102,6 +102,7 @@ export function computeCompStats(items = [], options = {}) {
         : {}),
       source: x.source || 'bazos',
       url: x.url || null,
+      imageUrl: x.imageUrl || null,
       year: x.year || null,
       mth: x.mth || null
     }));

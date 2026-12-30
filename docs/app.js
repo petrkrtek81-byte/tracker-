@@ -868,11 +868,13 @@ function renderDealCard(deal) {
         : 'warn';
     const diffStr = e.isNonRunning
       ? `Oprava ~${formatCzk(e.estimatedRepairCostCzk || 25000)}`
-      : Number.isFinite(e.quickSaleSavingsCzk)
-        ? (e.quickSaleSavingsCzk >= 0
-          ? `Zisk prodá se hned: +${formatCzk(e.quickSaleSavingsCzk)}`
-          : `Nad „prodá se hned“ o ${formatCzk(Math.abs(e.quickSaleSavingsCzk))}`)
-        : '—';
+      : e.staleQuickSaleCapped
+        ? `Visí ${e.listingAge?.ageDays || '21+'} dní · nutno smlouvat`
+        : Number.isFinite(e.quickSaleSavingsCzk)
+          ? (e.quickSaleSavingsCzk >= 0
+            ? `Zisk prodá se hned: +${formatCzk(e.quickSaleSavingsCzk)}`
+            : `Nad „prodá se hned“ o ${formatCzk(Math.abs(e.quickSaleSavingsCzk))}`)
+          : '—';
 
     const visualCls = e.visualTier === 'excellent' ? 'good' : e.visualTier === 'worn' ? 'bad' : '';
     const mechCls = e.isNonRunning ? 'bad' : '';
@@ -916,11 +918,13 @@ function renderDealCard(deal) {
     const recClass = score >= 75 ? 'good' : score >= 55 ? 'warn' : 'bad';
     const hasBench = Number.isFinite(e.marketMedianCzk) || Number.isFinite(e.targetPriceCzk);
     const medVal = e.marketMedianCzk || e.targetPriceCzk;
-    const diffLabel = Number.isFinite(e.quickSaleSavingsCzk)
-      ? (e.quickSaleSavingsCzk >= 0
-        ? `Zisk prodá se hned: +${formatCzk(e.quickSaleSavingsCzk)}`
-        : `Nad „prodá se hned“ o ${formatCzk(Math.abs(e.quickSaleSavingsCzk))}`)
-      : '';
+    const diffLabel = e.staleQuickSaleCapped
+      ? `Visí ${e.listingAge?.ageDays || '21+'} dní · nutno smlouvat`
+      : Number.isFinite(e.quickSaleSavingsCzk)
+        ? (e.quickSaleSavingsCzk >= 0
+          ? `Zisk prodá se hned: +${formatCzk(e.quickSaleSavingsCzk)}`
+          : `Nad „prodá se hned“ o ${formatCzk(Math.abs(e.quickSaleSavingsCzk))}`)
+        : '';
 
     verdictHtml = `
       <div class="verdict-box ${recClass}">
@@ -1085,11 +1089,23 @@ function renderMarketCompsBox(e) {
     const rawHint = Number.isFinite(s.rawPriceCzk) && s.rawPriceCzk !== s.priceCzk
       ? `<span class="comp-raw-price">inzerováno ${formatCzk(s.rawPriceCzk)} → přepočet</span>`
       : '';
+    const thumbSafe = safeImageUrl(s.imageUrl);
+    const thumbHtml = thumbSafe
+      ? `<img src="${escapeHtml(thumbSafe)}" alt="" class="comp-thumb" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'">`
+      : `<span class="comp-thumb comp-thumb-empty" aria-hidden="true">📷</span>`;
+    const titleHtml = s.url
+      ? `<a href="${escapeHtml(safeExternalUrl(s.url))}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.title)}</a>`
+      : escapeHtml(s.title);
     return `
       <tr>
         <td>
-          ${s.url ? `<a href="${escapeHtml(safeExternalUrl(s.url))}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.title)}</a>` : escapeHtml(s.title)}
-          ${s.year ? `<span class="muted small"> (r.v. ${s.year})</span>` : ''}
+          <div class="comp-row-main">
+            ${s.url ? `<a href="${escapeHtml(safeExternalUrl(s.url))}" target="_blank" rel="noopener noreferrer" class="comp-thumb-link">${thumbHtml}</a>` : thumbHtml}
+            <div>
+              ${titleHtml}
+              ${s.year ? `<span class="muted small"> (r.v. ${s.year})</span>` : ''}
+            </div>
+          </div>
         </td>
         <td>${escapeHtml(SOURCE_LABELS[s.source] || s.source || 'trh')}</td>
         <td class="num"><strong>${formatCzk(s.priceCzk)}</strong>${rawHint}</td>

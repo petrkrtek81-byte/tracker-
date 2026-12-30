@@ -47,6 +47,10 @@ export async function fetchSbazarComps(phrase, fetchImpl = globalThis.fetch, lim
       const rawDate = r.create_date || r.edit_date || null;
       const parsedDate = rawDate ? parseDateStringToIso(String(rawDate)) : null;
       const location = [r.locality?.municipality, r.locality?.district].filter(Boolean)[0] || '';
+      const rawImg = r.images?.[0]?.url || null;
+      const imageUrl = rawImg
+        ? (rawImg.startsWith('//') ? `https:${rawImg}` : rawImg)
+        : null;
       items.push({
         id: `sbazar:${r.id}`,
         externalId: String(r.id),
@@ -58,6 +62,7 @@ export async function fetchSbazarComps(phrase, fetchImpl = globalThis.fetch, lim
         location,
         listedAt: parsedDate?.iso || null,
         postedDateText: parsedDate?.dateText || '',
+        imageUrl,
         url: `https://www.sbazar.cz/${seo}/detail/${r.id}`
       });
     }
@@ -238,6 +243,7 @@ export function buildMarketCompIndex(compPool = []) {
           mth: specs.mth || null,
           postedDateText: item.postedDateText || '',
           source: item.source || 'bazos',
+          imageUrl: item.imageUrl || null,
           url: item.url || null
         };
         if (!seenMotoEntryIds.has(entry.id)) {
@@ -267,6 +273,7 @@ export function buildMarketCompIndex(compPool = []) {
           cpuReleaseYear: comps.cpuReleaseYear,
           postedDateText: item.postedDateText || '',
           source: item.source || 'bazos',
+          imageUrl: item.imageUrl || null,
           url: item.url || null
         });
       }
@@ -280,6 +287,7 @@ export function buildMarketCompIndex(compPool = []) {
         title: item.title,
         priceCzk: item.priceCzk,
         source: item.source || 'bazos',
+        imageUrl: item.imageUrl || null,
         url: item.url || null
       });
     } else if (subj?.type === 'monitor' && item.priceCzk >= 600 && item.priceCzk <= 65000) {
@@ -289,6 +297,7 @@ export function buildMarketCompIndex(compPool = []) {
           title: item.title,
           priceCzk: item.priceCzk,
           source: item.source || 'bazos',
+          imageUrl: item.imageUrl || null,
           url: item.url || null
         });
       }
@@ -297,6 +306,7 @@ export function buildMarketCompIndex(compPool = []) {
         title: item.title,
         priceCzk: item.priceCzk,
         source: item.source || 'bazos',
+        imageUrl: item.imageUrl || null,
         url: item.url || null
       });
     }
@@ -306,6 +316,7 @@ export function buildMarketCompIndex(compPool = []) {
       title: item.title,
       priceCzk: item.priceCzk,
       source: item.source || 'bazos',
+      imageUrl: item.imageUrl || null,
       url: item.url || null
     });
   }

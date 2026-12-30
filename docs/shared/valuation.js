@@ -1471,10 +1471,36 @@ export function evaluateListing(listing, watchlist = {}, options = {}) {
     ? Math.round(clamp((baseEval.score ?? 50) + listingAge.scoreDelta, 8, 99))
     : baseEval.score;
 
+  let staleQuickSaleCapped = false;
+  let adjustedQuickSalePriceCzk = baseEval.quickSalePriceCzk;
+  let adjustedQuickSaleSavingsCzk = baseEval.quickSaleSavingsCzk;
+  let adjustedQuickSaleProfitCzk = baseEval.quickSaleProfitCzk;
+  let adjustedSummaryReason = baseEval.summaryReason;
+
+  if (
+    Number.isFinite(listingAge?.ageDays) &&
+    listingAge.ageDays >= 21 &&
+    Number.isFinite(baseEval.buyPriceCzk) &&
+    baseEval.buyPriceCzk > 0 &&
+    ((Number.isFinite(baseEval.quickSaleSavingsCzk) && baseEval.quickSaleSavingsCzk > 0) ||
+      (Number.isFinite(baseEval.quickSaleProfitCzk) && baseEval.quickSaleProfitCzk > 0))
+  ) {
+    staleQuickSaleCapped = true;
+    adjustedQuickSalePriceCzk = Math.min(baseEval.quickSalePriceCzk ?? baseEval.buyPriceCzk, baseEval.buyPriceCzk);
+    if (Number.isFinite(baseEval.quickSaleSavingsCzk)) adjustedQuickSaleSavingsCzk = 0;
+    if (Number.isFinite(baseEval.quickSaleProfitCzk)) adjustedQuickSaleProfitCzk = 0;
+    adjustedSummaryReason = `${baseEval.summaryReason || ''} ⚠️ Inzerát už visí ${listingAge.ageDays} dní bez kupce — za vyšší cenu se ‚hned‘ neprodá (spíš nutno smlouvat).`.trim();
+  }
+
   const enriched = {
     ...baseEval,
     score: adjustedScore,
-    listingAge
+    listingAge,
+    staleQuickSaleCapped,
+    quickSalePriceCzk: adjustedQuickSalePriceCzk,
+    quickSaleSavingsCzk: adjustedQuickSaleSavingsCzk,
+    quickSaleProfitCzk: adjustedQuickSaleProfitCzk,
+    summaryReason: adjustedSummaryReason
   };
   const resaleLiquidity = evaluateSaleDifficulty(enriched, listing, { nowMs });
   enriched.resaleLiquidity = resaleLiquidity;

@@ -431,6 +431,15 @@ export function parseBazosSearchHtml(html = '', baseUrl = 'https://motorky.bazos
     const dateMatch = block.match(/\[(\d{1,2}\.\d{1,2}\.\s*\d{4})\]/);
     const postedDateText = dateMatch ? dateMatch[1].replace(/\s+/g, '') : '';
 
+    const imgMatch =
+      block.match(/<img[^>]+class=(?:"|')?obrazek(?:"|')?[^>]+src=["']?([^"'\s>]+)["']?/i) ||
+      block.match(/<img[^>]+src=["']?([^"'\s>]+)["']?/i);
+    let imageUrl = imgMatch ? decodeHtmlEntities(imgMatch[1]) : null;
+    if (imageUrl && /noimg|blank/i.test(imageUrl)) imageUrl = null;
+    if (imageUrl && !/^https?:\/\//i.test(imageUrl)) {
+      imageUrl = imageUrl.startsWith('//') ? `https:${imageUrl}` : `${origin}${imageUrl.startsWith('/') ? '' : '/'}${imageUrl}`;
+    }
+
     results.push({
       id: `bazos:${externalId}`,
       externalId,
@@ -441,6 +450,7 @@ export function parseBazosSearchHtml(html = '', baseUrl = 'https://motorky.bazos
       priceCzk: Math.round(parsedPrice.amountCzk),
       location,
       postedDateText,
+      imageUrl,
       url
     });
   }
@@ -473,6 +483,10 @@ export function parseSbazarSearchResponse(data = null) {
     const dMatch = String(rawDate).match(/(\d{4})-(\d{2})-(\d{2})/);
     const postedDateText = dMatch ? `${Number(dMatch[3])}.${Number(dMatch[2])}.${dMatch[1]}` : '';
     const location = [r.locality?.municipality, r.locality?.district].filter(Boolean)[0] || '';
+    const rawImg = r.images?.[0]?.url || null;
+    const imageUrl = rawImg
+      ? (rawImg.startsWith('//') ? `https:${rawImg}` : rawImg)
+      : null;
 
     items.push({
       id: `sbazar:${r.id}`,
@@ -483,6 +497,7 @@ export function parseSbazarSearchResponse(data = null) {
       priceCzk: Math.round(priceCzk),
       location,
       postedDateText,
+      imageUrl,
       url: `https://www.sbazar.cz/${seo}/detail/${r.id}`
     });
   }

@@ -1060,6 +1060,35 @@ code {
   border-color: var(--border);
 }
 
+.comp-row-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.comp-thumb-link {
+  flex-shrink: 0;
+  display: inline-flex;
+}
+
+.comp-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  flex-shrink: 0;
+}
+
+.comp-thumb-empty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
 .score-pill {
   font-family: var(--font-mono);
   font-size: 0.78rem;

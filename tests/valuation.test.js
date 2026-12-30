@@ -690,4 +690,47 @@ describe('General mode evaluation', () => {
     assert.equal(rmzSpecs.displacementCc, 250);
     assert.equal(rmzSpecs.year, 2009);
   });
+
+  it('nehlásí nereálný zisk „prodá se hned“ u motorky co visí měsíc a zachová fotky v marketComps samples', () => {
+    const nowMs = Date.UTC(2026, 11, 30, 12, 0, 0);
+    const compIndex = buildMarketCompIndex([
+      {
+        id: 'bazos:101',
+        title: 'KTM SX 125 2016',
+        description: 'Top stav.',
+        priceCzk: 89000,
+        source: 'bazos',
+        imageUrl: 'https://www.bazos.cz/img/1/101/test101.jpg',
+        url: 'https://motorky.bazos.cz/inzerat/101/ktm-sx-125.php'
+      },
+      {
+        id: 'bazos:102',
+        title: 'KTM SX 125 2016',
+        description: 'Po servisu.',
+        priceCzk: 93000,
+        source: 'bazos',
+        imageUrl: 'https://www.bazos.cz/img/1/102/test102.jpg',
+        url: 'https://motorky.bazos.cz/inzerat/102/ktm-sx-125.php'
+      }
+    ]);
+
+    const monthOldMoto = evaluateListing(
+      {
+        id: 'bazos:999',
+        title: 'KTM SX 125 2016',
+        description: 'Pojízdná.',
+        priceCzk: 62000,
+        postedDateText: '28.11.2026',
+        location: 'Teplice, 415 01'
+      },
+      { mode: 'moto_cross', countryFilter: 'CZ' },
+      { currentYear: 2026, nowMs, compIndex }
+    );
+
+    assert.equal(monthOldMoto.staleQuickSaleCapped, true);
+    assert.equal(monthOldMoto.quickSaleSavingsCzk, 0);
+    assert.ok(monthOldMoto.quickSalePriceCzk <= 62000);
+    assert.match(monthOldMoto.summaryReason, /visí/i);
+    assert.ok(monthOldMoto.marketComps?.samples?.some((s) => s.imageUrl && s.imageUrl.includes('test101.jpg')));
+  });
 });
