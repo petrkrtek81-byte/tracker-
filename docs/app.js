@@ -2651,7 +2651,11 @@ async function analyzeAttachedPhotos() {
       if (Number.isFinite(Number(vision.listedDaysAgo)) && ageDaysEl) {
         ageDaysEl.value = mapAgeDaysToBucket(Number(vision.listedDaysAgo));
       }
-      const nextText = [vision.title, vision.description].filter(Boolean).join('\n');
+      const nextText = [vision.title, vision.description].filter(Boolean).join('\n').trim();
+      const hasPrice = Number.isFinite(Number(vision.price)) && Number(vision.price) > 0;
+      if (nextText.length < 12 && !hasPrice) {
+        throw new Error('Gemini nevrátilo dostatečný text z fotky');
+      }
       if (nextText && textEl) {
         textEl.value = nextText;
         state.lastOcrText = nextText;
