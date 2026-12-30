@@ -720,7 +720,7 @@ describe('General mode evaluation', () => {
         id: 'bazos:999',
         title: 'KTM SX 125 2016',
         description: 'Pojízdná.',
-        priceCzk: 62000,
+        priceCzk: 52000,
         postedDateText: '28.11.2026',
         location: 'Teplice, 415 01'
       },
@@ -730,7 +730,7 @@ describe('General mode evaluation', () => {
 
     assert.equal(monthOldMoto.staleQuickSaleCapped, true);
     assert.equal(monthOldMoto.quickSaleSavingsCzk, 0);
-    assert.ok(monthOldMoto.quickSalePriceCzk <= 62000);
+    assert.ok(monthOldMoto.quickSalePriceCzk <= 52000);
     assert.match(monthOldMoto.summaryReason, /visí/i);
     assert.ok(monthOldMoto.marketComps?.samples?.some((s) => s.imageUrl && s.imageUrl.includes('test101.jpg')));
   });
