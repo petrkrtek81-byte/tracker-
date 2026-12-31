@@ -138,6 +138,42 @@
         "na náhradní díly"
       ],
       "notifyMinScore": 75
+    },
+    {
+      "id": "gpu-deals",
+      "name": "Levné grafické karty (GPU / AI)",
+      "mode": "general",
+      "enabled": true,
+      "onlyCheap": true,
+      "sources": [
+        "bazos",
+        "ebay"
+      ],
+      "queries": [
+        "rtx 3070",
+        "rtx 3080",
+        "rtx 3090",
+        "rtx 4070",
+        "rx 6800 xt"
+      ],
+      "bazosSubdomains": [
+        "pc"
+      ],
+      "ebayMarketplace": "EBAY_DE",
+      "minPriceCzk": 2500,
+      "maxPriceCzk": 28000,
+      "excludeKeywords": [
+        "koupím",
+        "sháním",
+        "krabice",
+        "prázdná krabice",
+        "rozbitý",
+        "nefunkční",
+        "defekt",
+        "na náhradní díly",
+        "na díly"
+      ],
+      "notifyMinScore": 72
     }
   ]
 }
